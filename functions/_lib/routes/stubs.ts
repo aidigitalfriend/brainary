@@ -77,7 +77,7 @@ export function handlePhaseStubRoutes(request: Request, segments: string[]): Res
     return errorResponse('Video generation is coming in Phase 3.', 501);
   }
 
-  // Billing / Stripe (Deferred)
+  // Billing fallback (plans/usage/stripe handled by dedicated Pages Functions)
   if (root === 'billing') {
     if (segments[1] === 'usage' && method === 'GET') {
       return jsonResponse({ success: true, usage: [] });
@@ -88,10 +88,6 @@ export function handlePhaseStubRoutes(request: Request, segments: string[]): Res
     if (segments[1] === 'credits' && method === 'GET') {
       return jsonResponse({ success: true, credits: { balance: 0 } });
     }
-    return errorResponse('Billing is not enabled yet.', 501);
-  }
-  if (root === 'stripe') {
-    return errorResponse('Stripe billing is deferred to a future phase.', 501);
   }
 
   // Server-side Code Execution (Phase 2)

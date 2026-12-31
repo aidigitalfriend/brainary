@@ -4,6 +4,8 @@ import { fetchWithCredentials } from '../fetchUtil';
 
 export interface PlanInfo {
   plan: string;
+  interval?: string | null;
+  status?: string;
   expiryDate: string | null;
   daysRemaining: number;
 }
@@ -26,9 +28,11 @@ export function usePlan() {
       const data = await res.json();
       if (data.hasActiveSubscription && data.subscription) {
         setPlan({
-          plan: data.subscription.plan || 'early-access',
+          plan: data.subscription.plan || 'pro',
+          interval: data.subscription.interval || null,
+          status: data.subscription.status || 'active',
           expiryDate: data.subscription.expiryDate || null,
-          daysRemaining: data.subscription.daysRemaining ?? 365,
+          daysRemaining: data.subscription.daysRemaining ?? 0,
         });
       } else {
         setPlan(null);
@@ -50,15 +54,27 @@ export function usePlan() {
   }, [isAuthenticated, checkPlan]);
 
   const startCheckout = useCallback(
-    async (_planType: 'weekly' | 'monthly' | 'yearly') => {
+    async (planType: 'daily' | 'weekly' | 'monthly' | 'yearly' | string) => {
       if (!user) {
         openAuthModal('login');
         return;
       }
-      // Stripe billing is deferred to a future phase; re-check active access
-      await checkPlan();
+      try {
+        const res = await fetchWithCredentials('/api/stripe/checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ plan: planType }),
+        });
+        const data = await res.json();
+        if (data.url) {
+          window.location.href = data.url;
+        }
+      } catch {
+        // Fallback to pricing page if direct checkout fails
+        window.location.href = '/pricing';
+      }
     },
-    [user, openAuthModal, checkPlan]
+    [user, openAuthModal]
   );
 
   return {

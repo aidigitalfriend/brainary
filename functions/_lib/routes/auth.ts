@@ -12,6 +12,7 @@ import {
   verifyPassword,
 } from '../auth';
 import { errorResponse, jsonResponse, readJsonBody } from '../http';
+import { isSubscriptionActive } from '../stripe';
 import type { Env } from '../types';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -136,6 +137,7 @@ export async function handleAuthRoutes(
         pending2FA: Boolean(pending),
       });
     }
+    const isActive = isSubscriptionActive(user.subscription_status, user.current_period_end);
     return jsonResponse({
       success: true,
       pending2FA: false,
@@ -145,6 +147,14 @@ export async function handleAuthRoutes(
         name: user.name,
         role: user.role,
         totpEnabled: Boolean(user.totp_enabled),
+        subscription: {
+          status: user.subscription_status || 'none',
+          planName: user.plan_name,
+          billingInterval: user.billing_interval,
+          currentPeriodEnd: user.current_period_end,
+          hasCustomer: Boolean(user.stripe_customer_id),
+          isActive,
+        },
       },
     });
   }
@@ -161,7 +171,7 @@ export async function handleAuthRoutes(
     return new Response(JSON.stringify({ success: true }), { status: 200, headers });
   }
 
-  // GET /api/agent/subscriptions/check/:userId/canvas (Pre-Stripe stub for authenticated users)
+  // GET /api/agent/subscriptions/check/:userId/canvas (Real D1 Stripe subscription check)
   if (
     segments[0] === 'agent' &&
     segments[1] === 'subscriptions' &&
@@ -178,13 +188,30 @@ export async function handleAuthRoutes(
         subscription: null,
       });
     }
+
+    const active = isSubscriptionActive(user.subscription_status, user.current_period_end);
+    if (!active) {
+      return jsonResponse({
+        success: true,
+        hasActiveSubscription: false,
+        subscription: null,
+        status: user.subscription_status || 'none',
+      });
+    }
+
+    const daysRemaining = user.current_period_end
+      ? Math.max(0, Math.ceil((Date.parse(user.current_period_end) - Date.now()) / 86_400_000))
+      : 0;
+
     return jsonResponse({
       success: true,
       hasActiveSubscription: true,
       subscription: {
-        plan: 'early-access',
-        expiryDate: null,
-        daysRemaining: 365,
+        plan: user.plan_name || user.billing_interval || 'pro',
+        interval: user.billing_interval,
+        status: user.subscription_status,
+        expiryDate: user.current_period_end,
+        daysRemaining,
       },
     });
   }

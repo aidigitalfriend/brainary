@@ -38,6 +38,9 @@ export const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
             <Link to="/home" className="hover:text-white transition-colors">
               Home
             </Link>
+            <Link to="/pricing" className="hover:text-cyan-300 transition-colors">
+              Pricing
+            </Link>
             <Link to="/app" className="hover:text-cyan-300 transition-colors">
               Canvas Studio
             </Link>
@@ -114,6 +117,9 @@ export const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
           <div className="flex flex-wrap items-center gap-5">
             <Link to="/home" className="hover:text-slate-300 transition-colors">
               Home
+            </Link>
+            <Link to="/pricing" className="hover:text-slate-300 transition-colors">
+              Pricing
             </Link>
             <Link to="/app" className="hover:text-slate-300 transition-colors">
               Studio

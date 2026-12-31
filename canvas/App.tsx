@@ -2348,12 +2348,12 @@ const App: React.FC = () => {
                       </div>
                     </div>
                     <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
-                      {!isAuthenticated ? 'Sign In to Brainary' : 'Verifying Access'}
+                      {!isAuthenticated ? 'Sign In to Brainary' : 'Subscription Required'}
                     </h3>
                     <p className="text-sm text-slate-500 dark:text-slate-400 mb-6 leading-relaxed max-w-[240px]">
                       {!isAuthenticated
                         ? 'Sign in or create a Brainary account to build apps and save your projects.'
-                        : 'Your Brainary workspace access is being verified.'}
+                        : 'Choose a Daily, Weekly, Monthly, or Yearly Brainary plan to unlock all Studio panels.'}
                     </p>
                     {!isAuthenticated ? (
                       <div className="flex flex-col gap-2.5 w-full max-w-[220px]">
@@ -2371,12 +2371,12 @@ const App: React.FC = () => {
                         </button>
                       </div>
                     ) : (
-                      <button
-                        onClick={() => startCheckout('monthly')}
-                        className="w-full max-w-[220px] py-3 px-4 bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-900 dark:text-white font-semibold rounded-xl hover:from-cyan-400 hover:to-blue-400 transition-all shadow-lg shadow-cyan-500/25 text-sm"
+                      <a
+                        href="/pricing"
+                        className="w-full max-w-[220px] py-3 px-4 bg-gradient-to-r from-cyan-500 to-emerald-500 text-black font-bold rounded-xl hover:from-cyan-400 hover:to-emerald-400 transition-all shadow-lg shadow-cyan-500/25 text-sm text-center inline-block"
                       >
-                        Refresh Access
-                      </button>
+                        View Plans &amp; Subscribe
+                      </a>
                     )}
                   </div>
                 ) : (

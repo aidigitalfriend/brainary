@@ -15,6 +15,15 @@ import React, {
 } from 'react';
 import { fetchWithCredentials } from '../fetchUtil';
 
+export interface AuthSubscription {
+  status: string;
+  planName: string | null;
+  billingInterval: string | null;
+  currentPeriodEnd: string | null;
+  hasCustomer: boolean;
+  isActive: boolean;
+}
+
 export interface AuthUser {
   id: string;
   email: string;
@@ -22,6 +31,7 @@ export interface AuthUser {
   avatar?: string;
   role?: string;
   totpEnabled?: boolean;
+  subscription?: AuthSubscription;
 }
 
 export interface AuthState {
@@ -62,6 +72,16 @@ function normalizeUser(raw: any): AuthUser | null {
     avatar: raw.avatar,
     role: raw.role,
     totpEnabled: Boolean(raw.totpEnabled),
+    subscription: raw.subscription
+      ? {
+          status: raw.subscription.status || 'none',
+          planName: raw.subscription.planName || null,
+          billingInterval: raw.subscription.billingInterval || null,
+          currentPeriodEnd: raw.subscription.currentPeriodEnd || null,
+          hasCustomer: Boolean(raw.subscription.hasCustomer),
+          isActive: Boolean(raw.subscription.isActive),
+        }
+      : undefined,
   };
 }
 

@@ -237,7 +237,13 @@ export async function getAuthenticatedUser(
 
   const tokenHash = await hashToken(rawToken);
   const row = await env.DB.prepare(
-    `SELECT u.id, u.email, u.name, u.role, COALESCE(u.totp_enabled, 0) AS totp_enabled, u.created_at, s.expires_at
+    `SELECT u.id, u.email, u.name, u.role,
+            COALESCE(u.totp_enabled, 0) AS totp_enabled,
+            u.stripe_customer_id, u.stripe_subscription_id,
+            u.plan_name, u.billing_interval,
+            COALESCE(u.subscription_status, 'none') AS subscription_status,
+            u.current_period_end,
+            u.created_at, s.expires_at
      FROM sessions s
      INNER JOIN users u ON u.id = s.user_id
      WHERE s.id = ?
@@ -259,6 +265,12 @@ export async function getAuthenticatedUser(
     name: row.name,
     role: row.role,
     totp_enabled: row.totp_enabled,
+    stripe_customer_id: row.stripe_customer_id || null,
+    stripe_subscription_id: row.stripe_subscription_id || null,
+    plan_name: row.plan_name || null,
+    billing_interval: row.billing_interval || null,
+    subscription_status: row.subscription_status || 'none',
+    current_period_end: row.current_period_end || null,
     created_at: row.created_at,
   };
 }

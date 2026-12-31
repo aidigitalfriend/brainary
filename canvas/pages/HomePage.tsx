@@ -102,10 +102,10 @@ export const HomePage: React.FC = () => {
                   Sign In
                 </Link>
                 <Link
-                  to="/app"
+                  to="/pricing"
                   className="px-6 py-3.5 rounded-xl border border-cyan-500/30 bg-cyan-500/5 text-cyan-300 font-semibold text-sm hover:bg-cyan-500/15 transition-all"
                 >
-                  Open Studio
+                  View Pricing
                 </Link>
               </>
             )}
