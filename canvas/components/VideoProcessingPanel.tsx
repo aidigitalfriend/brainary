@@ -101,7 +101,7 @@ const TOOLS: ToolDefinition[] = [
     fields: [
       { key: 'input', type: 'text', label: 'Video File', placeholder: './video.mp4', required: true },
       { key: 'analysis', type: 'select', label: 'Analysis Type', options: ['scenes','objects','faces','text_ocr','summary','content_moderation','motion'], default: 'scenes' },
-      { key: 'model', type: 'select', label: 'AI Model', options: ['auto','gpt-4-vision','gemini-pro-vision','claude-3'], default: 'auto' },
+      { key: 'model', type: 'select', label: 'AI Model', options: ['auto','gpt-4-vision','gemini-pro-vision','grok-vision'], default: 'auto' },
     ],
     buildInput: (v) => ({ input: v.input, analysis: v.analysis, model: v.model }),
   },

@@ -136,7 +136,7 @@ const TOOLS: ToolDefinition[] = [
       { key: 'input', type: 'text', label: 'Image File', placeholder: './image.jpg', required: true },
       { key: 'task', type: 'select', label: 'AI Task', options: ['describe','objects','classify','caption','question','faces','text','landmarks','nsfw','emotions'], default: 'describe', required: true },
       { key: 'question', type: 'text', label: 'Question (for Q&A task)', placeholder: 'What color is the car?' },
-      { key: 'model', type: 'select', label: 'AI Model', options: ['auto','gpt-4-vision','gemini-pro-vision','claude-3'], default: 'auto' },
+      { key: 'model', type: 'select', label: 'AI Model', options: ['auto','gpt-4-vision','gemini-pro-vision','grok-vision'], default: 'auto' },
     ],
     buildInput: (v) => ({ input: v.input, task: v.task, question: v.question, model: v.model }),
   },

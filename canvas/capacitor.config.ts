@@ -1,12 +1,12 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'co.onelastai.canvasbuild',
-  appName: 'AI Canvas Pro',
+  appId: 'io.brainary.canvas',
+  appName: 'Brainary Canvas',
   webDir: 'dist',
   bundledWebRuntime: false,
   server: {
-    url: 'https://build.onelastai.co',
+    url: 'https://brainary.io',
     cleartext: false,
   },
   plugins: {
@@ -28,7 +28,7 @@ const config: CapacitorConfig = {
     },
   },
   ios: {
-    scheme: 'AI Canvas Pro',
+    scheme: 'Brainary Canvas',
     contentInset: 'automatic',
   },
   android: {

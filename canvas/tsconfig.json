@@ -28,5 +28,10 @@
     },
     "allowImportingTsExtensions": true,
     "noEmit": true
-  }
+  },
+  "exclude": [
+    "capacitor.config.ts",
+    "node_modules",
+    "dist"
+  ]
 }

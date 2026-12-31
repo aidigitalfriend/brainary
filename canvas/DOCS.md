@@ -35,7 +35,7 @@ Canvas Studio is a browser-based AI app builder. Users describe what they want i
 - **Real-time collaboration** via WebSocket server (cursor sync, file change broadcasting, collaborator presence)
 - **Sandpack runtime** for in-browser code execution (React, HTML, Python)
 - **Dual-path architecture** — JSON agent for tool execution + SSE stream for real-time generation
-- **268 backend tools** across 39 categories with native Anthropic tool calling
+- **Multi-provider AI** — Google Gemini, Mistral, xAI, and OpenAI via Cloudflare Pages Functions
 - **One-click deployment** to cloud providers
 - **Speech** via OpenAI TTS + browser fallback
 - **Video generation** via fal.ai Minimax
@@ -62,8 +62,7 @@ User prompt → POST /api/canvas/agent (JSON request/response)
 
 ```
 User prompt → POST /api/canvas/stream (SSE streaming)
-  → Anthropic Claude Sonnet 4 with native tool_use
-  → Backend defines tools → Model chooses → Backend executes
+  → Multi-provider LLM (Gemini / Mistral / xAI / OpenAI) with streaming
   → SSE events stream to frontend in real-time
   → React state updates files via useEditorBridge
   → Sandpack preview auto-refreshes
@@ -173,7 +172,7 @@ The frontend sends `POST /api/canvas/stream` and receives SSE events:
 | **Runtime** | Sandpack (CodeSandbox) | 2.20.0 | In-browser code execution |
 | **Cloud Runtime** | AWS ECS Fargate | — | Real server execution (npm install, build, run) |
 | **Collaboration** | WebSocket + Yjs | 13.6.29 | Real-time collaboration via `/ws/collab` WebSocket server |
-| **AI** | Anthropic Claude (via backend) | — | Code generation with native tool_use |
+| **AI** | Gemini, Mistral, xAI, OpenAI (via Pages Functions) | — | Code generation & streaming |
 | **Speech** | OpenAI TTS + Web Speech API | — | Text-to-speech (voice: nova) |
 | **Video Gen** | fal.ai Minimax | — | AI video generation |
 | **Icons** | Lucide React | 0.400.0 | UI icons |
@@ -235,9 +234,10 @@ The frontend sends `POST /api/canvas/stream` and receives SSE events:
 
 | Provider | Models |
 |----------|--------|
-| **Anthropic** | Claude Sonnet 4 (default), Claude Opus 4 (thinking mode), Claude Haiku |
-| **Mistral** | Mistral Large (`mistral-large-2501`), Codestral (`codestral-latest`) |
+| **Google Gemini** | Gemini 2.5 Flash, Gemini 2.5 Pro |
+| **Mistral** | Mistral Large (`mistral-large-latest`), Codestral (`codestral-latest`) |
 | **xAI** | Grok 3, Grok 3 Mini |
+| **OpenAI** | GPT-4.1, GPT-4o Mini |
 
 ### Tool System
 
@@ -352,9 +352,9 @@ frontend/canvas-studio/                  (~15,074 lines source)
 │   └── sandboxService.ts               343 — AWS ECS sandbox client
 │
 └── public/
+    ├── favicon.svg
     ├── logo.png
-    ├── logo.svg
-    └── onelastai-logo.jpg
+    └── logo.svg
 ```
 
 ---

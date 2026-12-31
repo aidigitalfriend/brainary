@@ -31,12 +31,8 @@ interface DashboardProps {
 
 const PROVIDER_COLORS: Record<string, { icon: string; color: string }> = {
   openai: { icon: '\U0001f916', color: '#10b981' },
-  anthropic: { icon: '\U0001f9e0', color: '#ec4899' },
   gemini: { icon: '\u2728', color: '#3b82f6' },
-  groq: { icon: '\u26a1', color: '#f59e0b' },
   mistral: { icon: '\U0001f30a', color: '#8b5cf6' },
-  cerebras: { icon: '\U0001f680', color: '#ef4444' },
-  cohere: { icon: '\U0001f517', color: '#06b6d4' },
   xai: { icon: '\U0001f52c', color: '#f97316' },
 };
 
@@ -56,7 +52,7 @@ const TABS: { id: DashboardTab; label: string; icon: string }[] = [
 ];
 
 const Dashboard: React.FC<DashboardProps> = ({ isDarkMode, onClose }) => {
-  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
+  const { user, isAuthenticated, isLoading: authLoading, openAuthModal, logout } = useAuth();
   const [activeTab, setActiveTab] = useState<DashboardTab>('overview');
   const [usageHistory, setUsageHistory] = useState<UsageRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -147,8 +143,8 @@ const Dashboard: React.FC<DashboardProps> = ({ isDarkMode, onClose }) => {
           Sign in to access your dashboard and track usage analytics.
         </p>
         <div className="flex flex-col gap-2 w-full max-w-[200px]">
-          <a href="https://onelastai.co/auth/login" className={`w-full py-2.5 text-xs font-bold rounded-lg text-center transition-all ${isDarkMode ? 'bg-cyan-500 hover:bg-cyan-400 text-black' : 'bg-cyan-600 hover:bg-cyan-700 text-slate-900 dark:text-white'}`}>Sign In</a>
-          <a href="https://onelastai.co/auth/signup" className={`w-full py-2.5 text-xs font-bold rounded-lg text-center border transition-all ${isDarkMode ? 'border-indigo-500/30 text-indigo-600 dark:text-indigo-400 hover:bg-cyan-500/10' : 'border-cyan-300 text-cyan-700 hover:bg-cyan-50'}`}>Create Account</a>
+          <button type="button" onClick={() => openAuthModal('login')} className={`w-full py-2.5 text-xs font-bold rounded-lg text-center transition-all ${isDarkMode ? 'bg-cyan-500 hover:bg-cyan-400 text-black' : 'bg-cyan-600 hover:bg-cyan-700 text-slate-900 dark:text-white'}`}>Sign In</button>
+          <button type="button" onClick={() => openAuthModal('register')} className={`w-full py-2.5 text-xs font-bold rounded-lg text-center border transition-all ${isDarkMode ? 'border-indigo-500/30 text-indigo-600 dark:text-indigo-400 hover:bg-cyan-500/10' : 'border-cyan-300 text-cyan-700 hover:bg-cyan-50'}`}>Create Account</button>
         </div>
       </div>
     );
@@ -213,7 +209,7 @@ const Dashboard: React.FC<DashboardProps> = ({ isDarkMode, onClose }) => {
                   <span className={`text-3xl font-black ${isDarkMode ? 'text-indigo-600 dark:text-indigo-400' : 'text-cyan-600'}`}>{totalRequests}</span>
                   <span className={`text-xs ${isDarkMode ? 'text-gray-500' : 'text-slate-500 dark:text-slate-400'} mb-1`}>total requests</span>
                 </div>
-                <p className={`text-[9px] ${isDarkMode ? 'text-gray-600' : 'text-slate-500 dark:text-slate-400'}`}>Included with your One Last AI plan</p>
+                <p className={`text-[9px] ${isDarkMode ? 'text-gray-600' : 'text-slate-500 dark:text-slate-400'}`}>Included with your Brainary plan</p>
               </div>
 
               <div className="grid grid-cols-2 gap-2">
@@ -355,7 +351,7 @@ const Dashboard: React.FC<DashboardProps> = ({ isDarkMode, onClose }) => {
                     <span className="text-[9px] font-bold text-emerald-400 uppercase">Active</span>
                   </div>
                 </div>
-                <p className={`text-[9px] ${isDarkMode ? 'text-gray-500' : 'text-slate-500 dark:text-slate-400'}`}>Included with your One Last AI plan</p>
+                <p className={`text-[9px] ${isDarkMode ? 'text-gray-500' : 'text-slate-500 dark:text-slate-400'}`}>Included with your Brainary plan</p>
                 <div className="grid grid-cols-3 gap-2 mt-3">
                   {[{ l: 'Models', v: '7+' }, { l: 'Builds', v: '\u221e' }, { l: 'Projects', v: '\u221e' }].map(c => (
                     <div key={c.l} className={`p-2 rounded-lg text-center ${isDarkMode ? 'bg-black/30 border border-slate-200 dark:border-slate-800' : 'bg-white border border-gray-200'}`}>
@@ -388,22 +384,17 @@ const Dashboard: React.FC<DashboardProps> = ({ isDarkMode, onClose }) => {
               </div>
 
               <div className="space-y-2">
-                <a href="https://onelastai.co/dashboard/overview"
-                  className={`flex items-center gap-3 p-3 rounded-lg border transition-all ${isDarkMode ? 'border-indigo-500/30 hover:border-cyan-400 bg-cyan-500/5 hover:bg-cyan-500/10' : 'border-cyan-200 hover:border-cyan-400 bg-cyan-50 hover:bg-cyan-100'}`}>
-                  <span className="text-lg">\U0001f4cb</span>
+                <button
+                  type="button"
+                  onClick={() => logout()}
+                  className={`w-full flex items-center gap-3 p-3 rounded-lg border transition-all text-left ${isDarkMode ? 'border-red-500/30 hover:border-red-400 bg-red-500/5 hover:bg-red-500/10' : 'border-red-200 hover:border-red-400 bg-red-50 hover:bg-red-100'}`}
+                >
+                  <span className="text-lg">🚪</span>
                   <div>
-                    <div className={`text-[10px] font-bold ${isDarkMode ? 'text-indigo-600 dark:text-indigo-400' : 'text-cyan-600'}`}>Go to Dashboard</div>
-                    <div className={`text-[8px] ${isDarkMode ? 'text-gray-600' : 'text-slate-500 dark:text-slate-400'}`}>Manage plan & account</div>
+                    <div className={`text-[10px] font-bold ${isDarkMode ? 'text-red-400' : 'text-red-600'}`}>Sign Out</div>
+                    <div className={`text-[8px] ${isDarkMode ? 'text-gray-600' : 'text-slate-500 dark:text-slate-400'}`}>End your session on brainary.io</div>
                   </div>
-                </a>
-                <a href="https://onelastai.co/overview"
-                  className={`flex items-center gap-3 p-3 rounded-lg border transition-all ${isDarkMode ? 'border-slate-200 dark:border-slate-800 hover:border-emerald-500/30 bg-emerald-500/5 hover:bg-emerald-500/10' : 'border-gray-200 hover:border-emerald-300 bg-emerald-50 hover:bg-emerald-100'}`}>
-                  <span className="text-lg">\U0001f680</span>
-                  <div>
-                    <div className={`text-[10px] font-bold ${isDarkMode ? 'text-emerald-400' : 'text-emerald-600'}`}>View Plans</div>
-                    <div className={`text-[8px] ${isDarkMode ? 'text-gray-600' : 'text-slate-500 dark:text-slate-400'}`}>Compare & upgrade</div>
-                  </div>
-                </a>
+                </button>
               </div>
             </>
           )}

@@ -1,0 +1,9 @@
+name = "brainary"
+compatibility_date = "2025-05-01"
+pages_build_output_dir = "canvas/dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "brainary-db"
+database_id = "d8f1c936-1fe0-49fd-bec5-7e56cf25398a"
+migrations_dir = "migrations"

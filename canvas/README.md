@@ -2,7 +2,7 @@
 
 > Build fully functional web applications with AI in seconds
 
-Canvas Studio is One Last AI's powerful AI-powered application builder that generates complete, **working** web applications from natural language descriptions.
+Brainary Canvas is `brainary.io`'s AI-powered application builder that generates complete, **working** web applications from natural language descriptions.
 
 ---
 
@@ -12,9 +12,9 @@ Canvas Studio is One Last AI's powerful AI-powered application builder that gene
 
 | Feature | Details |
 |---------|---------|
-| 5 AI Providers | Anthropic, OpenAI, Google Gemini, xAI, Groq |
-| 8 AI Models | Claude Sonnet 4, Claude Opus 4, GPT-4.1, GPT-4o Mini, Gemini 2.5 Flash/Pro, Grok 3, Llama 3.3 70B |
-| Thinking Models | Claude Opus 4 and Gemini 2.5 Pro with advanced reasoning |
+| 4 AI Providers | Google Gemini, Mistral, xAI, OpenAI |
+| AI Models | Gemini 2.5 Flash/Pro, Mistral Large, Grok 3, GPT-4.1 / GPT-4o Mini |
+| Thinking Models | Gemini 2.5 Pro with advanced reasoning |
 | Image-to-Code | Upload screenshots or use camera to generate code |
 | AI Image Analysis | Azure Computer Vision — captions, OCR, object detection, tagging, smart crop |
 | Image Processing | 10 tools, 30 filters, S3 signed URLs, background removal, sprite sheets |
@@ -118,11 +118,11 @@ The AI creates React code with useState for navigation:
 
 | Model | Input (per 1K tokens) | Output (per 1K tokens) |
 |-------|----------------------|------------------------|
-| Claude Sonnet 4 | 0.03 credits | 0.15 credits |
-| Claude Opus 4 | 0.15 credits | 0.75 credits |
 | GPT-4.1 | 0.05 credits | 0.15 credits |
 | Gemini 2.5 Pro | 0.0125 credits | 0.05 credits |
 | Gemini 2.5 Flash | 0.00075 credits | 0.003 credits |
+| Mistral Large | 0.02 credits | 0.06 credits |
+| Grok 3 | 0.03 credits | 0.15 credits |
 
 10x markup over API cost, minimum 0.01 credits per request
 
@@ -193,4 +193,4 @@ npm run build
 
 ## 📄 License
 
-Proprietary - One Last AI © 2026
+Proprietary - Brainary (brainary.io) © 2026

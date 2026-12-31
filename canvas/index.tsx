@@ -5,6 +5,7 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import ErrorBoundary from './components/ErrorBoundary';
 import { AuthProvider } from './contexts/AuthContext';
+import AuthModal from './components/AuthModal';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -17,6 +18,7 @@ root.render(
     <ErrorBoundary>
       <AuthProvider>
         <App />
+        <AuthModal />
       </AuthProvider>
     </ErrorBoundary>
   </React.StrictMode>

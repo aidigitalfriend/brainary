@@ -631,7 +631,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
             </div>
             <div>
               <h3 className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">{mode === 'chat' ? 'AI Chat' : 'AI Canvas Agent'}</h3>
-              <p className="text-[9px] text-gray-600">{mode === 'chat' ? 'Conversational' : 'Mistral • xAI • OpenAI'}</p>
+              <p className="text-[9px] text-gray-600">{mode === 'chat' ? 'Conversational' : 'Gemini • Mistral • xAI • OpenAI'}</p>
             </div>
           </div>
           <div className="flex items-center gap-1">

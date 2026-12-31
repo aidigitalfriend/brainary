@@ -213,7 +213,7 @@ const App: React.FC = () => {
   );
 
   // Auth context — centralised session from AuthProvider
-  const { user: authUser, isAuthenticated, isLoading: authLoading } = useAuth();
+  const { user: authUser, isAuthenticated, isLoading: authLoading, openAuthModal, logout } = useAuth();
 
   // Plan check — gates right panel behind active subscription
   const { hasPlan, startCheckout } = usePlan();
@@ -777,13 +777,13 @@ const App: React.FC = () => {
     return parts.join('');
   };
 
-  // SSE STREAMING — Single-agent tool calling with Mistral/xAI/OpenAI
+  // SSE STREAMING — Single-agent tool calling with Gemini/Mistral/xAI/OpenAI
   const handleAgentMessage = useCallback(async (userPrompt: string) => {
     if (!userPrompt.trim() || genState.isGenerating) return;
 
     // Require login before any API call
     if (!isAuthenticated) {
-      window.location.href = `https://onelastai.co/auth/login?redirect=${encodeURIComponent(window.location.href)}`;
+      openAuthModal('login');
       return;
     }
 
@@ -1245,7 +1245,7 @@ const App: React.FC = () => {
     if (!userPrompt.trim() || genState.isGenerating) return;
 
     if (!isAuthenticated) {
-      window.location.href = `https://onelastai.co/auth/login?redirect=${encodeURIComponent(window.location.href)}`;
+      openAuthModal('login');
       return;
     }
 
@@ -1729,12 +1729,12 @@ const App: React.FC = () => {
             <div className="w-10 h-10 rounded-xl overflow-hidden shadow-lg shadow-cyan-900/30">
               <img
                 src="/logo.png"
-                alt="OneLast.AI"
+                alt="Brainary"
                 className="w-full h-full object-cover"
                 onError={(e) => {
                   // Fallback to text logo if image fails
                   (e.target as HTMLImageElement).style.display = 'none';
-                  (e.target as HTMLImageElement).parentElement!.innerHTML = '<div class="w-full h-full bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center text-slate-900 dark:text-white font-bold text-lg">O</div>';
+                  (e.target as HTMLImageElement).parentElement!.innerHTML = '<div class="w-full h-full bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center text-slate-900 dark:text-white font-bold text-lg">B</div>';
                 }}
               />
             </div>
@@ -2337,7 +2337,7 @@ const App: React.FC = () => {
               style={{ height: '100%', maxHeight: '100%' }}
             >
               <div className={`${isFullscreenPanel ? 'w-full' : 'w-80'} flex flex-col`} style={{ height: '100%', maxHeight: '100%', overflow: 'hidden', paddingBottom: '0' }}>
-                {/* Plan gate — redirect to central pricing page */}
+                {/* Auth gate — sign in with Brainary account */}
                 {!hasPlan ? (
                   <div className="h-full flex flex-col items-center justify-center px-6 py-8 text-center bg-white dark:bg-[#111]/98 backdrop-blur-xl">
                     <div className="relative mb-6">
@@ -2347,26 +2347,36 @@ const App: React.FC = () => {
                         </svg>
                       </div>
                     </div>
-                    <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Subscription Required</h3>
+                    <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
+                      {!isAuthenticated ? 'Sign In to Brainary' : 'Verifying Access'}
+                    </h3>
                     <p className="text-sm text-slate-500 dark:text-slate-400 mb-6 leading-relaxed max-w-[240px]">
-                      You need an active AI Canvas Pro plan to access premium features.
+                      {!isAuthenticated
+                        ? 'Sign in or create a Brainary account to build apps and save your projects.'
+                        : 'Your Brainary workspace access is being verified.'}
                     </p>
                     {!isAuthenticated ? (
+                      <div className="flex flex-col gap-2.5 w-full max-w-[220px]">
+                        <button
+                          onClick={() => openAuthModal('login')}
+                          className="w-full py-3 px-4 bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-900 dark:text-white font-semibold rounded-xl hover:from-cyan-400 hover:to-blue-400 transition-all shadow-lg shadow-cyan-500/25 text-sm"
+                        >
+                          Sign In to Continue
+                        </button>
+                        <button
+                          onClick={() => openAuthModal('register')}
+                          className="w-full py-2.5 px-4 border border-cyan-500/40 text-cyan-400 font-semibold rounded-xl hover:bg-cyan-500/10 transition-all text-xs"
+                        >
+                          Create Account
+                        </button>
+                      </div>
+                    ) : (
                       <button
-                        onClick={() => {
-                          window.location.href = `https://onelastai.co/auth/login?redirect=${encodeURIComponent(window.location.href)}`;
-                        }}
+                        onClick={() => startCheckout('monthly')}
                         className="w-full max-w-[220px] py-3 px-4 bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-900 dark:text-white font-semibold rounded-xl hover:from-cyan-400 hover:to-blue-400 transition-all shadow-lg shadow-cyan-500/25 text-sm"
                       >
-                        Sign In to Continue
+                        Refresh Access
                       </button>
-                    ) : (
-                      <a
-                        href="https://onelastai.co/overview/canvas-pricing"
-                        className="w-full max-w-[220px] py-3 px-4 bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-900 dark:text-white font-semibold rounded-xl hover:from-cyan-400 hover:to-blue-400 transition-all shadow-lg shadow-cyan-500/25 text-sm text-center inline-block"
-                      >
-                        View Plans & Subscribe
-                      </a>
                     )}
                   </div>
                 ) : (
@@ -3836,7 +3846,27 @@ const App: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-4">
-          <span className={`text-[10px] ${isDarkMode ? 'text-gray-700' : 'text-slate-500 dark:text-slate-400'} uppercase tracking-widest`}>Neural_Sync_Active</span>
+          {isAuthenticated && authUser ? (
+            <div className="flex items-center gap-2">
+              <span className={`text-[10px] ${isDarkMode ? 'text-cyan-400/80' : 'text-cyan-700'} truncate max-w-[160px]`}>
+                {authUser.email}
+              </span>
+              <button
+                onClick={() => logout()}
+                className="text-[10px] font-semibold text-slate-400 hover:text-red-400 uppercase tracking-wider transition-colors"
+              >
+                Sign Out
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={() => openAuthModal('login')}
+              className="text-[10px] font-semibold text-cyan-400 hover:text-cyan-300 uppercase tracking-wider transition-colors"
+            >
+              Sign In
+            </button>
+          )}
+          <span className={`text-[10px] ${isDarkMode ? 'text-gray-700' : 'text-slate-500 dark:text-slate-400'} uppercase tracking-widest`}>brainary.io</span>
           <div className="flex items-center gap-1">
             <div className="w-1 h-1 rounded-full bg-cyan-500 animate-pulse"></div>
             <div className="w-1 h-1 rounded-full bg-cyan-500 animate-pulse" style={{ animationDelay: '0.2s' }}></div>

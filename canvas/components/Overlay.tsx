@@ -35,12 +35,12 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
 
         {/* Main Title — Large */}
         <h1 className="text-5xl sm:text-6xl md:text-7xl font-bold text-center tracking-tight leading-none">
-          <span className="text-indigo-600 dark:text-indigo-400" style={{ textShadow: '0 0 30px rgba(34,211,238,0.5), 0 0 60px rgba(34,211,238,0.2)' }}>One Last</span>
-          <span className="text-emerald-400 ml-3" style={{ textShadow: '0 0 30px rgba(16,185,129,0.5), 0 0 60px rgba(16,185,129,0.2)' }}>AI</span>
+          <span className="text-indigo-600 dark:text-indigo-400" style={{ textShadow: '0 0 30px rgba(34,211,238,0.5), 0 0 60px rgba(34,211,238,0.2)' }}>Brainary</span>
+          <span className="text-emerald-400 ml-3" style={{ textShadow: '0 0 30px rgba(16,185,129,0.5), 0 0 60px rgba(16,185,129,0.2)' }}>Canvas</span>
         </h1>
 
         <p className="text-gray-500 mt-3 font-mono text-xs sm:text-sm uppercase tracking-[0.3em]">
-          AI Digital Friend Zone
+          brainary.io — AI App Builder
         </p>
 
         {/* Open Studio — Main CTA */}
@@ -63,19 +63,20 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
         {/* Navigation Buttons — 4 in a row */}
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           {[
-            { label: 'AI CHAT', icon: '💬', href: 'https://demo.onelastai.co', color: 'border-emerald-500/40 text-emerald-400 hover:border-emerald-400 hover:shadow-[0_0_20px_rgba(16,185,129,0.2)]' },
-            { label: 'CANVAS', icon: '⚡', href: 'https://studio.onelastai.co', color: 'border-violet-500/40 text-violet-400 hover:border-violet-400 hover:shadow-[0_0_20px_rgba(139,92,246,0.2)]' },
-            { label: 'DASHBOARD', icon: '📊', href: 'https://onelastai.co/dashboard/canvas-app', color: 'border-orange-500/40 text-orange-400 hover:border-orange-400 hover:shadow-[0_0_20px_rgba(249,115,22,0.2)]' },
-            { label: 'HOME', icon: '🏠', href: 'https://onelastai.co', color: 'border-gray-500/40 text-slate-500 dark:text-slate-400 hover:border-gray-400 hover:shadow-[0_0_20px_rgba(161,161,170,0.15)]' },
+            { label: 'AI CHAT', icon: '💬', color: 'border-emerald-500/40 text-emerald-400 hover:border-emerald-400 hover:shadow-[0_0_20px_rgba(16,185,129,0.2)]' },
+            { label: 'CANVAS', icon: '⚡', color: 'border-violet-500/40 text-violet-400 hover:border-violet-400 hover:shadow-[0_0_20px_rgba(139,92,246,0.2)]' },
+            { label: 'PROJECTS', icon: '📊', color: 'border-orange-500/40 text-orange-400 hover:border-orange-400 hover:shadow-[0_0_20px_rgba(249,115,22,0.2)]' },
+            { label: 'HOME', icon: '🏠', color: 'border-gray-500/40 text-slate-500 dark:text-slate-400 hover:border-gray-400 hover:shadow-[0_0_20px_rgba(161,161,170,0.15)]' },
           ].map((nav) => (
-            <a
+            <button
               key={nav.label}
-              href={nav.href}
+              type="button"
+              onClick={onActivate}
               className={`flex items-center gap-2 px-5 py-3 bg-black/30 border rounded-sm font-mono text-xs font-bold tracking-[0.15em] uppercase transition-all hover:bg-black/50 active:scale-95 ${nav.color}`}
             >
               <span className="text-sm">{nav.icon}</span>
               {nav.label}
-            </a>
+            </button>
           ))}
         </div>
 
@@ -98,7 +99,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
 
       {/* Sub-labeling at the bottom */}
       <div className="absolute bottom-3 text-[8px] text-gray-800 font-mono uppercase tracking-[1em] opacity-30">
-        OneLast AI // Canvas Build v2.0
+        Brainary // Canvas Build v2.0
       </div>
     </div>
   );

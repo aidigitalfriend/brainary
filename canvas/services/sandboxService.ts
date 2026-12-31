@@ -242,7 +242,6 @@ class SandboxService {
         ...options,
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${this.getAuthToken()}`,
           ...options.headers,
         },
       }

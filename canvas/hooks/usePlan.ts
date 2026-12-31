@@ -9,7 +9,7 @@ export interface PlanInfo {
 }
 
 export function usePlan() {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, openAuthModal } = useAuth();
   const [plan, setPlan] = useState<PlanInfo | null>(null);
   const [isChecked, setIsChecked] = useState(false);
 
@@ -26,9 +26,9 @@ export function usePlan() {
       const data = await res.json();
       if (data.hasActiveSubscription && data.subscription) {
         setPlan({
-          plan: data.subscription.plan || 'monthly',
+          plan: data.subscription.plan || 'early-access',
           expiryDate: data.subscription.expiryDate || null,
-          daysRemaining: data.subscription.daysRemaining ?? 0,
+          daysRemaining: data.subscription.daysRemaining ?? 365,
         });
       } else {
         setPlan(null);
@@ -50,37 +50,15 @@ export function usePlan() {
   }, [isAuthenticated, checkPlan]);
 
   const startCheckout = useCallback(
-    async (planType: 'weekly' | 'monthly' | 'yearly') => {
+    async (_planType: 'weekly' | 'monthly' | 'yearly') => {
       if (!user) {
-        window.location.href = `https://onelastai.co/auth/login?redirect=${encodeURIComponent(window.location.href)}`;
+        openAuthModal('login');
         return;
       }
-      try {
-        const res = await fetchWithCredentials('/api/stripe/checkout', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            agentId: 'canvas',
-            agentName: 'Canvas Build',
-            plan: planType,
-            userId: user.id,
-            userEmail: user.email,
-          }),
-        });
-        const data = await res.json();
-        if (data.alreadySubscribed) {
-          // Re-check plan in case the stored subscription wasn't picked up yet
-          checkPlan();
-          return;
-        }
-        if (data.url) {
-          window.location.href = data.url;
-        }
-      } catch {
-        // Checkout failed silently
-      }
+      // Stripe billing is deferred to a future phase; re-check active access
+      await checkPlan();
     },
-    [user, checkPlan]
+    [user, openAuthModal, checkPlan]
   );
 
   return {

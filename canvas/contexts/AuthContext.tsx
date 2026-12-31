@@ -1,13 +1,8 @@
 /**
- * Canvas Build Auth Context
+ * Brainary Canvas Auth Context
  *
- * Provides centralised auth state for the entire Canvas Build app.
- * Authentication works via httpOnly cookies:
- *   - `neural_link_session` — set by shiny-backend (port 3005) on `.onelastai.co`
- *
- * On mount, calls `/api/auth/session` (with credentials: 'include') to verify
- * the session and fetch user info.  If the user is already signed in on
- * the main site, the cross-domain cookie is picked up automatically.
+ * Provides centralised authentication state backed by Cloudflare D1
+ * and httpOnly session cookies on brainary.io.
  */
 
 import React, {
@@ -19,8 +14,6 @@ import React, {
   type ReactNode,
 } from 'react';
 import { fetchWithCredentials } from '../fetchUtil';
-
-// ── Types ───────────────────────────────────────────────────────────────────
 
 export interface AuthUser {
   id: string;
@@ -36,63 +29,66 @@ export interface AuthState {
   isLoading: boolean;
 }
 
+export type AuthModalMode = 'login' | 'register';
+
+interface AuthActionResult {
+  success: boolean;
+  error?: string;
+}
+
 interface AuthContextValue extends AuthState {
-  /** Re-check session (e.g. after sign-in redirect) */
+  isAuthModalOpen: boolean;
+  authModalMode: AuthModalMode;
+  openAuthModal: (mode?: AuthModalMode) => void;
+  closeAuthModal: () => void;
+  login: (email: string, password: string) => Promise<AuthActionResult>;
+  register: (email: string, password: string, name?: string) => Promise<AuthActionResult>;
   refreshAuth: () => Promise<void>;
-  /** Sign out and redirect to main site */
   logout: () => Promise<void>;
 }
 
-// ── Context ─────────────────────────────────────────────────────────────────
-
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-// ── Provider ────────────────────────────────────────────────────────────────
+function normalizeUser(raw: any): AuthUser | null {
+  if (!raw?.id) return null;
+  return {
+    id: raw.id,
+    email: raw.email,
+    name: raw.name || raw.email?.split('@')[0] || 'User',
+    avatar: raw.avatar,
+    role: raw.role,
+  };
+}
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<AuthModalMode>('login');
+
+  const openAuthModal = useCallback((mode: AuthModalMode = 'login') => {
+    setAuthModalMode(mode);
+    setIsAuthModalOpen(true);
+  }, []);
+
+  const closeAuthModal = useCallback(() => {
+    setIsAuthModalOpen(false);
+  }, []);
 
   const checkSession = useCallback(async () => {
-    const parseUser = async (res: Response): Promise<AuthUser | null> => {
-      if (!res.ok) return null;
-      const data = await res.json();
-      if (data?.success && data?.user?.id) {
-        return {
-          id: data.user.id,
-          email: data.user.email,
-          name: data.user.name || data.user.email?.split('@')[0] || 'User',
-          avatar: data.user.avatar,
-          role: data.user.role,
-        };
-      }
-      return null;
-    };
-
     setIsLoading(true);
     try {
       const res = await fetchWithCredentials('/api/auth/session', { cache: 'no-store' });
-      const primaryUser = await parseUser(res);
-      if (primaryUser) {
-        setUser(primaryUser);
-        setIsAuthenticated(true);
-        return;
+      if (res.ok) {
+        const data = await res.json();
+        const parsed = data?.success ? normalizeUser(data.user) : null;
+        if (parsed) {
+          setUser(parsed);
+          setIsAuthenticated(true);
+          return;
+        }
       }
-
-      // Fallback to the central domain. This recovers sessions that still exist only
-      // as host-only cookies on onelastai.co from older auth flows.
-      const centralRes = await fetch('https://onelastai.co/api/auth/session', {
-        credentials: 'include',
-        cache: 'no-store',
-      });
-      const centralUser = await parseUser(centralRes);
-      if (centralUser) {
-        setUser(centralUser);
-        setIsAuthenticated(true);
-        return;
-      }
-
       setUser(null);
       setIsAuthenticated(false);
     } catch {
@@ -103,6 +99,47 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   }, []);
 
+  const login = useCallback(async (email: string, password: string): Promise<AuthActionResult> => {
+    const res = await fetchWithCredentials('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data?.success) {
+      return { success: false, error: data?.error || 'Invalid email or password.' };
+    }
+    const parsed = normalizeUser(data.user);
+    if (parsed) {
+      setUser(parsed);
+      setIsAuthenticated(true);
+      setIsAuthModalOpen(false);
+    }
+    return { success: true };
+  }, []);
+
+  const register = useCallback(
+    async (email: string, password: string, name?: string): Promise<AuthActionResult> => {
+      const res = await fetchWithCredentials('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, name }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.success) {
+        return { success: false, error: data?.error || 'Could not create account.' };
+      }
+      const parsed = normalizeUser(data.user);
+      if (parsed) {
+        setUser(parsed);
+        setIsAuthenticated(true);
+        setIsAuthModalOpen(false);
+      }
+      return { success: true };
+    },
+    []
+  );
+
   const logout = useCallback(async () => {
     try {
       await fetchWithCredentials('/api/auth/logout', { method: 'POST' });
@@ -111,10 +148,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
     setUser(null);
     setIsAuthenticated(false);
-    window.location.href = 'https://onelastai.co/';
   }, []);
 
-  // Check session on first mount
   useEffect(() => {
     checkSession();
   }, [checkSession]);
@@ -123,14 +158,18 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     user,
     isAuthenticated,
     isLoading,
+    isAuthModalOpen,
+    authModalMode,
+    openAuthModal,
+    closeAuthModal,
+    login,
+    register,
     refreshAuth: checkSession,
     logout,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
-
-// ── Hook ────────────────────────────────────────────────────────────────────
 
 export function useAuth(): AuthContextValue {
   const ctx = useContext(AuthContext);
