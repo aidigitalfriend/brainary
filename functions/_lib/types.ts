@@ -1,4 +1,4 @@
-// Minimal Cloudflare D1 / Pages Functions type declarations so functions/ compiles cleanly
+// Minimal Cloudflare D1 / Pages Functions type declarations
 export interface D1Result<T = Record<string, unknown>> {
   results: T[];
   success: boolean;
@@ -24,6 +24,9 @@ export interface Env {
   MISTRAL_API_KEY?: string;
   XAI_API_KEY?: string;
   OPENAI_API_KEY?: string;
+  APP_URL?: string;
+  RESEND_API_KEY?: string;
+  EMAIL_FROM?: string;
 }
 
 export interface AuthUserRow {
@@ -31,6 +34,7 @@ export interface AuthUserRow {
   email: string;
   name: string;
   role: string;
+  totp_enabled: number;
   created_at: string;
 }
 

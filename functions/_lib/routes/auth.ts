@@ -1,9 +1,13 @@
 import {
+  buildClearPending2FACookie,
   buildClearSessionCookie,
+  buildPending2FACookie,
   buildSessionCookie,
+  createPending2FAChallenge,
   createSession,
   deleteSessionFromRequest,
   getAuthenticatedUser,
+  getPending2FAUser,
   hashPassword,
   verifyPassword,
 } from '../auth';
@@ -44,7 +48,7 @@ export async function handleAuthRoutes(
     const passwordHash = await hashPassword(password);
 
     await env.DB.prepare(
-      'INSERT INTO users (id, email, name, password_hash, role) VALUES (?, ?, ?, ?, ?)'
+      'INSERT INTO users (id, email, name, password_hash, role, totp_enabled) VALUES (?, ?, ?, ?, ?, 0)'
     )
       .bind(userId, email, name, passwordHash, 'user')
       .run();
@@ -54,7 +58,7 @@ export async function handleAuthRoutes(
     return jsonResponse(
       {
         success: true,
-        user: { id: userId, email, name, role: 'user' },
+        user: { id: userId, email, name, role: 'user', totpEnabled: false },
       },
       201,
       { 'Set-Cookie': buildSessionCookie(request, token) }
@@ -72,7 +76,7 @@ export async function handleAuthRoutes(
     }
 
     const user = await env.DB.prepare(
-      'SELECT id, email, name, password_hash, role FROM users WHERE email = ? LIMIT 1'
+      'SELECT id, email, name, password_hash, role, COALESCE(totp_enabled, 0) AS totp_enabled FROM users WHERE email = ? LIMIT 1'
     )
       .bind(email)
       .first<{
@@ -81,10 +85,25 @@ export async function handleAuthRoutes(
         name: string;
         password_hash: string;
         role: string;
+        totp_enabled: number;
       }>();
 
     if (!user || !(await verifyPassword(password, user.password_hash))) {
       return errorResponse('Invalid email or password.', 401);
+    }
+
+    // If 2FA is enabled, require TOTP verification before issuing full session cookie
+    if (user.totp_enabled === 1) {
+      const challengeToken = await createPending2FAChallenge(env, user.id);
+      return jsonResponse(
+        {
+          success: true,
+          requires2FA: true,
+          message: 'Two-factor authentication code required.',
+        },
+        200,
+        { 'Set-Cookie': buildPending2FACookie(request, challengeToken) }
+      );
     }
 
     const token = await createSession(env, user.id);
@@ -92,7 +111,14 @@ export async function handleAuthRoutes(
     return jsonResponse(
       {
         success: true,
-        user: { id: user.id, email: user.email, name: user.name, role: user.role },
+        requires2FA: false,
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: user.role,
+          totpEnabled: false,
+        },
       },
       200,
       { 'Set-Cookie': buildSessionCookie(request, token) }
@@ -103,15 +129,22 @@ export async function handleAuthRoutes(
   if (segments[0] === 'auth' && segments[1] === 'session' && segments.length === 2 && method === 'GET') {
     const user = await getAuthenticatedUser(request, env);
     if (!user) {
-      return jsonResponse({ success: false, user: null }, 200);
+      const pending = await getPending2FAUser(request, env);
+      return jsonResponse({
+        success: false,
+        user: null,
+        pending2FA: Boolean(pending),
+      });
     }
     return jsonResponse({
       success: true,
+      pending2FA: false,
       user: {
         id: user.id,
         email: user.email,
         name: user.name,
         role: user.role,
+        totpEnabled: Boolean(user.totp_enabled),
       },
     });
   }
@@ -119,11 +152,13 @@ export async function handleAuthRoutes(
   // POST /api/auth/logout
   if (segments[0] === 'auth' && segments[1] === 'logout' && segments.length === 2 && method === 'POST') {
     await deleteSessionFromRequest(request, env);
-    return jsonResponse(
-      { success: true },
-      200,
-      { 'Set-Cookie': buildClearSessionCookie(request) }
-    );
+    const headers = new Headers({
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+    });
+    headers.append('Set-Cookie', buildClearSessionCookie(request));
+    headers.append('Set-Cookie', buildClearPending2FACookie(request));
+    return new Response(JSON.stringify({ success: true }), { status: 200, headers });
   }
 
   // GET /api/agent/subscriptions/check/:userId/canvas (Pre-Stripe stub for authenticated users)

@@ -42,6 +42,10 @@ export const AuthModal: React.FC = () => {
 
       if (!result.success) {
         setError(result.error || 'Authentication failed.');
+      } else if (result.requires2FA) {
+        setPassword('');
+        setError(null);
+        window.location.href = '/2fa?mode=verify';
       } else {
         setPassword('');
         setError(null);

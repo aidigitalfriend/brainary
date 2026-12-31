@@ -1,8 +1,8 @@
 /**
- * Brainary Canvas Auth Context
+ * Brainary Auth Context
  *
- * Provides centralised authentication state backed by Cloudflare D1
- * and httpOnly session cookies on brainary.io.
+ * Centralised authentication state backed by Cloudflare D1
+ * and httpOnly session cookies on brainary.io (including TOTP 2FA).
  */
 
 import React, {
@@ -21,18 +21,21 @@ export interface AuthUser {
   name: string;
   avatar?: string;
   role?: string;
+  totpEnabled?: boolean;
 }
 
 export interface AuthState {
   user: AuthUser | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  pending2FA: boolean;
 }
 
 export type AuthModalMode = 'login' | 'register';
 
-interface AuthActionResult {
+export interface AuthActionResult {
   success: boolean;
+  requires2FA?: boolean;
   error?: string;
 }
 
@@ -43,6 +46,7 @@ interface AuthContextValue extends AuthState {
   closeAuthModal: () => void;
   login: (email: string, password: string) => Promise<AuthActionResult>;
   register: (email: string, password: string, name?: string) => Promise<AuthActionResult>;
+  verify2FA: (code: string) => Promise<AuthActionResult>;
   refreshAuth: () => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -57,6 +61,7 @@ function normalizeUser(raw: any): AuthUser | null {
     name: raw.name || raw.email?.split('@')[0] || 'User',
     avatar: raw.avatar,
     role: raw.role,
+    totpEnabled: Boolean(raw.totpEnabled),
   };
 }
 
@@ -64,6 +69,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [pending2FA, setPending2FA] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<AuthModalMode>('login');
 
@@ -86,8 +92,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         if (parsed) {
           setUser(parsed);
           setIsAuthenticated(true);
+          setPending2FA(false);
           return;
         }
+        setPending2FA(Boolean(data?.pending2FA));
       }
       setUser(null);
       setIsAuthenticated(false);
@@ -109,13 +117,19 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (!res.ok || !data?.success) {
       return { success: false, error: data?.error || 'Invalid email or password.' };
     }
+    if (data.requires2FA) {
+      setPending2FA(true);
+      setIsAuthModalOpen(false);
+      return { success: true, requires2FA: true };
+    }
     const parsed = normalizeUser(data.user);
     if (parsed) {
       setUser(parsed);
       setIsAuthenticated(true);
+      setPending2FA(false);
       setIsAuthModalOpen(false);
     }
-    return { success: true };
+    return { success: true, requires2FA: false };
   }, []);
 
   const register = useCallback(
@@ -133,12 +147,32 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       if (parsed) {
         setUser(parsed);
         setIsAuthenticated(true);
+        setPending2FA(false);
         setIsAuthModalOpen(false);
       }
       return { success: true };
     },
     []
   );
+
+  const verify2FA = useCallback(async (code: string): Promise<AuthActionResult> => {
+    const res = await fetchWithCredentials('/api/auth/2fa/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data?.success) {
+      return { success: false, error: data?.error || 'Invalid 2FA verification code.' };
+    }
+    const parsed = normalizeUser(data.user);
+    if (parsed) {
+      setUser(parsed);
+      setIsAuthenticated(true);
+      setPending2FA(false);
+    }
+    return { success: true };
+  }, []);
 
   const logout = useCallback(async () => {
     try {
@@ -148,6 +182,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
     setUser(null);
     setIsAuthenticated(false);
+    setPending2FA(false);
   }, []);
 
   useEffect(() => {
@@ -158,12 +193,14 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     user,
     isAuthenticated,
     isLoading,
+    pending2FA,
     isAuthModalOpen,
     authModalMode,
     openAuthModal,
     closeAuthModal,
     login,
     register,
+    verify2FA,
     refreshAuth: checkSession,
     logout,
   };

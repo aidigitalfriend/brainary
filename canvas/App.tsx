@@ -3847,10 +3847,14 @@ const App: React.FC = () => {
 
         <div className="flex items-center gap-4">
           {isAuthenticated && authUser ? (
-            <div className="flex items-center gap-2">
-              <span className={`text-[10px] ${isDarkMode ? 'text-cyan-400/80' : 'text-cyan-700'} truncate max-w-[160px]`}>
+            <div className="flex items-center gap-2.5">
+              <a
+                href="/dashboard"
+                className={`text-[10px] font-semibold ${isDarkMode ? 'text-cyan-400/90 hover:text-cyan-300' : 'text-cyan-700'} truncate max-w-[160px] transition-colors`}
+                title="Open Dashboard"
+              >
                 {authUser.email}
-              </span>
+              </a>
               <button
                 onClick={() => logout()}
                 className="text-[10px] font-semibold text-slate-400 hover:text-red-400 uppercase tracking-wider transition-colors"
@@ -3859,12 +3863,12 @@ const App: React.FC = () => {
               </button>
             </div>
           ) : (
-            <button
-              onClick={() => openAuthModal('login')}
+            <a
+              href="/login"
               className="text-[10px] font-semibold text-cyan-400 hover:text-cyan-300 uppercase tracking-wider transition-colors"
             >
               Sign In
-            </button>
+            </a>
           )}
           <span className={`text-[10px] ${isDarkMode ? 'text-gray-700' : 'text-slate-500 dark:text-slate-400'} uppercase tracking-widest`}>brainary.io</span>
           <div className="flex items-center gap-1">
