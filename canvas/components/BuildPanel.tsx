@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { X, Play, RotateCcw } from 'lucide-react';
 import { fetchWithCredentials } from '../fetchUtil';
 import { PreviewContent } from './PanelPreview';
 
@@ -57,10 +58,10 @@ const BuildPanel: React.FC<BuildPanelProps> = ({ files = {}, onClose, onPreviewC
       currentStatus === 'success'
         ? '#10b981'
         : currentStatus === 'failed'
-          ? '#ef4444'
+          ? '#f43f5e'
           : currentStatus === 'building'
             ? '#f59e0b'
-            : '#6b7280';
+            : '#71717a';
 
     const filesTable = currentStats?.files?.length
       ? `<div class="section-title">Bundle Breakdown (${currentStats.fileCount} files · ${(currentStats.outputBytes / 1024).toFixed(2)} KB)</div>
@@ -78,18 +79,18 @@ const BuildPanel: React.FC<BuildPanelProps> = ({ files = {}, onClose, onPreviewC
 <html><head><meta charset="UTF-8">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#09090b;color:#e4e4e7;font-family:'JetBrains Mono',monospace;padding:24px}
+body{background:#000000;color:#e4e4e7;font-family:'JetBrains Mono',monospace;padding:24px}
 .header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
-h2{font-size:13px;font-weight:700;color:#34d399;text-transform:uppercase;letter-spacing:.08em}
+h2{font-size:13px;font-weight:700;color:#ffffff;text-transform:uppercase;letter-spacing:.08em}
 .badge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;color:${statusColor};border:1px solid ${statusColor}40;background:${statusColor}15}
-.pw{height:6px;background:#27272a;border-radius:4px;overflow:hidden;margin:0 0 16px}
+.pw{height:5px;background:#18181b;border-radius:4px;overflow:hidden;margin:0 0 16px}
 .pb{height:100%;width:${currentProgress}%;background:${statusColor};border-radius:4px;transition:width .2s}
-.log-box{background:#18181b;border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:16px;margin-bottom:16px}
+.log-box{background:#070709;border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:16px;margin-bottom:16px}
 .line{font-size:11px;line-height:1.75}
 .s{color:#34d399}.e{color:#fb7185}.w{color:#fbbf24}.i{color:#a1a1aa}.ts{color:#52525b}
 .section-title{font-size:11px;font-weight:700;color:#a1a1aa;text-transform:uppercase;letter-spacing:.08em;margin:16px 0 8px}
-.tbl{width:100%;border-collapse:collapse;background:#18181b;border:1px solid rgba(255,255,255,0.1);border-radius:10px;overflow:hidden;font-size:11px}
-.tbl th,.tbl td{padding:8px 12px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.06)}
+.tbl{width:100%;border-collapse:collapse;background:#070709;border:1px solid rgba(255,255,255,0.1);border-radius:12px;overflow:hidden;font-size:11px}
+.tbl th,.tbl td{padding:9px 12px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.06)}
 .tbl th{color:#71717a;font-weight:600;text-transform:uppercase;font-size:10px}
 </style>
 </head><body>
@@ -98,11 +99,11 @@ ${currentProgress > 0 ? '<div class="pw"><div class="pb"></div></div>' : ''}
 <div class="log-box">
 ${
   currentLogs.length === 0
-    ? '<div class="line i">Click Start Build to validate and bundle your workspace files.</div>'
+    ? '<div class="line i">Click Run Build to validate and bundle your workspace files.</div>'
     : currentLogs
         .map((l) => {
           const cls = l.type === 'success' ? 's' : l.type === 'error' ? 'e' : l.type === 'warning' ? 'w' : 'i';
-          const icon = l.type === 'success' ? '✅' : l.type === 'error' ? '❌' : l.type === 'warning' ? '⚠️' : 'ℹ️';
+          const icon = l.type === 'success' ? '✓' : l.type === 'error' ? '✕' : l.type === 'warning' ? '!' : '·';
           return `<div class="line ${cls}"><span class="ts">[${l.timestamp}]</span> ${icon} ${escapeHtml(l.message)}</div>`;
         })
         .join('')
@@ -185,77 +186,80 @@ ${filesTable}
   const getLogColor = (type: BuildLog['type']) => {
     switch (type) {
       case 'error':
-        return 'text-red-400';
+        return 'text-rose-600 dark:text-rose-400';
       case 'success':
-        return 'text-emerald-400';
+        return 'text-emerald-700 dark:text-emerald-400';
       case 'warning':
-        return 'text-yellow-400';
+        return 'text-amber-700 dark:text-amber-400';
       default:
-        return 'text-gray-400';
+        return 'text-zinc-600 dark:text-zinc-400';
     }
   };
 
   const workspaceCount = Object.keys(files).length;
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-white dark:bg-[#111]/95">
-      <div className="px-6 py-4 flex items-center justify-between shrink-0">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-white dark:bg-[#070709] font-sans">
+      <div className="px-5 py-3.5 border-b border-black/[0.08] dark:border-white/[0.09] flex items-center justify-between shrink-0">
         <div>
-          <h3 className="text-xs font-bold text-indigo-400/80 uppercase tracking-widest">Build &amp; Validation</h3>
-          <p className="text-[10px] text-gray-500 mt-0.5">{workspaceCount} workspace file(s) ready</p>
+          <h3 className="text-xs font-semibold text-zinc-950 dark:text-white tracking-tight">Build &amp; Validation</h3>
+          <p className="text-[11px] text-zinc-500 mt-0.5">{workspaceCount} workspace file(s) ready</p>
         </div>
         {onClose && (
-          <button onClick={onClose} className="text-gray-600 hover:text-indigo-400 transition-colors">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
+          <button
+            onClick={onClose}
+            className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-950 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors"
+          >
+            <X className="h-4 w-4" />
           </button>
         )}
       </div>
 
-      <div className="flex-1 overflow-y-auto custom-scrollbar px-6 pb-6 space-y-4">
-        <div className="p-4 bg-black/30 border border-slate-200 dark:border-slate-800 rounded-lg">
-          <div className="flex justify-between items-center mb-2">
-            <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Status</p>
+      <div className="flex-1 overflow-y-auto custom-scrollbar p-5 space-y-4">
+        <div className="p-4 bg-zinc-50 dark:bg-black border border-black/[0.08] dark:border-white/[0.1] rounded-xl">
+          <div className="flex justify-between items-center mb-2.5">
+            <p className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">Status</p>
             <span
-              className={`text-[10px] font-bold uppercase tracking-wider ${
+              className={`text-[10px] font-semibold uppercase tracking-wider ${
                 status === 'building'
-                  ? 'text-yellow-400'
+                  ? 'text-amber-600 dark:text-amber-400'
                   : status === 'success'
-                    ? 'text-emerald-400'
+                    ? 'text-emerald-600 dark:text-emerald-400'
                     : status === 'failed'
-                      ? 'text-red-400'
-                      : 'text-gray-600'
+                      ? 'text-rose-600 dark:text-rose-400'
+                      : 'text-zinc-500'
               }`}
             >
               {status}
             </span>
           </div>
-          <div className="w-full h-1.5 bg-white dark:bg-slate-800 rounded-full overflow-hidden">
+          <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-900 rounded-full overflow-hidden">
             <div
               className={`h-full transition-all duration-300 rounded-full ${
                 status === 'success'
                   ? 'bg-emerald-500'
                   : status === 'failed'
-                    ? 'bg-red-500'
-                    : 'bg-indigo-500'
+                    ? 'bg-rose-500'
+                    : 'bg-zinc-950 dark:bg-white'
               }`}
               style={{ width: `${progress}%` }}
             />
           </div>
           {stats && (
-            <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-800 text-center">
+            <div className="grid grid-cols-3 gap-2 mt-3.5 pt-3.5 border-t border-black/[0.07] dark:border-white/[0.08] text-center">
               <div>
-                <p className="text-[9px] text-gray-500 uppercase">Files</p>
-                <p className="text-xs font-bold text-white">{stats.fileCount}</p>
+                <p className="text-[10px] text-zinc-500">Files</p>
+                <p className="text-xs font-semibold text-zinc-950 dark:text-white mt-0.5">{stats.fileCount}</p>
               </div>
               <div>
-                <p className="text-[9px] text-gray-500 uppercase">Built Size</p>
-                <p className="text-xs font-bold text-emerald-400">{(stats.outputBytes / 1024).toFixed(1)} KB</p>
+                <p className="text-[10px] text-zinc-500">Built Size</p>
+                <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5">
+                  {(stats.outputBytes / 1024).toFixed(1)} KB
+                </p>
               </div>
               <div>
-                <p className="text-[9px] text-gray-500 uppercase">Warnings</p>
-                <p className={`text-xs font-bold ${stats.warningCount > 0 ? 'text-amber-400' : 'text-gray-400'}`}>
+                <p className="text-[10px] text-zinc-500">Warnings</p>
+                <p className={`text-xs font-semibold mt-0.5 ${stats.warningCount > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-zinc-500'}`}>
                   {stats.warningCount}
                 </p>
               </div>
@@ -263,13 +267,14 @@ ${filesTable}
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2.5">
           <button
             onClick={startBuild}
             disabled={status === 'building'}
-            className="py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:from-indigo-500 hover:to-purple-500 disabled:opacity-50 text-[10px] font-bold rounded-lg uppercase tracking-widest transition-all"
+            className="h-10 inline-flex items-center justify-center gap-1.5 bg-zinc-950 text-white dark:bg-white dark:text-black hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-50 text-xs font-semibold rounded-xl transition-colors shadow-sm"
           >
-            {status === 'building' ? '⏳ Building...' : '▶ Run Build'}
+            <Play className="w-3.5 h-3.5" />
+            <span>{status === 'building' ? 'Building...' : 'Run Build'}</span>
           </button>
           <button
             onClick={() => {
@@ -279,51 +284,55 @@ ${filesTable}
               setStatus('idle');
               if (onPreviewContent) onPreviewContent({ type: 'empty' });
             }}
-            className="py-2.5 bg-black/30 border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:border-gray-600 text-[10px] font-bold rounded-lg uppercase tracking-widest transition-colors"
+            className="h-10 inline-flex items-center justify-center gap-1.5 bg-zinc-100 dark:bg-[#121216] border border-black/[0.08] dark:border-white/[0.1] text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white text-xs font-semibold rounded-xl transition-colors"
           >
-            Clear
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Clear</span>
           </button>
         </div>
 
-        <div className="p-4 bg-black/30 border border-slate-200 dark:border-slate-800 rounded-lg">
-          <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-3">Build Options</p>
-          <div className="space-y-2.5">
+        <div className="p-4 bg-zinc-50 dark:bg-black border border-black/[0.08] dark:border-white/[0.1] rounded-xl">
+          <p className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-3">Build Options</p>
+          <div className="space-y-3">
             {[
               { label: 'Minify HTML / CSS / JS', checked: minify, toggle: () => setMinify((v) => !v) },
               { label: 'Validate Links & Syntax', checked: sourceMaps, toggle: () => setSourceMaps((v) => !v) },
               { label: 'Bundle Size Analysis', checked: analyzeBundle, toggle: () => setAnalyzeBundle((v) => !v) },
             ].map((opt) => (
-              <label key={opt.label} className="flex items-center justify-between cursor-pointer group">
-                <span className="text-xs text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200 transition-colors">
-                  {opt.label}
-                </span>
-                <div
+              <div key={opt.label} className="flex items-center justify-between">
+                <span className="text-xs text-zinc-700 dark:text-zinc-300">{opt.label}</span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={opt.checked}
                   onClick={opt.toggle}
-                  className={`w-8 h-4 rounded-full transition-colors cursor-pointer flex items-center ${
-                    opt.checked ? 'bg-indigo-600' : 'bg-slate-200 dark:bg-slate-700'
+                  className={`w-9 h-5 rounded-full transition-colors flex items-center p-0.5 ${
+                    opt.checked ? 'bg-zinc-950 dark:bg-white' : 'bg-zinc-300 dark:bg-zinc-800'
                   }`}
                 >
                   <div
-                    className={`w-3 h-3 rounded-full bg-white transition-transform mx-0.5 ${
-                      opt.checked ? 'translate-x-4' : 'translate-x-0'
+                    className={`w-4 h-4 rounded-full transition-transform ${
+                      opt.checked
+                        ? 'translate-x-4 bg-white dark:bg-black'
+                        : 'translate-x-0 bg-white dark:bg-zinc-400'
                     }`}
                   />
-                </div>
-              </label>
+                </button>
+              </div>
             ))}
           </div>
         </div>
 
-        <div className="p-4 bg-black/30 border border-slate-200 dark:border-slate-800 rounded-lg">
-          <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">Build Logs</p>
-          <div className="bg-slate-400 dark:bg-black/50 rounded-lg p-3 min-h-[90px] max-h-[180px] overflow-auto font-mono">
+        <div className="p-4 bg-zinc-50 dark:bg-black border border-black/[0.08] dark:border-white/[0.1] rounded-xl">
+          <p className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-2.5">Build Logs</p>
+          <div className="bg-white dark:bg-[#070709] border border-black/[0.07] dark:border-white/[0.08] rounded-lg p-3 min-h-[96px] max-h-[190px] overflow-auto font-mono custom-scrollbar">
             {logs.length === 0 ? (
-              <p className="text-[10px] text-gray-500 italic">Click Run Build to validate your actual workspace files.</p>
+              <p className="text-[11px] text-zinc-500">Click Run Build to validate your workspace files.</p>
             ) : (
               <div className="space-y-1">
                 {logs.map((log, i) => (
-                  <div key={i} className={`text-[10px] ${getLogColor(log.type)}`}>
-                    <span className="text-gray-600">[{log.timestamp}]</span> {log.message}
+                  <div key={i} className={`text-[10px] leading-relaxed ${getLogColor(log.type)}`}>
+                    <span className="text-zinc-400 dark:text-zinc-600">[{log.timestamp}]</span> {log.message}
                   </div>
                 ))}
               </div>

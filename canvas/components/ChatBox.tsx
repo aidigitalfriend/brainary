@@ -618,27 +618,31 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full bg-white dark:bg-[#0a0a0a] w-full relative">
+    <div className="flex flex-col h-full bg-white dark:bg-[#070709] w-full relative font-sans">
       {/* Chat Header */}
-      <div className="shrink-0 border-b border-slate-200 dark:border-slate-800/50">
+      <div className="shrink-0 border-b border-black/[0.08] dark:border-white/[0.09]">
         {/* Title Row */}
-        <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-cyan-500/5 to-transparent">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-gradient-to-br from-cyan-500/20 to-emerald-500/20 border border-indigo-500/30 rounded-lg flex items-center justify-center">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-indigo-600 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div className="flex items-center justify-between gap-2 px-4 py-3 bg-white dark:bg-[#070709]">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-zinc-950 text-white dark:bg-white dark:text-black flex items-center justify-center shrink-0 shadow-sm">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
               </svg>
             </div>
-            <div>
-              <h3 className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">{mode === 'chat' ? 'AI Chat' : 'AI Canvas Agent'}</h3>
-              <p className="text-[9px] text-gray-600">{mode === 'chat' ? 'Conversational' : 'Gemini • Mistral • xAI • OpenAI'}</p>
+            <div className="min-w-0">
+              <h3 className="text-xs font-semibold text-zinc-950 dark:text-white tracking-tight truncate">
+                {mode === 'chat' ? 'AI Assistant' : 'AI Canvas Agent'}
+              </h3>
+              <p className="text-[10px] text-zinc-500 truncate">
+                {mode === 'chat' ? 'Conversational mode' : 'Multi-file site builder'}
+              </p>
             </div>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 shrink-0">
             {/* Search */}
             <button
               onClick={() => setShowSearch(s => !s)}
-              className={`p-1.5 rounded-lg transition-all border ${showSearch ? 'text-indigo-600 dark:text-indigo-400 bg-cyan-500/10 border-indigo-500/30' : 'text-gray-500 hover:text-indigo-600 dark:text-indigo-400 hover:bg-cyan-500/10 border-transparent hover:border-indigo-500/20'}`}
+              className={`p-1.5 rounded-lg transition-all border ${showSearch ? 'text-zinc-950 dark:text-white bg-zinc-100 dark:bg-white/[0.1] border-black/[0.1] dark:border-white/[0.15]' : 'text-zinc-500 hover:text-zinc-950 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06] border-transparent'}`}
               title="Search (Ctrl+F)"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -649,7 +653,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
             <div className="relative">
               <button
                 onClick={() => setShowExportMenu(s => !s)}
-                className={`p-1.5 rounded-lg transition-all border ${showExportMenu ? 'text-indigo-600 dark:text-indigo-400 bg-cyan-500/10 border-indigo-500/30' : 'text-gray-500 hover:text-indigo-600 dark:text-indigo-400 hover:bg-cyan-500/10 border-transparent hover:border-indigo-500/20'}`}
+                className={`p-1.5 rounded-lg transition-all border ${showExportMenu ? 'text-zinc-950 dark:text-white bg-zinc-100 dark:bg-white/[0.1] border-black/[0.1] dark:border-white/[0.15]' : 'text-zinc-500 hover:text-zinc-950 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06] border-transparent'}`}
                 title="Export"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -657,11 +661,11 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                 </svg>
               </button>
               {showExportMenu && (
-                <div className="absolute right-0 top-full mt-1 bg-slate-50 dark:bg-[#1a1a2e] border border-slate-300 dark:border-slate-700 rounded-lg shadow-xl z-20 py-1 min-w-[140px]">
+                <div className="absolute right-0 top-full mt-1.5 bg-white dark:bg-[#0c0c0f] border border-black/[0.1] dark:border-white/[0.12] rounded-xl shadow-xl z-20 py-1.5 min-w-[148px]">
                   {(['markdown', 'json', 'pdf', 'image'] as const).map(fmt => (
                     <button key={fmt} onClick={() => { onExportConversation?.(fmt); setShowExportMenu(false); }}
-                      className="w-full text-left px-3 py-1.5 text-[10px] text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:text-indigo-400 hover:bg-cyan-500/10 transition-all capitalize">
-                      {fmt === 'markdown' ? '📝' : fmt === 'json' ? '📋' : fmt === 'pdf' ? '📄' : '🖼️'} Export {fmt}
+                      className="w-full text-left px-3.5 py-1.5 text-xs text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors capitalize">
+                      Export {fmt}
                     </button>
                   ))}
                 </div>
@@ -670,18 +674,18 @@ const ChatBox: React.FC<ChatBoxProps> = ({
             {/* Settings */}
             <button
               onClick={() => setShowSettings(s => !s)}
-              className={`p-1.5 rounded-lg transition-all border ${showSettings ? 'text-indigo-600 dark:text-indigo-400 bg-cyan-500/10 border-indigo-500/30' : 'text-gray-500 hover:text-indigo-600 dark:text-indigo-400 hover:bg-cyan-500/10 border-transparent hover:border-indigo-500/20'}`}
+              className={`p-1.5 rounded-lg transition-all border ${showSettings ? 'text-zinc-950 dark:text-white bg-zinc-100 dark:bg-white/[0.1] border-black/[0.1] dark:border-white/[0.15]' : 'text-zinc-500 hover:text-zinc-950 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06] border-transparent'}`}
               title="Settings"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
             </button>
             {/* History */}
             <button
               onClick={() => setShowChatHistory(!showChatHistory)}
-              className={`p-1.5 rounded-lg transition-all border ${showChatHistory ? 'text-indigo-600 dark:text-indigo-400 bg-cyan-500/10 border-indigo-500/30' : 'text-gray-500 hover:text-indigo-600 dark:text-indigo-400 hover:bg-cyan-500/10 border-transparent hover:border-indigo-500/20'}`}
+              className={`p-1.5 rounded-lg transition-all border ${showChatHistory ? 'text-zinc-950 dark:text-white bg-zinc-100 dark:bg-white/[0.1] border-black/[0.1] dark:border-white/[0.15]' : 'text-zinc-500 hover:text-zinc-950 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06] border-transparent'}`}
               title="Chat History"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -693,7 +697,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                 onNewChat?.();
                 setShowChatHistory(false);
               }}
-              className="flex items-center gap-1.5 px-3 py-2 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:text-slate-900 dark:hover:text-white bg-cyan-500/10 hover:bg-cyan-500/20 border border-indigo-500/30 rounded-lg transition-all uppercase tracking-widest"
+              className="flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-zinc-900 dark:text-white bg-zinc-100 hover:bg-zinc-200 dark:bg-white/[0.08] dark:hover:bg-white/[0.14] border border-black/[0.08] dark:border-white/[0.1] rounded-lg transition-colors"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -703,7 +707,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
             {onClose && (
               <button
                 onClick={onClose}
-                className="p-2 rounded-lg text-gray-500 hover:text-indigo-600 dark:text-indigo-400 hover:bg-cyan-500/10 border border-transparent hover:border-indigo-500/20 transition-all"
+                className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-950 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors"
                 title="Close"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -716,28 +720,30 @@ const ChatBox: React.FC<ChatBoxProps> = ({
 
         {/* Mode Toggle */}
         {onModeChange && (
-          <div className="flex items-center gap-1 px-4 py-2 bg-black/30">
-            <button
-              onClick={() => onModeChange('agent')}
-              className={`flex-1 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-md transition-all ${mode === 'agent' ? 'text-indigo-600 dark:text-indigo-400 bg-cyan-500/15 border border-indigo-500/40 shadow-[0_0_8px_rgba(34,211,238,0.15)]' : 'text-gray-500 hover:text-slate-500 dark:text-slate-400 border border-transparent hover:border-slate-300 dark:border-slate-700'}`}
-            >
-              ⚡ Agent
-            </button>
-            <button
-              onClick={() => onModeChange('chat')}
-              className={`flex-1 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-md transition-all ${mode === 'chat' ? 'text-emerald-400 bg-emerald-500/15 border border-emerald-500/40 shadow-[0_0_8px_rgba(52,211,153,0.15)]' : 'text-gray-500 hover:text-slate-500 dark:text-slate-400 border border-transparent hover:border-slate-300 dark:border-slate-700'}`}
-            >
-              💬 Chat
-            </button>
+          <div className="px-4 pb-3 pt-1">
+            <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-black border border-black/[0.08] dark:border-white/[0.09]">
+              <button
+                onClick={() => onModeChange('agent')}
+                className={`py-1.5 text-[11px] font-semibold rounded-lg transition-all ${mode === 'agent' ? 'bg-white dark:bg-[#141418] text-zinc-950 dark:text-white shadow-sm' : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'}`}
+              >
+                ⚡ Agent
+              </button>
+              <button
+                onClick={() => onModeChange('chat')}
+                className={`py-1.5 text-[11px] font-semibold rounded-lg transition-all ${mode === 'chat' ? 'bg-white dark:bg-[#141418] text-zinc-950 dark:text-white shadow-sm' : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'}`}
+              >
+                💬 Chat
+              </button>
+            </div>
           </div>
         )}
       </div>
 
       {/* Search Bar */}
       {showSearch && (
-        <div className="px-3 py-2 border-b border-slate-200 dark:border-slate-800/50 bg-slate-300 dark:bg-black/40">
+        <div className="px-3.5 py-2.5 border-b border-black/[0.08] dark:border-white/[0.09] bg-zinc-50 dark:bg-black">
           <div className="flex items-center gap-2">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
             <input
@@ -745,14 +751,14 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search messages..."
-              className="flex-1 text-[10px] bg-transparent border-none outline-none text-slate-700 dark:text-slate-300 placeholder:text-gray-600"
+              className="flex-1 text-xs bg-transparent border-none outline-none text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600"
               autoFocus
             />
             {searchQuery && (
-              <span className="text-[9px] text-gray-500">{filteredMessages.length} found</span>
+              <span className="text-[10px] text-zinc-500">{filteredMessages.length} found</span>
             )}
-            <button onClick={() => { setShowSearch(false); setSearchQuery(''); }} className="text-gray-500 hover:text-indigo-600 dark:text-indigo-400">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <button onClick={() => { setShowSearch(false); setSearchQuery(''); }} className="text-zinc-500 hover:text-zinc-950 dark:hover:text-white">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
@@ -762,68 +768,62 @@ const ChatBox: React.FC<ChatBoxProps> = ({
 
       {/* Settings Panel */}
       {showSettings && (
-        <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800/50 bg-slate-300 dark:bg-black/40 space-y-3">
-          {/* Temperature */}
+        <div className="px-4 py-3.5 border-b border-black/[0.08] dark:border-white/[0.09] bg-zinc-50 dark:bg-black space-y-3">
           {onTemperatureChange && (
             <div className="space-y-1">
               <div className="flex items-center justify-between">
-                <label className="text-[9px] text-gray-500 uppercase tracking-widest font-bold">Temperature</label>
-                <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-mono">{(temperature ?? 0.7).toFixed(1)}</span>
+                <label className="text-[10px] text-zinc-600 dark:text-zinc-400 uppercase tracking-wider font-semibold">Temperature</label>
+                <span className="text-[11px] text-zinc-950 dark:text-white font-mono">{(temperature ?? 0.7).toFixed(1)}</span>
               </div>
               <input type="range" min="0" max="2" step="0.1" value={temperature ?? 0.7}
                 onChange={(e) => onTemperatureChange(parseFloat(e.target.value))}
-                className="w-full h-1 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-500" />
-              <div className="flex justify-between text-[8px] text-gray-600"><span>Precise</span><span>Creative</span></div>
+                className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-zinc-900 dark:accent-white" />
+              <div className="flex justify-between text-[9px] text-zinc-500"><span>Precise</span><span>Creative</span></div>
             </div>
           )}
-          {/* Max Tokens */}
           {onMaxTokensChange && (
             <div className="space-y-1">
               <div className="flex items-center justify-between">
-                <label className="text-[9px] text-gray-500 uppercase tracking-widest font-bold">Max Tokens</label>
-                <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-mono">{maxTokens ?? 4096}</span>
+                <label className="text-[10px] text-zinc-600 dark:text-zinc-400 uppercase tracking-wider font-semibold">Max Tokens</label>
+                <span className="text-[11px] text-zinc-950 dark:text-white font-mono">{maxTokens ?? 8192}</span>
               </div>
-              <input type="range" min="256" max="16384" step="256" value={maxTokens ?? 4096}
+              <input type="range" min="256" max="16384" step="256" value={maxTokens ?? 8192}
                 onChange={(e) => onMaxTokensChange(parseInt(e.target.value))}
-                className="w-full h-1 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-500" />
-              <div className="flex justify-between text-[8px] text-gray-600"><span>256</span><span>16384</span></div>
+                className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-zinc-900 dark:accent-white" />
+              <div className="flex justify-between text-[9px] text-zinc-500"><span>256</span><span>16384</span></div>
             </div>
           )}
-          {/* Font Size */}
           {onFontSizeChange && (
             <div className="flex items-center justify-between">
-              <label className="text-[9px] text-gray-500 uppercase tracking-widest font-bold">Font Size</label>
-              <div className="flex items-center gap-1">
+              <label className="text-[10px] text-zinc-600 dark:text-zinc-400 uppercase tracking-wider font-semibold">Font Size</label>
+              <div className="flex items-center gap-1.5">
                 <button onClick={() => onFontSizeChange(Math.max(10, fontSize - 1))}
-                  className="w-6 h-6 text-[10px] bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:text-indigo-400 rounded border border-slate-300 dark:border-slate-700 hover:border-indigo-500/30 transition-all">−</button>
-                <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-mono w-6 text-center">{fontSize}</span>
+                  className="w-6 h-6 text-xs bg-white dark:bg-[#121216] text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white rounded-md border border-black/[0.1] dark:border-white/[0.12] transition-colors">−</button>
+                <span className="text-[11px] text-zinc-950 dark:text-white font-mono w-6 text-center">{fontSize}</span>
                 <button onClick={() => onFontSizeChange(Math.min(20, fontSize + 1))}
-                  className="w-6 h-6 text-[10px] bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:text-indigo-400 rounded border border-slate-300 dark:border-slate-700 hover:border-indigo-500/30 transition-all">+</button>
+                  className="w-6 h-6 text-xs bg-white dark:bg-[#121216] text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white rounded-md border border-black/[0.1] dark:border-white/[0.12] transition-colors">+</button>
               </div>
             </div>
           )}
-          {/* Focus Mode */}
           {onFocusModeToggle && (
             <div className="flex items-center justify-between">
-              <label className="text-[9px] text-gray-500 uppercase tracking-widest font-bold">Focus Mode</label>
+              <label className="text-[10px] text-zinc-600 dark:text-zinc-400 uppercase tracking-wider font-semibold">Focus Mode</label>
               <button onClick={onFocusModeToggle}
-                className={`px-2 py-1 text-[9px] rounded border transition-all ${focusMode ? 'text-indigo-600 dark:text-indigo-400 bg-cyan-500/15 border-indigo-500/40' : 'text-gray-500 bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 hover:border-indigo-500/30'}`}>
+                className={`px-2.5 py-1 text-[10px] font-semibold rounded-md border transition-all ${focusMode ? 'bg-zinc-950 text-white dark:bg-white dark:text-black border-transparent' : 'text-zinc-600 dark:text-zinc-400 bg-white dark:bg-[#121216] border-black/[0.1] dark:border-white/[0.12]'}`}>
                 {focusMode ? 'ON' : 'OFF'}
               </button>
             </div>
           )}
-          {/* Archive */}
           {onArchiveConversation && (
             <button onClick={onArchiveConversation}
-              className="w-full text-left px-2 py-1.5 text-[9px] text-gray-500 hover:text-amber-400 hover:bg-amber-500/10 rounded border border-transparent hover:border-amber-500/20 transition-all uppercase tracking-widest font-bold">
-              📦 Archive Conversation
+              className="w-full text-left px-2.5 py-1.5 text-[11px] text-zinc-600 dark:text-zinc-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-amber-500/10 rounded-lg transition-colors font-medium">
+              Archive Conversation
             </button>
           )}
-          {/* Rate Limit */}
           {rateLimitInfo && (
-            <div className="flex items-center justify-between pt-1 border-t border-slate-200 dark:border-slate-800/50">
-              <span className="text-[9px] text-gray-500 uppercase tracking-widest font-bold">Rate Limit</span>
-              <span className={`text-[10px] font-mono ${rateLimitInfo.remaining < 5 ? 'text-red-400' : 'text-slate-500 dark:text-slate-400'}`}>
+            <div className="flex items-center justify-between pt-1 border-t border-black/[0.08] dark:border-white/[0.08]">
+              <span className="text-[10px] text-zinc-500 uppercase tracking-wider font-semibold">Rate Limit</span>
+              <span className={`text-[11px] font-mono ${rateLimitInfo.remaining < 5 ? 'text-rose-600 dark:text-rose-400' : 'text-zinc-600 dark:text-zinc-400'}`}>
                 {rateLimitInfo.remaining}/{rateLimitInfo.limit}
               </span>
             </div>
@@ -831,14 +831,14 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         </div>
       )}
 
-      {/* Chat History Panel (slides in) */}
+      {/* Chat History Panel */}
       {showChatHistory && (
-        <div className="absolute inset-0 top-0 bg-white dark:bg-[#0a0a0a] z-10 flex flex-col">
-          <div className="p-4 border-b border-slate-200 dark:border-slate-800/50 flex items-center justify-between">
-            <h4 className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Recent Conversations</h4>
+        <div className="absolute inset-0 top-0 bg-white dark:bg-[#070709] z-10 flex flex-col">
+          <div className="p-4 border-b border-black/[0.08] dark:border-white/[0.09] flex items-center justify-between">
+            <h4 className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 tracking-tight">Recent Conversations</h4>
             <button
               onClick={() => setShowChatHistory(false)}
-              className="p-1.5 text-gray-600 hover:text-indigo-600 dark:text-indigo-400 hover:bg-cyan-500/10 rounded-lg transition-all"
+              className="p-1.5 text-zinc-500 hover:text-zinc-950 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06] rounded-lg transition-colors"
               title="Close History"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -846,19 +846,19 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               </svg>
             </button>
           </div>
-          <div className="flex-1 overflow-y-auto p-4 space-y-2">
+          <div className="flex-1 overflow-y-auto p-4 space-y-2 custom-scrollbar">
             {chatSessions.length === 0 ? (
-              <p className="text-xs text-gray-600 text-center py-8">No chat history yet</p>
+              <p className="text-xs text-zinc-500 text-center py-8">No chat history yet</p>
             ) : (
               chatSessions.map((session) => (
                 <button
                   key={session.id}
                   onClick={() => { onLoadSession?.(session); setShowChatHistory(false); }}
-                  className="w-full text-left p-3 bg-black/30 hover:bg-cyan-500/10 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/30 rounded-lg transition-all group"
+                  className="w-full text-left p-3 bg-zinc-50 dark:bg-black hover:bg-zinc-100 dark:hover:bg-[#111115] border border-black/[0.08] dark:border-white/[0.1] rounded-xl transition-all group"
                 >
-                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400 group-hover:text-indigo-600 dark:text-indigo-400 truncate">{session.title}</p>
-                  <p className="text-[10px] text-gray-600 mt-1">
-                    {new Date(session.timestamp).toLocaleDateString()} • {session.messages.length} messages
+                  <p className="text-xs font-medium text-zinc-900 dark:text-zinc-100 truncate">{session.title}</p>
+                  <p className="text-[10px] text-zinc-500 mt-1">
+                    {new Date(session.timestamp).toLocaleDateString()} · {session.messages.length} messages
                   </p>
                 </button>
               ))
@@ -866,7 +866,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
           </div>
           <button
             onClick={() => setShowChatHistory(false)}
-            className="m-4 py-2 text-xs font-bold text-gray-500 hover:text-indigo-600 dark:text-indigo-400 bg-black/30 hover:bg-cyan-500/10 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/30 rounded-lg transition-all uppercase tracking-widest"
+            className="m-4 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white bg-zinc-100 dark:bg-[#121216] border border-black/[0.08] dark:border-white/[0.1] rounded-xl transition-colors"
           >
             Back to Chat
           </button>
@@ -875,61 +875,63 @@ const ChatBox: React.FC<ChatBoxProps> = ({
 
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar" style={{ fontSize: `${fontSize}px` }}>
         {filteredMessages.length === 0 && !searchQuery && (
-          <div className="flex flex-col items-center justify-center h-full text-center p-4">
-            <div className="w-12 h-12 bg-cyan-500/10 border border-indigo-500/30 rounded-lg flex items-center justify-center text-indigo-600 dark:text-indigo-400 mb-4 shadow-[0_0_15px_rgba(34,211,238,0.2)]">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+          <div className="flex flex-col items-center justify-center h-full text-center px-5">
+            <div className="w-12 h-12 rounded-2xl bg-zinc-100 dark:bg-[#111115] border border-black/[0.08] dark:border-white/[0.1] flex items-center justify-center text-zinc-900 dark:text-white mb-4">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
             </div>
-            <p className="text-xs font-bold text-cyan-500/80 uppercase tracking-widest mb-2">Neural_Interface_Ready</p>
-            <p className="text-xs text-gray-500 leading-relaxed">Request modifications, animations, or advanced functionality.</p>
-            <p className="text-[9px] text-gray-600 mt-3">Shortcuts: Ctrl+Enter send · Escape stop · Ctrl+F search · Ctrl+Shift+N new</p>
+            <p className="text-sm font-semibold text-zinc-950 dark:text-white mb-1.5">Ready to build</p>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              Describe a multi-page website, layout change, or feature to generate live code.
+            </p>
+            <p className="text-[10px] text-zinc-400 dark:text-zinc-600 mt-4 font-mono">
+              Ctrl+Enter send · Esc stop · Ctrl+F search
+            </p>
           </div>
         )}
         {filteredMessages.length === 0 && searchQuery && (
-          <p className="text-xs text-gray-500 text-center py-8">No messages matching "{searchQuery}"</p>
+          <p className="text-xs text-zinc-500 text-center py-8">No messages matching &ldquo;{searchQuery}&rdquo;</p>
         )}
 
         {filteredMessages.map((msg, i) => {
           const realIdx = messages.indexOf(msg);
           return (
           <div key={i} className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
-            {/* Pin/Favorite indicators */}
             {(msg.pinned || msg.favorite) && (
-              <div className="flex items-center gap-1 mb-0.5 px-1">
-                {msg.pinned && <span className="text-[9px] text-amber-400">📌 Pinned</span>}
-                {msg.favorite && <span className="text-[9px] text-pink-400">❤️ Favorite</span>}
+              <div className="flex items-center gap-1.5 mb-1 px-1">
+                {msg.pinned && <span className="text-[10px] text-amber-600 dark:text-amber-400 font-medium">Pinned</span>}
+                {msg.favorite && <span className="text-[10px] text-rose-600 dark:text-rose-400 font-medium">Favorite</span>}
               </div>
             )}
-            {/* Editing mode */}
             {editingMsgIdx === realIdx && msg.role === 'user' ? (
-              <div className="max-w-[90%] w-full">
+              <div className="max-w-[92%] w-full">
                 <input type="text" value={editText} onChange={(e) => setEditText(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') confirmEdit(); if (e.key === 'Escape') { setEditingMsgIdx(null); setEditText(''); } }}
-                  className="w-full px-3 py-2 text-xs bg-cyan-500/10 border border-indigo-500/30 rounded-lg text-slate-900 dark:text-white outline-none" autoFocus />
-                <div className="flex gap-1 mt-1 justify-end">
-                  <button onClick={confirmEdit} className="px-2 py-0.5 text-[9px] text-indigo-600 dark:text-indigo-400 bg-cyan-500/10 border border-indigo-500/30 rounded transition-all hover:bg-cyan-500/20">Save</button>
-                  <button onClick={() => { setEditingMsgIdx(null); setEditText(''); }} className="px-2 py-0.5 text-[9px] text-gray-500 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded transition-all hover:text-slate-700 dark:text-slate-300">Cancel</button>
+                  className="w-full px-3 py-2 text-xs bg-zinc-50 dark:bg-black border border-black/[0.15] dark:border-white/[0.2] rounded-xl text-zinc-950 dark:text-white outline-none" autoFocus />
+                <div className="flex gap-1.5 mt-1.5 justify-end">
+                  <button onClick={confirmEdit} className="px-2.5 py-1 text-[10px] font-semibold bg-zinc-950 text-white dark:bg-white dark:text-black rounded-lg">Save</button>
+                  <button onClick={() => { setEditingMsgIdx(null); setEditText(''); }} className="px-2.5 py-1 text-[10px] font-medium text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-[#141418] rounded-lg">Cancel</button>
                 </div>
               </div>
             ) : (
-            <div className={`group relative max-w-[90%] px-4 py-3 rounded-lg text-xs leading-relaxed ${msg.role === 'user'
-              ? 'bg-gradient-to-r from-cyan-600 to-emerald-600 text-slate-900 dark:text-white rounded-tr-none shadow-[0_0_15px_rgba(34,211,238,0.2)]'
-              : 'bg-slate-300 dark:bg-black/40 text-slate-700 dark:text-slate-300 rounded-tl-none border border-slate-200 dark:border-slate-800'
+            <div className={`group relative max-w-[92%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed ${msg.role === 'user'
+              ? 'bg-zinc-950 text-white dark:bg-white dark:text-black rounded-tr-sm shadow-sm'
+              : 'bg-zinc-100 dark:bg-[#0e0e12] text-zinc-800 dark:text-zinc-200 rounded-tl-sm border border-black/[0.07] dark:border-white/[0.09]'
               }`}>
               {msg.role === 'model' ? renderMarkdown(msg.text) : msg.text}
-              {msg.edited && <span className="text-[8px] text-gray-500 ml-1">(edited)</span>}
+              {msg.edited && <span className="text-[9px] opacity-60 ml-1">(edited)</span>}
 
               {/* Message action buttons */}
-              <div className={`absolute ${msg.role === 'user' ? '-left-20' : '-right-20'} top-1 flex gap-0.5 opacity-0 group-hover:opacity-100 transition-all`}>
+              <div className={`absolute ${msg.role === 'user' ? '-left-20' : '-right-20'} top-1 flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity`}>
                 {msg.role === 'model' && (
                   <>
                     <button onClick={() => handleSpeak(msg.text, i)} title="Speak"
-                      className={`p-1 text-gray-500 hover:text-indigo-600 dark:text-indigo-400 transition-all ${speakingIdx === i ? 'text-indigo-600 dark:text-indigo-400 animate-pulse' : ''}`}>
+                      className={`p-1 text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors ${speakingIdx === i ? 'text-emerald-500 animate-pulse' : ''}`}>
                       <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
                       </svg>
                     </button>
                     <button onClick={() => onRegenerateMessage?.(realIdx)} title="Regenerate"
-                      className="p-1 text-gray-500 hover:text-emerald-400 transition-all">
+                      className="p-1 text-zinc-400 hover:text-emerald-500 transition-colors">
                       <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                       </svg>
@@ -938,20 +940,20 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                 )}
                 {msg.role === 'user' && (
                   <button onClick={() => startEditMessage(realIdx)} title="Edit"
-                    className="p-1 text-gray-500 hover:text-indigo-600 dark:text-indigo-400 transition-all">
+                    className="p-1 text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                     </svg>
                   </button>
                 )}
                 <button onClick={() => onPinMessage?.(realIdx)} title={msg.pinned ? 'Unpin' : 'Pin'}
-                  className={`p-1 transition-all ${msg.pinned ? 'text-amber-400' : 'text-gray-500 hover:text-amber-400'}`}>
+                  className={`p-1 transition-colors ${msg.pinned ? 'text-amber-500' : 'text-zinc-400 hover:text-amber-500'}`}>
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill={msg.pinned ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
                   </svg>
                 </button>
                 <button onClick={() => onFavoriteMessage?.(realIdx)} title={msg.favorite ? 'Unfavorite' : 'Favorite'}
-                  className={`p-1 transition-all ${msg.favorite ? 'text-pink-400' : 'text-gray-500 hover:text-pink-400'}`}>
+                  className={`p-1 transition-colors ${msg.favorite ? 'text-rose-500' : 'text-zinc-400 hover:text-rose-500'}`}>
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill={msg.favorite ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                   </svg>
@@ -959,28 +961,25 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               </div>
             </div>
             )}
-            {/* Tool events attached to message */}
             {msg.toolEvents && msg.toolEvents.length > 0 && (
-              <div className="mt-1 space-y-1 max-w-[90%]">
+              <div className="mt-1.5 space-y-1 max-w-[92%]">
                 {msg.toolEvents.map((evt, j) => <ToolEventBubble key={j} event={evt} />)}
               </div>
             )}
-            <span className="text-[10px] text-gray-600 mt-1 px-1">{new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+            <span className="text-[10px] text-zinc-400 dark:text-zinc-600 mt-1 px-1">{new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
           </div>
           );
         })}
 
-        {/* Live streaming text */}
         {streamingText && (
           <div className="flex flex-col items-start">
-            <div className="max-w-[90%] px-4 py-3 rounded-lg rounded-tl-none text-xs leading-relaxed bg-slate-300 dark:bg-black/40 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800">
+            <div className="max-w-[92%] px-3.5 py-2.5 rounded-2xl rounded-tl-sm text-xs leading-relaxed bg-zinc-100 dark:bg-[#0e0e12] text-zinc-800 dark:text-zinc-200 border border-black/[0.07] dark:border-white/[0.09]">
               {renderMarkdown(streamingText)}
-              <span className="inline-block w-1.5 h-3.5 bg-cyan-400 animate-pulse ml-0.5 -mb-0.5" />
+              <span className="inline-block w-1.5 h-3.5 bg-zinc-900 dark:bg-white animate-pulse ml-0.5 -mb-0.5" />
             </div>
           </div>
         )}
 
-        {/* Live tool events */}
         {liveToolEvents && liveToolEvents.length > 0 && (
           <div className="space-y-1">
             {liveToolEvents.slice(-8).map((evt, i) => <ToolEventBubble key={i} event={evt} />)}
@@ -988,22 +987,21 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         )}
 
         {isGenerating && !streamingText && (
-          <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 text-[10px] px-2 font-bold uppercase tracking-widest italic animate-pulse">
+          <div className="flex items-center gap-2 text-zinc-600 dark:text-zinc-400 text-[11px] px-2 font-medium animate-pulse">
             <span className="flex gap-1">
-              <span className="w-1 h-1 bg-cyan-400 rounded-full"></span>
-              <span className="w-1 h-1 bg-cyan-400 rounded-full animate-bounce"></span>
-              <span className="w-1 h-1 bg-cyan-400 rounded-full animate-bounce delay-150"></span>
+              <span className="w-1.5 h-1.5 bg-zinc-900 dark:bg-white rounded-full" />
+              <span className="w-1.5 h-1.5 bg-zinc-900 dark:bg-white rounded-full animate-bounce" />
+              <span className="w-1.5 h-1.5 bg-zinc-900 dark:bg-white rounded-full animate-bounce delay-150" />
             </span>
-            Processing...
+            Generating...
           </div>
         )}
 
-        {/* Stop Generation Button */}
         {isGenerating && onStopGeneration && (
           <div className="flex justify-center">
             <button
               onClick={onStopGeneration}
-              className="flex items-center gap-1.5 px-4 py-1.5 text-[10px] font-bold text-red-400 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 rounded-full transition-all uppercase tracking-widest"
+              className="flex items-center gap-1.5 px-4 py-1.5 text-[11px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 rounded-full transition-colors"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="currentColor" viewBox="0 0 24 24">
                 <rect x="6" y="6" width="12" height="12" rx="2" />
@@ -1014,28 +1012,27 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         )}
       </div>
 
-      <form onSubmit={handleSubmit} className="px-3 py-1.5 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0a0a0a] shrink-0">
-        <div className="flex items-center gap-2">
-          {/* Voice Recording Button */}
+      {/* Composer */}
+      <form onSubmit={handleSubmit} className="p-3 border-t border-black/[0.08] dark:border-white/[0.09] bg-white dark:bg-[#070709] shrink-0">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={toggleVoiceRecording}
-            className={`p-2.5 rounded-lg transition-all border ${isRecording ? 'bg-red-500/20 text-red-400 border-red-500/30 animate-pulse shadow-[0_0_10px_rgba(239,68,68,0.3)]' : 'bg-slate-300 dark:bg-black/40 text-gray-500 border-slate-200 dark:border-slate-800 hover:bg-cyan-500/10 hover:text-indigo-600 dark:text-indigo-400 hover:border-indigo-500/30'}`}
+            className={`p-2 rounded-xl transition-all border shrink-0 ${isRecording ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30 animate-pulse' : 'bg-zinc-50 dark:bg-black text-zinc-500 border-black/[0.09] dark:border-white/[0.1] hover:text-zinc-950 dark:hover:text-white hover:border-black/20 dark:hover:border-white/25'}`}
             title="Voice Input"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
             </svg>
           </button>
 
-          {/* File Upload Button */}
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="p-2.5 bg-slate-300 dark:bg-black/40 text-gray-500 rounded-lg hover:bg-cyan-500/10 hover:text-indigo-600 dark:text-indigo-400 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/30 transition-all"
-            title="Upload File"
+            className="p-2 bg-zinc-50 dark:bg-black text-zinc-500 rounded-xl hover:text-zinc-950 dark:hover:text-white border border-black/[0.09] dark:border-white/[0.1] hover:border-black/20 dark:hover:border-white/25 transition-all shrink-0"
+            title="Attach File"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
             </svg>
           </button>
@@ -1047,28 +1044,26 @@ const ChatBox: React.FC<ChatBoxProps> = ({
             accept="image/*,.pdf,.doc,.docx,.txt"
           />
 
-          {/* Text Input */}
-          <div className="flex-1 relative">
+          <div className="flex-1 min-w-0">
             <input
               ref={inputRef}
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={isGenerating}
-              placeholder={mode === 'chat' ? "Chat with AI... (Ctrl+Enter)" : "Enter request... (Ctrl+Enter)"}
+              placeholder={mode === 'chat' ? 'Ask anything...' : 'Describe what to build...'}
               maxLength={100000}
-              className="w-full pl-4 pr-4 py-3 text-xs bg-slate-300 dark:bg-black/40 border border-slate-200 dark:border-slate-800 rounded-lg focus:ring-1 focus:ring-cyan-500/50 focus:border-indigo-500/50 outline-none transition-all placeholder:text-gray-600 text-slate-700 dark:text-slate-300"
+              className="w-full h-9 px-3.5 text-xs bg-zinc-50 dark:bg-black border border-black/[0.1] dark:border-white/[0.12] rounded-xl focus:border-zinc-950 dark:focus:border-white/40 focus:ring-2 focus:ring-zinc-950/10 dark:focus:ring-white/10 outline-none transition-all placeholder:text-zinc-400 dark:placeholder:text-zinc-600 text-zinc-950 dark:text-white"
             />
           </div>
 
-          {/* Send Button */}
           <button
             type="submit"
             disabled={!input.trim() || isGenerating}
-            className="p-2.5 bg-gradient-to-r from-cyan-600 to-emerald-600 text-slate-900 dark:text-white rounded-lg disabled:bg-white dark:bg-slate-800 disabled:from-gray-700 disabled:to-gray-700 transition-all shadow-[0_0_10px_rgba(34,211,238,0.2)] hover:shadow-[0_0_15px_rgba(34,211,238,0.3)] active:scale-95"
+            className="h-9 w-9 inline-flex items-center justify-center rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-black hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-35 disabled:cursor-not-allowed transition-all shrink-0 shadow-sm active:scale-95"
             title="Send Message"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
             </svg>
           </button>

@@ -11,10 +11,11 @@ import {
   FileText,
   Clock,
   Zap,
-  Settings,
+  Activity,
   RefreshCw,
 } from 'lucide-react';
 import type { ChatMessage } from '../types';
+import SpiderwebBackground from './SpiderwebBackground';
 
 interface AnalyticsDrawerProps {
   isOpen: boolean;
@@ -47,13 +48,13 @@ function CircularStat({
   const strokeDashoffset = circumference - (percentage / 100) * circumference;
 
   return (
-    <div className="flex flex-col items-center gap-3 p-5 bg-white dark:bg-[#111]/80 rounded-2xl border border-slate-200 dark:border-slate-800/50 hover:border-indigo-500/20 transition-all group">
+    <div className="flex flex-col items-center gap-3 p-5 bg-zinc-50/80 dark:bg-[#070709] rounded-2xl border border-black/[0.08] dark:border-white/[0.09] hover:border-black/20 dark:hover:border-white/25 transition-all group">
       <div className="flex items-center justify-between w-full">
-        <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-[0.15em]">
+        <span className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-[0.14em]">
           {label}
         </span>
         {icon && (
-          <span className="text-gray-500 group-hover:text-indigo-600 dark:text-indigo-400 transition-colors">
+          <span className="text-zinc-400 group-hover:text-zinc-900 dark:text-zinc-500 dark:group-hover:text-white transition-colors">
             {icon}
           </span>
         )}
@@ -62,7 +63,8 @@ function CircularStat({
         <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
           <circle
             cx="50" cy="50" r={radius}
-            fill="none" stroke="rgba(255,255,255,0.04)" strokeWidth="5"
+            fill="none" stroke="currentColor" strokeWidth="5"
+            className="text-black/[0.07] dark:text-white/[0.08]"
           />
           <circle
             cx="50" cy="50" r={radius}
@@ -71,12 +73,11 @@ function CircularStat({
             strokeDasharray={circumference}
             strokeDashoffset={strokeDashoffset}
             className="transition-all duration-1000 ease-out"
-            style={{ filter: `drop-shadow(0 0 6px ${color})` }}
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-2xl font-bold text-slate-900 dark:text-white">{value}</span>
-          <span className="text-[9px] font-bold text-gray-500 uppercase tracking-wider">
+          <span className="text-2xl font-bold text-zinc-900 dark:text-white">{value}</span>
+          <span className="text-[9px] font-semibold text-zinc-500 uppercase tracking-wider">
             {sublabel}
           </span>
         </div>
@@ -94,19 +95,19 @@ function ActivityChart({
   const maxVal = Math.max(...data.map((d) => d.success + d.failed), 1);
 
   return (
-    <div className="p-5 bg-white dark:bg-[#111]/80 rounded-2xl border border-slate-200 dark:border-slate-800/50">
+    <div className="p-5 bg-zinc-50/80 dark:bg-[#070709] rounded-2xl border border-black/[0.08] dark:border-white/[0.09]">
       <div className="flex items-center justify-between mb-4">
-        <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-[0.15em]">
+        <span className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 uppercase tracking-[0.14em]">
           Live Request Activity
         </span>
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-1.5">
-            <div className="w-2 h-2 rounded-full bg-emerald-400" />
-            <span className="text-[10px] text-slate-500 dark:text-slate-400">Success</span>
+            <div className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span className="text-[10px] text-zinc-600 dark:text-zinc-400">Success</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="w-2 h-2 rounded-full bg-red-400" />
-            <span className="text-[10px] text-slate-500 dark:text-slate-400">Failed</span>
+            <div className="w-2 h-2 rounded-full bg-rose-500" />
+            <span className="text-[10px] text-zinc-600 dark:text-zinc-400">Failed</span>
           </div>
         </div>
       </div>
@@ -131,7 +132,7 @@ function ActivityChart({
               />
               {d.failed > 0 && (
                 <div
-                  className="w-full bg-red-500/80 rounded-t-sm transition-all duration-500"
+                  className="w-full bg-rose-500/80 rounded-t-sm transition-all duration-500"
                   style={{ height: `${failH}%`, minHeight: '2px' }}
                 />
               )}
@@ -141,9 +142,9 @@ function ActivityChart({
       </div>
 
       <div className="flex justify-between mt-2">
-        <span className="text-[9px] text-gray-600">24h ago</span>
-        <span className="text-[9px] text-gray-600">12h ago</span>
-        <span className="text-[9px] text-gray-600">Now</span>
+        <span className="text-[10px] text-zinc-500">24h ago</span>
+        <span className="text-[10px] text-zinc-500">12h ago</span>
+        <span className="text-[10px] text-zinc-500">Now</span>
       </div>
     </div>
   );
@@ -153,18 +154,18 @@ function ActivityChart({
 function BottomStat({
   value,
   label,
-  color,
+  accentClass,
 }: {
   value: string | number;
   label: string;
-  color: string;
+  accentClass: string;
 }) {
   return (
-    <div className="flex-1 flex flex-col items-center gap-2 py-5 px-4 bg-white dark:bg-[#111]/80 rounded-2xl border border-slate-200 dark:border-slate-800/50 hover:border-indigo-500/20 transition-all">
-      <span className="text-3xl font-bold" style={{ color }}>
+    <div className="flex-1 flex flex-col items-center gap-1.5 py-5 px-4 bg-zinc-50/80 dark:bg-[#070709] rounded-2xl border border-black/[0.08] dark:border-white/[0.09] hover:border-black/20 dark:hover:border-white/25 transition-all">
+      <span className={`text-3xl font-bold ${accentClass}`}>
         {value}
       </span>
-      <span className="text-[9px] font-bold text-gray-500 uppercase tracking-[0.15em]">
+      <span className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-[0.14em]">
         {label}
       </span>
     </div>
@@ -262,57 +263,58 @@ const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 z-[200] overflow-y-auto custom-scrollbar transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] ${
+      className={`fixed inset-0 z-[200] overflow-y-auto custom-scrollbar bg-white dark:bg-black text-zinc-900 dark:text-zinc-100 transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] ${
         isOpen
           ? 'translate-y-0 opacity-100'
           : '-translate-y-full opacity-0 pointer-events-none'
       }`}
-      style={{
-        background: 'linear-gradient(180deg, #050505 0%, #0a1015 100%)',
-      }}
     >
+      <SpiderwebBackground variant="studio" />
+
       {/* ── Top Bar ─────────────────────────────────────────── */}
-      <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-3 bg-[#050505]/90 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800/50">
+      <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-3.5 bg-white/90 dark:bg-black/90 backdrop-blur-xl border-b border-black/[0.08] dark:border-white/[0.09]">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500/20 to-emerald-500/20 border border-indigo-500/30 flex items-center justify-center shadow-[0_0_20px_rgba(34,211,238,0.15)]">
-            <Settings className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+          <div className="w-9 h-9 rounded-xl bg-zinc-900 text-white dark:bg-white dark:text-black flex items-center justify-center shadow-sm">
+            <Activity className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-sm font-bold text-indigo-600 dark:text-indigo-400 tracking-[0.15em] font-mono">
-              CANVAS_ANALYTICS
+            <h2 className="text-xs font-semibold text-zinc-900 dark:text-white tracking-[0.14em] uppercase">
+              Studio Analytics
             </h2>
-            <p className="text-[10px] text-gray-500 font-mono">
-              STATUS: <span className="text-emerald-400">ONLINE</span>
-              {' | '}LATENCY:{' '}
-              <span className="text-emerald-400">{latency}MS</span>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono">
+              STATUS: <span className="text-emerald-600 dark:text-emerald-400">ONLINE</span>
+              {' · '}LATENCY:{' '}
+              <span className="text-emerald-600 dark:text-emerald-400">{latency}ms</span>
             </p>
           </div>
         </div>
 
         <button
           onClick={onClose}
-          className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-slate-800/50 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/[0.08] hover:border-indigo-500/30 transition-all"
+          className="w-9 h-9 rounded-xl bg-zinc-100 dark:bg-[#0c0c0f] border border-black/[0.08] dark:border-white/[0.1] flex items-center justify-center text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:border-black/20 dark:hover:border-white/25 transition-all"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" />
         </button>
       </div>
 
       {/* ── Content ─────────────────────────────────────────── */}
-      <div className="max-w-[1200px] mx-auto px-6 py-6 space-y-6">
+      <div className="relative z-10 max-w-[1160px] mx-auto px-6 py-6 space-y-6">
         {/* Agent Banner */}
-        <div className="flex items-center gap-3 p-4 bg-white dark:bg-[#111]/80 rounded-2xl border border-indigo-500/20">
-          <span className="text-2xl">🎨</span>
+        <div className="flex items-center gap-3.5 p-4 bg-zinc-50/80 dark:bg-[#070709] rounded-2xl border border-black/[0.08] dark:border-white/[0.09]">
+          <div className="w-10 h-10 rounded-xl bg-zinc-900 text-white dark:bg-white dark:text-black flex items-center justify-center font-bold text-sm">
+            B
+          </div>
           <div className="flex-1">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Canvas Build Agent
+            <h3 className="text-sm font-semibold text-zinc-900 dark:text-white">
+              Brainary Canvas Agent
             </h3>
-            <p className="text-[10px] text-gray-500">
-              AI-powered app generation & editing
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              Live session telemetry, token estimates, and edge latency
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-xs font-bold text-emerald-400 tracking-wider font-mono">
+          <div className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25">
+            <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 tracking-wider font-mono">
               LIVE
             </span>
           </div>
@@ -324,7 +326,7 @@ const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
             value={userMessages.length}
             label="Messages Sent"
             sublabel="YOU"
-            color="#22d3ee"
+            color="#0ea5e9"
             maxValue={Math.max(userMessages.length, 10)}
             icon={<Monitor className="w-4 h-4" />}
           />
@@ -340,7 +342,7 @@ const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
             value={latency}
             label="Avg Latency"
             sublabel="MS"
-            color="#eab308"
+            color="#f59e0b"
             maxValue={300}
             icon={<Clock className="w-4 h-4" />}
           />
@@ -348,7 +350,7 @@ const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
             value={sessionLabel}
             label="Session Time"
             sublabel="ELAPSED"
-            color="#6366f1"
+            color="#71717a"
             maxValue={60}
             icon={<RefreshCw className="w-4 h-4" />}
           />
@@ -356,16 +358,16 @@ const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
 
         {/* Sub-labels */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 -mt-2">
-          <p className="text-center text-[10px] text-gray-500">
+          <p className="text-center text-[11px] text-zinc-500">
             {aiMessages.length} AI repl{aiMessages.length !== 1 ? 'ies' : 'y'}
           </p>
-          <p className="text-center text-[10px] text-gray-500">
+          <p className="text-center text-[11px] text-zinc-500">
             ~{avgWordsPerReply} avg/reply
           </p>
-          <p className="text-center text-[10px] text-gray-500">
+          <p className="text-center text-[11px] text-zinc-500">
             Target: &lt;300ms
           </p>
-          <p className="text-center text-[10px] text-gray-500">
+          <p className="text-center text-[11px] text-zinc-500">
             {totalExchanges > 0
               ? `${totalExchanges} exchange${totalExchanges !== 1 ? 's' : ''}`
               : 'No exchanges yet'}
@@ -380,50 +382,40 @@ const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
           <BottomStat
             value={`~${estimatedTokens}`}
             label="Est. Tokens Used"
-            color="#22d3ee"
+            accentClass="text-sky-600 dark:text-sky-400"
           />
           <BottomStat
             value={totalExchanges}
             label="Total Exchanges"
-            color="#ffffff"
+            accentClass="text-zinc-900 dark:text-white"
           />
           <BottomStat
             value={`${uptime}%`}
             label="Platform Uptime"
-            color="#10b981"
+            accentClass="text-emerald-600 dark:text-emerald-400"
           />
         </div>
       </div>
 
       {/* ── Footer Bar ──────────────────────────────────────── */}
-      <div className="sticky bottom-0 flex items-center justify-between px-6 py-2 bg-[#050505]/90 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800/50">
+      <div className="sticky bottom-0 z-10 flex items-center justify-between px-6 py-2.5 bg-white/90 dark:bg-black/90 backdrop-blur-xl border-t border-black/[0.08] dark:border-white/[0.09]">
         <div className="flex items-center gap-2">
-          <Zap className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-          <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 tracking-wider font-mono">
-            ONE_LAST_AI: CANVAS_BUILD
+          <Zap className="w-3.5 h-3.5 text-zinc-700 dark:text-zinc-300" />
+          <span className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 tracking-wider font-mono uppercase">
+            BRAINARY STUDIO · TELEMETRY
           </span>
         </div>
         <div className="flex items-center gap-1">
-          {[...Array(8)].map((_, i) => (
+          {[10, 14, 9, 15, 11, 16, 12, 14].map((h, i) => (
             <div
               key={i}
-              className="w-1.5 bg-emerald-500/60 rounded-[1px]"
-              style={{
-                height: `${8 + Math.random() * 8}px`,
-                opacity: 0.4 + Math.random() * 0.6,
-              }}
+              className="w-1.5 bg-emerald-500/70 rounded-[1px]"
+              style={{ height: `${h}px` }}
             />
           ))}
-          <Zap className="w-3.5 h-3.5 text-emerald-400 ml-2" />
+          <Zap className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ml-2" />
         </div>
       </div>
-
-      <style>{`
-        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(34, 211, 238, 0.2); border-radius: 3px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(34, 211, 238, 0.4); }
-      `}</style>
     </div>
   );
 };

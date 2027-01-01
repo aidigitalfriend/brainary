@@ -1,18 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { BarChart3, Zap, Sparkles, LogOut, X, Rocket, Pencil, MessageSquare, Layers, Globe, Cpu } from 'lucide-react';
 import { fetchWithCredentials } from '../fetchUtil';
 import { useAuth } from '../contexts/AuthContext';
-
-const scrollbarStyles = `
-  .dashboard-scroll {
-    overflow-y: auto !important;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(34, 211, 238, 0.4) transparent;
-  }
-  .dashboard-scroll::-webkit-scrollbar { width: 8px; }
-  .dashboard-scroll::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); border-radius: 4px; }
-  .dashboard-scroll::-webkit-scrollbar-thumb { background: rgba(34, 211, 238, 0.4); border-radius: 4px; }
-  .dashboard-scroll::-webkit-scrollbar-thumb:hover { background: rgba(34, 211, 238, 0.6); }
-`;
 
 interface UsageRecord {
   id: string;
@@ -29,29 +18,29 @@ interface DashboardProps {
   onClose: () => void;
 }
 
-const PROVIDER_COLORS: Record<string, { icon: string; color: string }> = {
-  openai: { icon: '\U0001f916', color: '#10b981' },
-  gemini: { icon: '\u2728', color: '#3b82f6' },
-  mistral: { icon: '\U0001f30a', color: '#8b5cf6' },
-  xai: { icon: '\U0001f52c', color: '#f97316' },
+const PROVIDER_COLORS: Record<string, { label: string; color: string }> = {
+  openai: { label: 'OpenAI', color: '#10b981' },
+  gemini: { label: 'Gemini', color: '#0ea5e9' },
+  mistral: { label: 'Mistral', color: '#8b5cf6' },
+  xai: { label: 'xAI', color: '#f97316' },
 };
 
 const TYPE_COLORS: Record<string, string> = {
-  generation: '#22d3ee',
-  edit: '#a78bfa',
-  chat: '#34d399',
-  api_call: '#fbbf24',
+  generation: '#0ea5e9',
+  edit: '#8b5cf6',
+  chat: '#10b981',
+  api_call: '#f59e0b',
 };
 
 type DashboardTab = 'overview' | 'usage' | 'subscription';
 
-const TABS: { id: DashboardTab; label: string; icon: string }[] = [
-  { id: 'overview', label: 'Overview', icon: '\U0001f4c8' },
-  { id: 'usage', label: 'Usage', icon: '\u26a1' },
-  { id: 'subscription', label: 'Plan', icon: '\u2728' },
+const TABS: { id: DashboardTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'overview', label: 'Overview', icon: BarChart3 },
+  { id: 'usage', label: 'Usage', icon: Zap },
+  { id: 'subscription', label: 'Plan', icon: Sparkles },
 ];
 
-const Dashboard: React.FC<DashboardProps> = ({ isDarkMode, onClose }) => {
+const Dashboard: React.FC<DashboardProps> = ({ onClose }) => {
   const { user, isAuthenticated, isLoading: authLoading, openAuthModal, logout } = useAuth();
   const [activeTab, setActiveTab] = useState<DashboardTab>('overview');
   const [usageHistory, setUsageHistory] = useState<UsageRecord[]>([]);
@@ -84,7 +73,7 @@ const Dashboard: React.FC<DashboardProps> = ({ isDarkMode, onClose }) => {
   const editCount = usageHistory.filter(u => u.type === 'edit').length;
   const chatCount = usageHistory.filter(u => u.type === 'chat').length;
   const apiCallCount = usageHistory.filter(u => u.type === 'api_call').length;
-  const pct = (v: number, t: number) => t > 0 ? (v / t) * 100 : 0;
+  const pct = (v: number, t: number) => (t > 0 ? (v / t) * 100 : 0);
 
   const providerCounts = usageHistory.reduce<Record<string, number>>((acc, u) => {
     const key = (u.provider || 'unknown').toLowerCase();
@@ -95,7 +84,7 @@ const Dashboard: React.FC<DashboardProps> = ({ isDarkMode, onClose }) => {
     .map(([provider, requests]) => ({
       provider,
       requests,
-      ...(PROVIDER_COLORS[provider] || { icon: '?', color: '#6b7280' }),
+      ...(PROVIDER_COLORS[provider] || { label: provider, color: '#71717a' }),
     }))
     .sort((a, b) => b.requests - a.requests);
 
@@ -109,13 +98,15 @@ const Dashboard: React.FC<DashboardProps> = ({ isDarkMode, onClose }) => {
       model,
       provider: data.provider,
       requests: data.requests,
-      color: PROVIDER_COLORS[(data.provider || '').toLowerCase()]?.color || '#6b7280',
+      color: PROVIDER_COLORS[(data.provider || '').toLowerCase()]?.color || '#71717a',
     }))
     .sort((a, b) => b.requests - a.requests);
 
-  const typeIcon = (type: string) => {
-    const m: Record<string, string> = { generation: '\U0001f680', edit: '\u270f\ufe0f', api_call: '\u26a1', chat: '\U0001f4ac' };
-    return m[type] || '\U0001f4ca';
+  const renderTypeIcon = (type: string) => {
+    if (type === 'generation') return <Rocket className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />;
+    if (type === 'edit') return <Pencil className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />;
+    if (type === 'chat') return <MessageSquare className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />;
+    return <Zap className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />;
   };
 
   const fmtTime = (ts: number) => {
@@ -129,135 +120,147 @@ const Dashboard: React.FC<DashboardProps> = ({ isDarkMode, onClose }) => {
 
   if (isLoading || authLoading) {
     return (
-      <div className={`flex flex-col items-center justify-center h-full ${isDarkMode ? 'bg-white dark:bg-[#111]/95' : 'bg-white'}`}>
-        <div className="w-10 h-10 border-3 border-cyan-900 border-t-cyan-400 rounded-full animate-spin mb-4" />
-        <p className={`text-xs ${isDarkMode ? 'text-gray-500' : 'text-slate-500 dark:text-slate-400'}`}>Loading dashboard...</p>
+      <div className="flex flex-col items-center justify-center h-full bg-white dark:bg-black">
+        <div className="w-8 h-8 border-2 border-zinc-900 dark:border-white border-t-transparent rounded-full animate-spin mb-3" />
+        <p className="text-xs text-zinc-500">Loading account...</p>
       </div>
     );
   }
 
   if (!isAuthenticated) {
     return (
-      <div className={`flex flex-col items-center justify-center h-full ${isDarkMode ? 'bg-white dark:bg-[#111]/95' : 'bg-white'} p-6`}>
-        <div className={`w-16 h-16 rounded-2xl ${isDarkMode ? 'bg-cyan-500/10 border border-indigo-500/20' : 'bg-cyan-50 border border-cyan-200'} flex items-center justify-center mb-4`}>
-          <span className="text-3xl">\U0001f3a8</span>
+      <div className="flex flex-col items-center justify-center h-full bg-white dark:bg-black p-6 text-center">
+        <div className="w-12 h-12 rounded-2xl bg-zinc-900 text-white dark:bg-white dark:text-black flex items-center justify-center mb-4 shadow-sm">
+          <BarChart3 className="w-5 h-5" />
         </div>
-        <h3 className={`text-base font-bold mb-2 ${isDarkMode ? 'text-slate-900 dark:text-white' : 'text-gray-900'}`}>Welcome to Canvas Build</h3>
-        <p className={`text-xs text-center mb-6 max-w-xs ${isDarkMode ? 'text-slate-500 dark:text-slate-400' : 'text-gray-500'}`}>
-          Sign in to access your dashboard and track usage analytics.
+        <h3 className="text-sm font-semibold text-zinc-900 dark:text-white mb-1.5">Brainary Account</h3>
+        <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-6 max-w-xs leading-relaxed">
+          Sign in to sync projects, track AI usage, and deploy sites to brainary.io.
         </p>
-        <div className="flex flex-col gap-2 w-full max-w-[200px]">
-          <button type="button" onClick={() => openAuthModal('login')} className={`w-full py-2.5 text-xs font-bold rounded-lg text-center transition-all ${isDarkMode ? 'bg-cyan-500 hover:bg-cyan-400 text-black' : 'bg-cyan-600 hover:bg-cyan-700 text-slate-900 dark:text-white'}`}>Sign In</button>
-          <button type="button" onClick={() => openAuthModal('register')} className={`w-full py-2.5 text-xs font-bold rounded-lg text-center border transition-all ${isDarkMode ? 'border-indigo-500/30 text-indigo-600 dark:text-indigo-400 hover:bg-cyan-500/10' : 'border-cyan-300 text-cyan-700 hover:bg-cyan-50'}`}>Create Account</button>
+        <div className="flex flex-col gap-2 w-full max-w-[210px]">
+          <button
+            type="button"
+            onClick={() => openAuthModal('login')}
+            className="w-full py-2.5 text-xs font-semibold rounded-xl bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200 transition-colors"
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            onClick={() => openAuthModal('register')}
+            className="w-full py-2.5 text-xs font-semibold rounded-xl border border-black/[0.12] dark:border-white/[0.14] text-zinc-800 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-white/[0.06] transition-colors"
+          >
+            Create Account
+          </button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className={`flex flex-col ${isDarkMode ? 'bg-white dark:bg-[#111]/95' : 'bg-white'}`} style={{ height: '100%', maxHeight: '100%', overflow: 'hidden' }}>
-      <style>{scrollbarStyles}</style>
-
+    <div className="flex flex-col h-full overflow-hidden bg-white dark:bg-black text-zinc-900 dark:text-zinc-100">
       {/* Header */}
-      <div className={`px-4 py-3 border-b ${isDarkMode ? 'border-slate-200 dark:border-slate-800/50' : 'border-gray-200'} flex items-center justify-between shrink-0`}>
-        <div className="flex items-center gap-3">
-          <div className={`p-2 rounded-lg ${isDarkMode ? 'bg-gradient-to-br from-cyan-500/20 to-emerald-500/20 border border-indigo-500/30' : 'bg-cyan-100'}`}>
-            <span className="text-lg">\U0001f4ca</span>
+      <div className="px-4 py-3.5 border-b border-black/[0.08] dark:border-white/[0.09] bg-zinc-50/80 dark:bg-[#070709] flex items-center justify-between shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-xl bg-zinc-900 text-white dark:bg-white dark:text-black flex items-center justify-center shrink-0">
+            <BarChart3 className="w-4 h-4" />
           </div>
-          <div>
-            <h3 className={`text-xs font-bold ${isDarkMode ? 'text-indigo-600 dark:text-indigo-400' : 'text-cyan-600'} uppercase tracking-widest`}>Dashboard</h3>
-            <p className={`text-[9px] ${isDarkMode ? 'text-gray-600' : 'text-slate-500 dark:text-slate-400'} uppercase tracking-wider`}>
-              {user?.email || 'Canvas Analytics'}
+          <div className="min-w-0">
+            <h3 className="text-xs font-semibold text-zinc-900 dark:text-white">Account & Usage</h3>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+              {user?.email || 'Brainary Studio'}
             </p>
           </div>
         </div>
-        <button onClick={onClose} className={`p-2 rounded-lg ${isDarkMode ? 'text-gray-600 hover:text-indigo-600 dark:text-indigo-400 hover:bg-cyan-500/10' : 'text-slate-500 dark:text-slate-400 hover:text-cyan-600 hover:bg-cyan-50'} transition-all`}>
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-          </svg>
+        <button
+          onClick={onClose}
+          className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 hover:bg-black/[0.05] dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/[0.08] transition-colors"
+        >
+          <X className="w-4 h-4" />
         </button>
       </div>
 
       {/* Tabs */}
-      <div className={`border-b ${isDarkMode ? 'border-slate-200 dark:border-slate-800/50' : 'border-gray-200'} shrink-0`}>
-        <div className="flex gap-1 px-3 py-2 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
-          {TABS.map(tab => (
-            <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg whitespace-nowrap transition-all text-[10px] font-bold uppercase tracking-wider ${activeTab === tab.id
-                ? isDarkMode ? 'bg-cyan-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30' : 'bg-cyan-100 text-cyan-700 border border-cyan-300'
-                : isDarkMode ? 'text-gray-500 hover:text-indigo-600 dark:text-indigo-400 hover:bg-cyan-500/10 border border-transparent' : 'text-gray-500 hover:text-cyan-600 hover:bg-cyan-50 border border-transparent'
-              }`}>
-              <span className="text-sm">{tab.icon}</span>
-              <span>{tab.label}</span>
-            </button>
-          ))}
+      <div className="border-b border-black/[0.08] dark:border-white/[0.09] shrink-0 px-3 py-2 bg-white dark:bg-black">
+        <div className="flex gap-1">
+          {TABS.map(tab => {
+            const Icon = tab.icon;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg whitespace-nowrap transition-all text-xs font-medium ${activeTab === tab.id
+                  ? 'bg-zinc-900 text-white dark:bg-white dark:text-black shadow-sm'
+                  : 'text-zinc-600 hover:text-zinc-900 hover:bg-black/[0.04] dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/[0.06]'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto dashboard-scroll" style={{ minHeight: 0 }}>
+      <div className="flex-1 overflow-y-auto custom-scrollbar min-h-0">
         <div className="p-4 space-y-4 pb-8">
-
           {/* OVERVIEW TAB */}
           {activeTab === 'overview' && (
             <>
-              <div className={`p-4 rounded-xl border ${isDarkMode ? 'bg-gradient-to-br from-cyan-900/20 to-emerald-900/20 border-indigo-500/30' : 'bg-gradient-to-br from-cyan-50 to-emerald-50 border-cyan-200'}`}>
+              <div className="p-4 rounded-xl border border-black/[0.08] dark:border-white/[0.09] bg-zinc-50/70 dark:bg-[#070709]">
                 <div className="flex items-center justify-between mb-3">
-                  <span className={`text-[9px] font-bold ${isDarkMode ? 'text-indigo-600 dark:text-indigo-400/60' : 'text-cyan-600'} uppercase tracking-widest`}>Subscription</span>
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    <span className="text-[9px] font-bold text-emerald-400 uppercase">Active</span>
+                  <span className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Workspace Plan</span>
+                  <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/25">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                    <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 uppercase">Active</span>
                   </div>
                 </div>
-                <div className="flex items-end gap-2 mb-1">
-                  <span className={`text-3xl font-black ${isDarkMode ? 'text-indigo-600 dark:text-indigo-400' : 'text-cyan-600'}`}>{totalRequests}</span>
-                  <span className={`text-xs ${isDarkMode ? 'text-gray-500' : 'text-slate-500 dark:text-slate-400'} mb-1`}>total requests</span>
+                <div className="flex items-baseline gap-2 mb-1">
+                  <span className="text-3xl font-bold text-zinc-900 dark:text-white">{totalRequests}</span>
+                  <span className="text-xs text-zinc-500 dark:text-zinc-400">total requests</span>
                 </div>
-                <p className={`text-[9px] ${isDarkMode ? 'text-gray-600' : 'text-slate-500 dark:text-slate-400'}`}>Included with your Brainary plan</p>
+                <p className="text-[11px] text-zinc-500">Included with your Brainary plan</p>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2.5">
                 {[
-                  { label: 'Today', value: todayRequests, icon: '\U0001f4c5' },
-                  { label: 'This Week', value: weekRequests, icon: '\U0001f4c6' },
-                  { label: 'Generations', value: generationCount, icon: '\U0001f680' },
-                  { label: 'AI Chats', value: chatCount + apiCallCount, icon: '\U0001f4ac' },
+                  { label: 'Today', value: todayRequests },
+                  { label: 'This Week', value: weekRequests },
+                  { label: 'Generations', value: generationCount },
+                  { label: 'AI Chats', value: chatCount + apiCallCount },
                 ].map(s => (
-                  <div key={s.label} className={`p-3 rounded-lg border ${isDarkMode ? 'bg-black/30 border-slate-200 dark:border-slate-800' : 'bg-gray-50 border-gray-200'}`}>
-                    <div className="flex items-center gap-1.5 mb-1">
-                      <span className="text-sm">{s.icon}</span>
-                      <span className={`text-[8px] font-bold ${isDarkMode ? 'text-gray-600' : 'text-slate-500 dark:text-slate-400'} uppercase tracking-wider`}>{s.label}</span>
-                    </div>
-                    <div className={`text-lg font-bold ${isDarkMode ? 'text-slate-900 dark:text-white' : 'text-gray-800'}`}>{s.value}</div>
+                  <div key={s.label} className="p-3 rounded-xl border border-black/[0.08] dark:border-white/[0.09] bg-zinc-50/70 dark:bg-[#070709]">
+                    <div className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">{s.label}</div>
+                    <div className="text-lg font-bold text-zinc-900 dark:text-white">{s.value}</div>
                   </div>
                 ))}
               </div>
 
-              {usageHistory.length > 0 && (
+              {usageHistory.length > 0 ? (
                 <div>
-                  <h4 className={`text-[9px] font-bold ${isDarkMode ? 'text-gray-500' : 'text-slate-500 dark:text-slate-400'} uppercase tracking-widest mb-2`}>Recent Activity</h4>
+                  <h4 className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">Recent Activity</h4>
                   <div className="space-y-2">
                     {usageHistory.slice(0, 5).map(r => (
-                      <div key={r.id} className={`p-3 rounded-lg border ${isDarkMode ? 'bg-black/30 border-slate-200 dark:border-slate-800' : 'bg-gray-50 border-gray-200'} flex items-center gap-2`}>
-                        <span className="text-base">{typeIcon(r.type)}</span>
-                        <div className="flex-1 min-w-0">
-                          <div className={`text-[10px] font-bold ${isDarkMode ? 'text-slate-700 dark:text-slate-300' : 'text-gray-700'} truncate`}>{r.description}</div>
-                          <div className={`text-[8px] ${isDarkMode ? 'text-gray-600' : 'text-slate-500 dark:text-slate-400'}`}>{r.model} \u00b7 {fmtTime(r.timestamp)}</div>
+                      <div key={r.id} className="p-3 rounded-xl border border-black/[0.08] dark:border-white/[0.09] bg-zinc-50/70 dark:bg-[#070709] flex items-center gap-2.5">
+                        <div className="w-7 h-7 rounded-lg bg-white dark:bg-black border border-black/[0.08] dark:border-white/[0.09] flex items-center justify-center shrink-0">
+                          {renderTypeIcon(r.type)}
                         </div>
-                        <span className="text-[9px] px-1.5 py-0.5 rounded font-bold uppercase" style={{
-                          color: TYPE_COLORS[r.type] || '#9ca3af',
-                          backgroundColor: (TYPE_COLORS[r.type] || '#6b7280') + '20',
+                        <div className="flex-1 min-w-0">
+                          <div className="text-xs font-medium text-zinc-900 dark:text-white truncate">{r.description}</div>
+                          <div className="text-[10px] text-zinc-500 font-mono">{r.model} · {fmtTime(r.timestamp)}</div>
+                        </div>
+                        <span className="text-[9px] px-1.5 py-0.5 rounded-md font-semibold uppercase" style={{
+                          color: TYPE_COLORS[r.type] || '#71717a',
+                          backgroundColor: (TYPE_COLORS[r.type] || '#71717a') + '1a',
                         }}>{r.type.replace('_', ' ')}</span>
                       </div>
                     ))}
                   </div>
                 </div>
-              )}
-
-              {usageHistory.length === 0 && (
-                <div className={`p-6 text-center ${isDarkMode ? 'text-gray-600' : 'text-slate-500 dark:text-slate-400'}`}>
-                  <span className="text-3xl block mb-2">\U0001f3a8</span>
-                  <p className="text-xs">No activity yet \u2014 start building!</p>
+              ) : (
+                <div className="p-6 rounded-xl border border-dashed border-black/[0.1] dark:border-white/[0.1] text-center">
+                  <p className="text-xs text-zinc-500">No activity yet — start building in the Studio!</p>
                 </div>
               )}
             </>
@@ -267,48 +270,45 @@ const Dashboard: React.FC<DashboardProps> = ({ isDarkMode, onClose }) => {
           {activeTab === 'usage' && (
             <>
               <div>
-                <h4 className={`text-[9px] font-bold ${isDarkMode ? 'text-gray-500' : 'text-slate-500 dark:text-slate-400'} uppercase tracking-widest mb-2`}>By Type</h4>
+                <h4 className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">By Type</h4>
                 <div className="space-y-2">
                   {[
-                    { type: 'generation', label: 'Generations', icon: '\U0001f680', count: generationCount },
-                    { type: 'edit', label: 'Edits', icon: '\u270f\ufe0f', count: editCount },
-                    { type: 'chat', label: 'Chats', icon: '\U0001f4ac', count: chatCount },
-                    { type: 'api_call', label: 'API Calls', icon: '\u26a1', count: apiCallCount },
+                    { type: 'generation', label: 'Generations', count: generationCount },
+                    { type: 'edit', label: 'Edits', count: editCount },
+                    { type: 'chat', label: 'Chats', count: chatCount },
+                    { type: 'api_call', label: 'API Calls', count: apiCallCount },
                   ].filter(t => t.count > 0).map(t => (
-                    <div key={t.type} className={`p-3 rounded-lg border ${isDarkMode ? 'bg-black/30 border-slate-200 dark:border-slate-800' : 'bg-gray-50 border-gray-200'}`}>
+                    <div key={t.type} className="p-3 rounded-xl border border-black/[0.08] dark:border-white/[0.09] bg-zinc-50/70 dark:bg-[#070709]">
                       <div className="flex items-center justify-between mb-1.5">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm">{t.icon}</span>
-                          <span className={`text-[10px] font-bold ${isDarkMode ? 'text-slate-700 dark:text-slate-300' : 'text-gray-700'}`}>{t.label}</span>
+                          {renderTypeIcon(t.type)}
+                          <span className="text-xs font-medium text-zinc-800 dark:text-zinc-200">{t.label}</span>
                         </div>
-                        <span className={`text-[10px] font-bold ${isDarkMode ? 'text-slate-900 dark:text-white' : 'text-gray-800'}`}>{t.count}</span>
+                        <span className="text-xs font-semibold text-zinc-900 dark:text-white">{t.count}</span>
                       </div>
-                      <div className={`h-1.5 rounded-full ${isDarkMode ? 'bg-white dark:bg-slate-800' : 'bg-gray-200'} overflow-hidden`}>
+                      <div className="h-1.5 rounded-full bg-zinc-200 dark:bg-white/[0.08] overflow-hidden">
                         <div className="h-full rounded-full transition-all" style={{ width: `${pct(t.count, totalRequests)}%`, backgroundColor: TYPE_COLORS[t.type] }} />
                       </div>
-                      <div className={`text-[8px] mt-1 ${isDarkMode ? 'text-gray-600' : 'text-slate-500 dark:text-slate-400'}`}>{pct(t.count, totalRequests).toFixed(0)}% of total</div>
+                      <div className="text-[10px] mt-1 text-zinc-500">{pct(t.count, totalRequests).toFixed(0)}% of total</div>
                     </div>
                   ))}
                   {totalRequests === 0 && (
-                    <div className={`p-4 text-center ${isDarkMode ? 'text-gray-600' : 'text-slate-500 dark:text-slate-400'} text-xs`}>No usage data yet</div>
+                    <div className="p-4 text-center text-zinc-500 text-xs">No usage data yet</div>
                   )}
                 </div>
               </div>
 
               {providerBreakdown.length > 0 && (
                 <div>
-                  <h4 className={`text-[9px] font-bold ${isDarkMode ? 'text-gray-500' : 'text-slate-500 dark:text-slate-400'} uppercase tracking-widest mb-2`}>By Provider</h4>
+                  <h4 className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">By Provider</h4>
                   <div className="space-y-2">
                     {providerBreakdown.map(p => (
-                      <div key={p.provider} className={`p-3 rounded-lg border ${isDarkMode ? 'bg-black/30 border-slate-200 dark:border-slate-800' : 'bg-gray-50 border-gray-200'}`}>
+                      <div key={p.provider} className="p-3 rounded-xl border border-black/[0.08] dark:border-white/[0.09] bg-zinc-50/70 dark:bg-[#070709]">
                         <div className="flex items-center justify-between mb-1.5">
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm">{p.icon}</span>
-                            <span className={`text-[10px] font-bold ${isDarkMode ? 'text-slate-700 dark:text-slate-300' : 'text-gray-700'} capitalize`}>{p.provider}</span>
-                          </div>
-                          <span className={`text-[10px] ${isDarkMode ? 'text-gray-500' : 'text-slate-500 dark:text-slate-400'}`}>{p.requests} ({pct(p.requests, totalRequests).toFixed(0)}%)</span>
+                          <span className="text-xs font-medium text-zinc-800 dark:text-zinc-200 capitalize">{p.label}</span>
+                          <span className="text-[11px] text-zinc-500 font-mono">{p.requests} ({pct(p.requests, totalRequests).toFixed(0)}%)</span>
                         </div>
-                        <div className={`h-1.5 rounded-full ${isDarkMode ? 'bg-white dark:bg-slate-800' : 'bg-gray-200'} overflow-hidden`}>
+                        <div className="h-1.5 rounded-full bg-zinc-200 dark:bg-white/[0.08] overflow-hidden">
                           <div className="h-full rounded-full transition-all" style={{ width: `${pct(p.requests, totalRequests)}%`, backgroundColor: p.color }} />
                         </div>
                       </div>
@@ -319,18 +319,18 @@ const Dashboard: React.FC<DashboardProps> = ({ isDarkMode, onClose }) => {
 
               {modelBreakdown.length > 0 && (
                 <div>
-                  <h4 className={`text-[9px] font-bold ${isDarkMode ? 'text-gray-500' : 'text-slate-500 dark:text-slate-400'} uppercase tracking-widest mb-2`}>By Model</h4>
+                  <h4 className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">By Model</h4>
                   <div className="space-y-2">
                     {modelBreakdown.slice(0, 6).map(m => (
-                      <div key={m.model} className={`p-3 rounded-lg border ${isDarkMode ? 'bg-black/30 border-slate-200 dark:border-slate-800' : 'bg-gray-50 border-gray-200'}`}>
-                        <div className="flex items-center justify-between mb-1">
-                          <div className="flex items-center gap-2">
-                            <div className="w-2.5 h-2.5 rounded" style={{ backgroundColor: m.color }} />
-                            <span className={`text-[10px] font-bold ${isDarkMode ? 'text-slate-700 dark:text-slate-300' : 'text-gray-700'}`}>{m.model}</span>
+                      <div key={m.model} className="p-3 rounded-xl border border-black/[0.08] dark:border-white/[0.09] bg-zinc-50/70 dark:bg-[#070709]">
+                        <div className="flex items-center justify-between mb-1.5">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: m.color }} />
+                            <span className="text-xs font-mono text-zinc-800 dark:text-zinc-200 truncate">{m.model}</span>
                           </div>
-                          <span className={`text-[10px] ${isDarkMode ? 'text-gray-500' : 'text-slate-500 dark:text-slate-400'}`}>{m.requests} ({pct(m.requests, totalRequests).toFixed(0)}%)</span>
+                          <span className="text-[11px] text-zinc-500 font-mono shrink-0">{m.requests}</span>
                         </div>
-                        <div className={`h-1.5 rounded-full ${isDarkMode ? 'bg-white dark:bg-slate-800' : 'bg-gray-200'} overflow-hidden`}>
+                        <div className="h-1.5 rounded-full bg-zinc-200 dark:bg-white/[0.08] overflow-hidden">
                           <div className="h-full rounded-full transition-all" style={{ width: `${pct(m.requests, totalRequests)}%`, backgroundColor: m.color }} />
                         </div>
                       </div>
@@ -344,62 +344,60 @@ const Dashboard: React.FC<DashboardProps> = ({ isDarkMode, onClose }) => {
           {/* SUBSCRIPTION TAB */}
           {activeTab === 'subscription' && (
             <>
-              <div className={`p-4 rounded-xl border ${isDarkMode ? 'bg-gradient-to-br from-cyan-900/20 to-emerald-900/20 border-indigo-500/30' : 'bg-gradient-to-br from-cyan-50 to-emerald-50 border-cyan-200'}`}>
-                <div className="flex items-center justify-between mb-3">
+              <div className="p-4 rounded-xl border border-black/[0.08] dark:border-white/[0.09] bg-zinc-50/70 dark:bg-[#070709]">
+                <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-xl">\u2728</span>
-                    <span className={`text-xs font-bold ${isDarkMode ? 'text-slate-900 dark:text-white' : 'text-gray-900'}`}>Canvas Build</span>
+                    <Sparkles className="w-4 h-4 text-zinc-900 dark:text-white" />
+                    <span className="text-xs font-semibold text-zinc-900 dark:text-white">Brainary Studio</span>
                   </div>
-                  <div className="flex items-center gap-1.5 px-2 py-1 bg-emerald-500/20 border border-emerald-500/30 rounded-lg">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    <span className="text-[9px] font-bold text-emerald-400 uppercase">Active</span>
+                  <div className="flex items-center gap-1.5 px-2 py-0.5 bg-emerald-500/15 border border-emerald-500/25 rounded-full">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                    <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 uppercase">Active</span>
                   </div>
                 </div>
-                <p className={`text-[9px] ${isDarkMode ? 'text-gray-500' : 'text-slate-500 dark:text-slate-400'}`}>Included with your Brainary plan</p>
+                <p className="text-[11px] text-zinc-500 dark:text-zinc-400">Included with your Brainary plan</p>
                 <div className="grid grid-cols-3 gap-2 mt-3">
-                  {[{ l: 'Models', v: '7+' }, { l: 'Builds', v: '\u221e' }, { l: 'Projects', v: '\u221e' }].map(c => (
-                    <div key={c.l} className={`p-2 rounded-lg text-center ${isDarkMode ? 'bg-black/30 border border-slate-200 dark:border-slate-800' : 'bg-white border border-gray-200'}`}>
-                      <div className={`text-lg font-bold ${isDarkMode ? 'text-slate-900 dark:text-white' : 'text-gray-800'}`}>{c.v}</div>
-                      <div className={`text-[8px] ${isDarkMode ? 'text-gray-600' : 'text-slate-500 dark:text-slate-400'} uppercase tracking-wider`}>{c.l}</div>
+                  {[{ l: 'Models', v: '7+' }, { l: 'Builds', v: '∞' }, { l: 'Projects', v: '∞' }].map(c => (
+                    <div key={c.l} className="p-2.5 rounded-lg text-center bg-white dark:bg-black border border-black/[0.08] dark:border-white/[0.09]">
+                      <div className="text-base font-bold text-zinc-900 dark:text-white">{c.v}</div>
+                      <div className="text-[9px] text-zinc-500 uppercase tracking-wider">{c.l}</div>
                     </div>
                   ))}
                 </div>
               </div>
 
               <div>
-                <h4 className={`text-[9px] font-bold ${isDarkMode ? 'text-gray-500' : 'text-slate-500 dark:text-slate-400'} uppercase tracking-widest mb-2`}>What's Included</h4>
+                <h4 className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">Included Capabilities</h4>
                 <div className="space-y-1.5">
                   {[
-                    { icon: '\U0001f680', text: 'AI App Generation' },
-                    { icon: '\u270f\ufe0f', text: 'AI Edits & Iteration' },
-                    { icon: '\U0001f4ac', text: 'AI Chat Assistant' },
-                    { icon: '\U0001f3a8', text: 'Live Preview' },
-                    { icon: '\U0001f4e6', text: 'Project Management' },
-                    { icon: '\U0001f310', text: 'Deploy & Host' },
-                    { icon: '\U0001f9e0', text: '7+ AI Providers' },
-                    { icon: '\U0001f4ca', text: 'Usage Analytics' },
-                  ].map(f => (
-                    <div key={f.text} className={`flex items-center gap-2 p-2 rounded-lg ${isDarkMode ? 'bg-slate-200 dark:bg-black/20' : 'bg-gray-50'}`}>
-                      <span className="text-sm">{f.icon}</span>
-                      <span className={`text-[10px] ${isDarkMode ? 'text-slate-500 dark:text-slate-400' : 'text-gray-600'}`}>{f.text}</span>
-                    </div>
-                  ))}
+                    { icon: Rocket, text: 'Multi-File AI App Generation' },
+                    { icon: Pencil, text: 'In-Place Iterative Edits' },
+                    { icon: Layers, text: 'Live Sandpack & HTML Preview' },
+                    { icon: Globe, text: 'One-Click Edge Hosting on brainary.io' },
+                    { icon: Cpu, text: 'Gemini, Mistral, xAI & OpenAI Models' },
+                  ].map(f => {
+                    const Icon = f.icon;
+                    return (
+                      <div key={f.text} className="flex items-center gap-2.5 p-2.5 rounded-lg bg-zinc-50/70 dark:bg-[#070709] border border-black/[0.06] dark:border-white/[0.07]">
+                        <Icon className="w-3.5 h-3.5 text-zinc-700 dark:text-zinc-300 shrink-0" />
+                        <span className="text-xs text-zinc-700 dark:text-zinc-300">{f.text}</span>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <button
-                  type="button"
-                  onClick={() => logout()}
-                  className={`w-full flex items-center gap-3 p-3 rounded-lg border transition-all text-left ${isDarkMode ? 'border-red-500/30 hover:border-red-400 bg-red-500/5 hover:bg-red-500/10' : 'border-red-200 hover:border-red-400 bg-red-50 hover:bg-red-100'}`}
-                >
-                  <span className="text-lg">🚪</span>
-                  <div>
-                    <div className={`text-[10px] font-bold ${isDarkMode ? 'text-red-400' : 'text-red-600'}`}>Sign Out</div>
-                    <div className={`text-[8px] ${isDarkMode ? 'text-gray-600' : 'text-slate-500 dark:text-slate-400'}`}>End your session on brainary.io</div>
-                  </div>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => logout()}
+                className="w-full flex items-center gap-3 p-3 rounded-xl border border-rose-500/25 hover:border-rose-500/50 bg-rose-500/[0.06] hover:bg-rose-500/10 transition-all text-left"
+              >
+                <LogOut className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+                <div>
+                  <div className="text-xs font-semibold text-rose-700 dark:text-rose-400">Sign Out</div>
+                  <div className="text-[11px] text-zinc-500 dark:text-zinc-400">End your session on brainary.io</div>
+                </div>
+              </button>
             </>
           )}
         </div>

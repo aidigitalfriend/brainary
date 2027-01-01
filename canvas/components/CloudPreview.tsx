@@ -227,25 +227,25 @@ const CloudPreview: React.FC<CloudPreviewProps> = ({
   // Render idle state
   if (status === 'idle') {
     return (
-      <div className="flex flex-col items-center justify-center h-full text-gray-500 bg-slate-300 dark:bg-black/40 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-lg m-4">
+      <div className="flex flex-col items-center justify-center h-full text-zinc-600 dark:text-zinc-400 bg-zinc-50/70 dark:bg-[#070709] border border-dashed border-black/[0.12] dark:border-white/[0.12] rounded-2xl m-4">
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          className="h-16 w-16 mb-4 opacity-30 text-purple-500"
+          className="h-14 w-14 mb-4 opacity-50 text-zinc-500 dark:text-zinc-400"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
         >
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
         </svg>
-        <p className="text-sm font-bold text-purple-500/80 uppercase tracking-widest mb-4">Cloud Sandbox</p>
-        <p className="text-xs text-gray-600 mb-6 max-w-xs text-center">
-          Run your project in a real cloud environment with npm, build tools, and full backend support
+        <p className="text-xs font-semibold text-zinc-900 dark:text-white uppercase tracking-[0.14em] mb-2">Cloud Sandbox</p>
+        <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-6 max-w-xs text-center leading-relaxed">
+          Run your project in a real cloud container with npm, build tools, and full backend support.
         </p>
         <button
           onClick={startSession}
-          className="px-6 py-2 bg-purple-600 hover:bg-purple-500 text-slate-900 dark:text-white rounded-lg font-medium transition-all flex items-center gap-2"
+          className="px-5 py-2.5 bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 shadow-sm"
         >
-          <span>☁️</span> Start Cloud Sandbox
+          Start Cloud Sandbox
         </button>
       </div>
     );
@@ -265,14 +265,14 @@ const CloudPreview: React.FC<CloudPreviewProps> = ({
     };
 
     return (
-      <div className="flex flex-col items-center justify-center h-full text-gray-500 bg-slate-400 dark:bg-black/60">
-        <div className="animate-spin rounded-full h-12 w-12 border-2 border-purple-500 border-t-transparent mb-4"></div>
-        <p className="text-sm font-bold text-purple-400 uppercase tracking-widest">{messages[status]}</p>
+      <div className="flex flex-col items-center justify-center h-full text-zinc-600 dark:text-zinc-400 bg-white dark:bg-black">
+        <div className="animate-spin rounded-full h-10 w-10 border-2 border-zinc-900 dark:border-white border-t-transparent mb-4"></div>
+        <p className="text-xs font-semibold text-zinc-900 dark:text-white uppercase tracking-widest">{messages[status]}</p>
         <div className="mt-6 max-w-md w-full px-8">
-          <div className="bg-slate-300 dark:bg-black/40 rounded border border-slate-200 dark:border-slate-800 p-3 max-h-40 overflow-y-auto font-mono text-[10px]">
+          <div className="bg-zinc-50 dark:bg-[#070709] rounded-xl border border-black/[0.08] dark:border-white/[0.09] p-3 max-h-40 overflow-y-auto font-mono text-[11px]">
             {consoleOutput.slice(-10).map((line, i) => (
-              <div key={i} className={`${line.type === 'error' ? 'text-red-400' :
-                line.type === 'info' ? 'text-blue-400' : 'text-slate-500 dark:text-slate-400'
+              <div key={i} className={`${line.type === 'error' ? 'text-rose-600 dark:text-rose-400' :
+                line.type === 'info' ? 'text-sky-700 dark:text-sky-400' : 'text-zinc-600 dark:text-zinc-400'
                 }`}>
                 {line.text}
               </div>
@@ -286,20 +286,20 @@ const CloudPreview: React.FC<CloudPreviewProps> = ({
   // Render error state
   if (status === 'error') {
     return (
-      <div className="flex flex-col items-center justify-center h-full text-gray-500 bg-slate-300 dark:bg-black/40 m-4">
-        <div className="text-4xl mb-4">❌</div>
-        <p className="text-sm font-bold text-red-500 uppercase tracking-widest mb-2">Sandbox Error</p>
-        <p className="text-xs text-red-400/80 mb-6 max-w-sm text-center">{error}</p>
-        <div className="flex gap-3">
+      <div className="flex flex-col items-center justify-center h-full text-zinc-600 dark:text-zinc-400 bg-white dark:bg-black p-6">
+        <div className="text-3xl mb-3">❌</div>
+        <p className="text-xs font-semibold text-rose-600 dark:text-rose-400 uppercase tracking-widest mb-2">Sandbox Error</p>
+        <p className="text-xs text-rose-700/80 dark:text-rose-400/80 mb-6 max-w-sm text-center">{error}</p>
+        <div className="flex gap-2.5">
           <button
             onClick={startSession}
-            className="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-slate-900 dark:text-white rounded font-medium transition-all text-sm"
+            className="px-4 py-2 bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200 rounded-xl font-semibold transition-all text-xs"
           >
             Try Again
           </button>
           <button
             onClick={() => setStatus('idle')}
-            className="px-4 py-2 bg-white dark:bg-slate-800 hover:bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded font-medium transition-all text-sm"
+            className="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 dark:bg-white/[0.08] dark:hover:bg-white/[0.14] dark:text-zinc-200 rounded-xl font-semibold transition-all text-xs"
           >
             Cancel
           </button>
@@ -310,74 +310,73 @@ const CloudPreview: React.FC<CloudPreviewProps> = ({
 
   // Render running state with preview
   return (
-    <div className="w-full h-full bg-white dark:bg-[#0a0a0a] flex flex-col">
+    <div className="w-full h-full bg-white dark:bg-black flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-2 bg-slate-400 dark:bg-black/60 border-b border-slate-200 dark:border-slate-800 flex-shrink-0">
+      <div className="flex items-center justify-between px-4 py-2.5 bg-zinc-50/90 dark:bg-[#070709] border-b border-black/[0.08] dark:border-white/[0.09] flex-shrink-0">
         <div className="flex items-center gap-3">
           <div className="flex gap-1.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-red-500/80"></div>
-            <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/80"></div>
+            <div className="w-2.5 h-2.5 rounded-full bg-rose-500/80"></div>
+            <div className="w-2.5 h-2.5 rounded-full bg-amber-500/80"></div>
             <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></div>
           </div>
-          <span className="text-[10px] text-purple-400 uppercase tracking-wider font-mono">
-            ☁️ Cloud Sandbox
+          <span className="text-[11px] text-zinc-700 dark:text-zinc-300 font-semibold font-mono">
+            Cloud Sandbox
           </span>
           {status === 'running' && (
-            <span className="flex items-center gap-1 text-[10px] text-emerald-400">
+            <span className="flex items-center gap-1.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-400">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
               Running
             </span>
           )}
           {status === 'deploying' && (
-            <span className="flex items-center gap-1 text-[10px] text-yellow-400">
-              <span className="animate-spin">⏳</span>
+            <span className="flex items-center gap-1 text-[10px] text-amber-700 dark:text-amber-400">
               Deploying...
             </span>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <button
             onClick={refreshPreview}
-            className="px-2 py-1 text-[10px] rounded bg-white dark:bg-slate-800 hover:bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all"
+            className="px-2 py-1 text-[11px] rounded-lg bg-white dark:bg-black border border-black/[0.08] dark:border-white/[0.1] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all"
             title="Refresh Preview"
           >
-            🔄
+            Refresh
           </button>
           <button
             onClick={() => setShowConsole(!showConsole)}
-            className={`px-2 py-1 text-[10px] rounded transition-all ${showConsole ? 'bg-cyan-500 text-slate-900 dark:text-white' : 'bg-white dark:bg-slate-800 hover:bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400'
+            className={`px-2.5 py-1 text-[11px] rounded-lg font-medium transition-all ${showConsole ? 'bg-zinc-900 text-white dark:bg-white dark:text-black' : 'bg-white dark:bg-black border border-black/[0.08] dark:border-white/[0.1] text-zinc-600 dark:text-zinc-400'
               }`}
           >
-            📋 Console
+            Console
           </button>
           <button
             onClick={deployProject}
             disabled={status === 'deploying'}
-            className="px-3 py-1 text-[10px] rounded bg-emerald-600 hover:bg-emerald-500 text-slate-900 dark:text-white transition-all uppercase tracking-wider font-medium disabled:opacity-50"
+            className="px-3 py-1 text-[11px] rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition-all font-semibold disabled:opacity-50"
           >
-            🚀 Deploy
+            Deploy
           </button>
           <button
             onClick={stopSession}
-            className="px-2 py-1 text-[10px] rounded bg-red-600/80 hover:bg-red-500 text-slate-900 dark:text-white transition-all"
+            className="px-2.5 py-1 text-[11px] rounded-lg bg-rose-600/90 hover:bg-rose-500 text-white transition-all font-medium"
             title="Stop Sandbox"
           >
-            ⏹️
+            Stop
           </button>
         </div>
       </div>
 
       {/* Deployed URL Banner */}
       {deployedUrl && (
-        <div className="px-4 py-2 bg-emerald-900/30 border-b border-emerald-800/50 flex items-center justify-between">
-          <span className="text-xs text-emerald-400">
-            🎉 Deployed: <a href={deployedUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-emerald-300">{deployedUrl}</a>
+        <div className="px-4 py-2 bg-emerald-500/[0.08] border-b border-emerald-500/25 flex items-center justify-between">
+          <span className="text-xs text-emerald-700 dark:text-emerald-400">
+            Deployed: <a href={deployedUrl} target="_blank" rel="noopener noreferrer" className="underline hover:opacity-80">{deployedUrl}</a>
           </span>
           <button
             onClick={() => navigator.clipboard.writeText(deployedUrl)}
-            className="text-[10px] text-emerald-400 hover:text-emerald-300"
+            className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 hover:underline"
           >
-            📋 Copy
+            Copy
           </button>
         </div>
       )}
@@ -395,7 +394,7 @@ const CloudPreview: React.FC<CloudPreviewProps> = ({
               title="Cloud Preview"
             />
           ) : (
-            <div className="flex items-center justify-center h-full text-gray-500">
+            <div className="flex items-center justify-center h-full text-zinc-500">
               <p className="text-sm">Waiting for dev server...</p>
             </div>
           )}
@@ -403,27 +402,27 @@ const CloudPreview: React.FC<CloudPreviewProps> = ({
 
         {/* Console Panel */}
         {showConsole && (
-          <div className="w-1/3 h-full bg-black border-l border-slate-200 dark:border-slate-800 flex flex-col">
-            <div className="px-3 py-2 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wider">Console Output</span>
+          <div className="w-1/3 h-full bg-zinc-50 dark:bg-black border-l border-black/[0.08] dark:border-white/[0.09] flex flex-col">
+            <div className="px-3 py-2 border-b border-black/[0.08] dark:border-white/[0.09] flex items-center justify-between">
+              <span className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 uppercase tracking-wider">Console Output</span>
               <button
                 onClick={() => setConsoleOutput([])}
-                className="text-[10px] text-gray-500 hover:text-slate-700 dark:text-slate-300"
+                className="text-[10px] text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
               >
                 Clear
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto p-2 font-mono text-[10px] space-y-0.5">
+            <div className="flex-1 overflow-y-auto p-2.5 font-mono text-[11px] space-y-0.5 custom-scrollbar">
               {consoleOutput.map((line, i) => (
                 <div
                   key={i}
-                  className={`${line.type === 'error' ? 'text-red-400' :
-                    line.type === 'warn' ? 'text-yellow-400' :
-                      line.type === 'info' ? 'text-blue-400' :
-                        'text-slate-500 dark:text-slate-400'
+                  className={`${line.type === 'error' ? 'text-rose-600 dark:text-rose-400' :
+                    line.type === 'warn' ? 'text-amber-700 dark:text-amber-400' :
+                      line.type === 'info' ? 'text-sky-700 dark:text-sky-400' :
+                        'text-zinc-700 dark:text-zinc-300'
                     }`}
                 >
-                  <span className="text-gray-600 mr-2">{new Date(line.timestamp).toLocaleTimeString()}</span>
+                  <span className="text-zinc-400 dark:text-zinc-600 mr-2">{new Date(line.timestamp).toLocaleTimeString()}</span>
                   {line.text}
                 </div>
               ))}

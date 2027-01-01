@@ -78,6 +78,9 @@ import {
 } from './constants';
 import { fetchWithCredentials } from './fetchUtil';
 import { useAuth } from './contexts/AuthContext';
+import { useTheme } from './contexts/ThemeContext';
+import SpiderwebBackground from './components/SpiderwebBackground';
+import { Sparkles, Sun, Moon } from 'lucide-react';
 import { usePlan } from './hooks/usePlan';
 import PlanLockOverlay from './components/PlanLockOverlay';
 import AgentInteractionOverlay, { AgentInteractionHandle } from './components/AgentInteractionOverlay';
@@ -98,7 +101,8 @@ const App: React.FC = () => {
   const [activePanel, setActivePanel] = useState<ActivePanel>('assistant');
   const activePanelRef = useRef<ActivePanel>('assistant');
   const [deviceMode, setDeviceMode] = useState<DeviceMode>('desktop');
-  const [isDarkMode, setIsDarkMode] = useState(true);
+  const { isDarkMode, setTheme, toggleTheme } = useTheme();
+  const setIsDarkMode = useCallback((dark: boolean) => setTheme(dark ? 'dark' : 'light'), [setTheme]);
   const [showTemplatesModal, setShowTemplatesModal] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<typeof PROJECT_TEMPLATES[0] | null>(null);
   const [projectFiles, setProjectFiles] = useState<ProjectFile[]>([]);
@@ -1765,31 +1769,32 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className={`flex flex-col h-screen overflow-hidden ${isDarkMode ? 'bg-white dark:bg-[#0a0a0a] text-slate-700 dark:text-slate-300 matrix-bg' : 'bg-gray-100 text-gray-800'}`}>
+    <div className="relative flex flex-col h-screen overflow-hidden bg-white text-zinc-950 dark:bg-black dark:text-zinc-100 font-sans transition-colors duration-200">
+      {/* Subtle Organic Spiderweb Shimmer */}
+      <SpiderwebBackground variant="studio" />
+
       {/* Activation Overlay */}
       <Overlay active={isOverlayActive} onActivate={() => setIsOverlayActive(false)} />
 
       {/* Main Content Area - subtract footer height (32px) */}
-      <div className={`flex flex-1 overflow-hidden transition-opacity duration-300 ${isOverlayActive ? 'opacity-0' : 'opacity-100'}`} style={{ height: 'calc(100vh - 32px)', marginBottom: '32px' }}>
-        {/* 1. Left Vertical Nav Bar - Neural Style */}
-        <nav className={`w-16 ${isDarkMode ? 'bg-white dark:bg-[#111]/95 border-slate-200 dark:border-slate-800/50' : 'bg-white border-gray-200'} backdrop-blur-md flex flex-col items-center shrink-0 z-[60] border-r relative`}>
+      <div className={`relative z-10 flex flex-1 overflow-hidden transition-opacity duration-300 ${isOverlayActive ? 'opacity-0' : 'opacity-100'}`} style={{ height: 'calc(100vh - 32px)', marginBottom: '32px' }}>
+        {/* 1. Left Vertical Nav Bar */}
+        <nav className="w-16 bg-white/90 dark:bg-[#050507]/95 border-black/[0.08] dark:border-white/[0.09] backdrop-blur-xl flex flex-col items-center shrink-0 z-[60] border-r relative">
 
-
-          {/* Logo + Analytics Button */}
-          <div className={`py-3 border-b ${isDarkMode ? 'border-slate-200 dark:border-slate-800/50' : 'border-gray-200'} w-full flex flex-col items-center gap-2`}>
-            <div className="w-10 h-10 rounded-xl overflow-hidden shadow-lg shadow-cyan-900/30">
-              <img
-                src="/logo.png"
-                alt="Brainary"
-                className="w-full h-full object-cover"
-                onError={(e) => {
-                  // Fallback to text logo if image fails
-                  (e.target as HTMLImageElement).style.display = 'none';
-                  (e.target as HTMLImageElement).parentElement!.innerHTML = '<div class="w-full h-full bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center text-slate-900 dark:text-white font-bold text-lg">B</div>';
-                }}
-              />
-            </div>
-            <button onClick={() => setShowAnalytics(true)} className="p-1.5 rounded-lg transition-all text-indigo-600 dark:text-indigo-400 hover:bg-cyan-500/20 hover:shadow-[0_0_8px_rgba(34,211,238,0.3)]" title="Analytics Dashboard">
+          {/* Brand + Analytics Button */}
+          <div className="py-3 border-b border-black/[0.08] dark:border-white/[0.09] w-full flex flex-col items-center gap-2">
+            <a
+              href="/"
+              title="Brainary Home"
+              className="w-9 h-9 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-black flex items-center justify-center shadow-sm hover:scale-105 transition-transform"
+            >
+              <Sparkles className="w-4 h-4 stroke-[2.3]" />
+            </a>
+            <button
+              onClick={() => setShowAnalytics(true)}
+              className="p-1.5 rounded-lg transition-all text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-black/[0.05] dark:hover:bg-white/[0.08]"
+              title="Analytics Dashboard"
+            >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
@@ -2200,116 +2205,100 @@ const App: React.FC = () => {
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
               </button>
 
-              {/* Dark/Light Mode */}
-              <button onClick={() => setIsDarkMode(!isDarkMode)} className="p-2.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 transition-all w-full flex justify-center" title={isDarkMode ? 'Light Mode' : 'Dark Mode'}>
-                {isDarkMode ? (
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                  </svg>
-                ) : (
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                  </svg>
-                )}
-              </button>
+              {/* Daylight / Dark Mode Toggle — Very bottom of scrollable sidebar */}
+              <div className="w-full pt-2 mt-2 border-t border-black/[0.08] dark:border-white/[0.09]">
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label={isDarkMode ? 'Switch to Daylight Mode' : 'Switch to Obsidian Dark Mode'}
+                  title={isDarkMode ? 'Switch to Daylight Mode' : 'Switch to Obsidian Dark Mode'}
+                  className="w-full py-2 px-1 rounded-xl border border-black/[0.1] dark:border-white/[0.12] bg-zinc-50 dark:bg-[#0c0c0f] hover:border-black/25 dark:hover:border-white/25 text-zinc-800 dark:text-zinc-200 hover:text-zinc-950 dark:hover:text-white transition-all flex flex-col items-center justify-center gap-1 shadow-sm"
+                >
+                  {isDarkMode ? (
+                    <Sun className="h-4 w-4 text-amber-400" />
+                  ) : (
+                    <Moon className="h-4 w-4 text-zinc-900" />
+                  )}
+                  <span className="text-[8px] font-semibold uppercase tracking-wider leading-none">
+                    {isDarkMode ? 'Day' : 'Dark'}
+                  </span>
+                </button>
+              </div>
             </div>
 
             {/* Scroll indicator - shows during highlight animation */}
             {sidebarHighlight && (
               <div className="absolute bottom-16 left-1/2 -translate-x-1/2 flex flex-col items-center animate-bounce">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-indigo-600 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-zinc-900 dark:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
                 </svg>
               </div>
             )}
           </div>
 
-          {/* Fixed Status at Bottom */}
-          <div className={`py-3 border-t ${isDarkMode ? 'border-slate-200 dark:border-slate-800/50' : 'border-gray-200'} w-full flex justify-center`}>
-            <div className={`w-2 h-2 rounded-full ${genState.isGenerating ? 'bg-yellow-500 animate-pulse' : 'bg-emerald-500'} shadow-sm shadow-emerald-500/50`}></div>
+          {/* Fixed Status Dot at Bottom */}
+          <div className="py-2.5 border-t border-black/[0.08] dark:border-white/[0.09] w-full flex justify-center">
+            <div className={`w-2 h-2 rounded-full ${genState.isGenerating ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'}`} />
           </div>
         </nav>
 
-        {/* 2. Main Content Area - Neural Style */}
-        <div className={`flex-1 flex flex-col relative overflow-hidden ${isDarkMode ? 'bg-white dark:bg-[#0a0a0a]' : 'bg-gray-50'}`} style={{ minHeight: 0 }}>
+        {/* 2. Main Content Area */}
+        <div className="flex-1 flex flex-col relative overflow-hidden bg-transparent" style={{ minHeight: 0 }}>
           {/* Workspace Content (Preview/Code) - Full Height */}
           <main className="flex-1 relative flex" style={{ minHeight: 0 }}>
             {!isFullscreenPanel && (
-            <div className={`flex-1 relative overflow-hidden flex flex-col ${isDarkMode ? 'bg-slate-50 dark:bg-slate-950/20 border-slate-200 dark:border-slate-800/50' : 'bg-gray-100 border-gray-200'} m-2 rounded-lg border shadow-[0_0_40px_rgba(0,0,0,0.3)]`} style={{ minHeight: 0 }}>
+            <div className="flex-1 relative overflow-hidden flex flex-col bg-white/80 dark:bg-[#050507]/85 backdrop-blur-sm border-black/[0.08] dark:border-white/[0.09] m-2 rounded-xl border shadow-sm dark:shadow-none" style={{ minHeight: 0 }}>
               {genState.isGenerating && (
-                <div className={`absolute inset-0 z-40 ${isDarkMode ? 'bg-slate-50 dark:bg-slate-950/90' : 'bg-white/90'} backdrop-blur-md flex flex-col items-center justify-center animate-fade-in`}>
-                  {/* Animated spinner with glow */}
+                <div className="absolute inset-0 z-40 bg-white/92 dark:bg-black/92 backdrop-blur-md flex flex-col items-center justify-center animate-fade-in">
                   <div className="relative mb-8">
-                    <div className="w-20 h-20 border-4 border-cyan-900/50 border-t-cyan-400 rounded-full animate-spin shadow-xl shadow-cyan-500/30"></div>
-                    <div className="absolute inset-0 w-20 h-20 border-4 border-transparent border-b-purple-500/50 rounded-full animate-spin" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }}></div>
-                    <div className="absolute inset-2 w-16 h-16 flex items-center justify-center">
-                      <span className="text-3xl animate-pulse">{commentary.emoji}</span>
+                    <div className="w-16 h-16 border-2 border-black/15 dark:border-white/15 border-t-zinc-950 dark:border-t-white rounded-full animate-spin" />
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <span className="text-2xl animate-pulse">{commentary.emoji}</span>
                     </div>
                   </div>
-
-                  {/* Model info */}
-                  <div className="text-center mb-4">
-                    <p className="text-lg font-bold text-indigo-600 dark:text-indigo-400 tracking-tight glow-cyan">
+                  <div className="text-center mb-3">
+                    <p className="text-base font-semibold text-zinc-950 dark:text-white tracking-tight">
                       {genState.progressMessage}
                     </p>
                   </div>
-
-                  {/* Fun rotating commentary */}
                   <div className="text-center max-w-md px-4">
-                    <p
-                      className={`text-base font-medium ${isDarkMode ? 'text-slate-700 dark:text-slate-300' : 'text-gray-600'} transition-all duration-500 ease-in-out`}
-                      style={{ animation: 'fadeSlide 2s ease-in-out infinite' }}
-                    >
+                    <p className="text-sm text-zinc-600 dark:text-zinc-400">
                       {commentary.text}
                     </p>
-                  </div>
-
-                  {/* Progress dots animation */}
-                  <div className="flex gap-2 mt-6">
-                    {[0, 1, 2, 3, 4].map((i) => (
-                      <div
-                        key={i}
-                        className="w-2 h-2 rounded-full bg-cyan-500/50"
-                        style={{
-                          animation: 'pulse 1.5s ease-in-out infinite',
-                          animationDelay: `${i * 0.2}s`
-                        }}
-                      ></div>
-                    ))}
                   </div>
                 </div>
               )}
               {/* Device Frame Preview */}
-              <div className="h-full w-full flex items-center justify-center p-4" style={{ minHeight: 0 }}>
+              <div className="h-full w-full flex items-center justify-center p-3" style={{ minHeight: 0 }}>
                 <div
-                  className={`${isDarkMode ? 'bg-slate-50 dark:bg-[#0d0d0d] border-slate-200 dark:border-slate-800/50' : 'bg-white border-gray-200'} rounded-lg shadow-2xl overflow-hidden transition-all duration-300 border flex flex-col ${deviceMode === 'desktop' || !DEVICE_SIZES[deviceMode] ? 'w-full h-full' : ''}`}
+                  className={`bg-white dark:bg-black border-black/[0.09] dark:border-white/[0.1] rounded-xl shadow-lg dark:shadow-none overflow-hidden transition-all duration-300 border flex flex-col ${deviceMode === 'desktop' || !DEVICE_SIZES[deviceMode] ? 'w-full h-full' : ''}`}
                   style={deviceMode !== 'desktop' && DEVICE_SIZES[deviceMode] ? { width: DEVICE_SIZES[deviceMode].width, height: DEVICE_SIZES[deviceMode].height } : { height: '100%', width: '100%' }}
                 >
                   {/* Preview Mode Toggle */}
                   {(viewMode === ViewMode.PREVIEW || viewMode === ViewMode.SPLIT) && (
-                    <div className="flex items-center justify-between px-3 py-1.5 bg-slate-50 dark:bg-slate-950/40 border-b border-slate-200 dark:border-slate-800/50 shrink-0">
-                      <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-between px-3 py-1.5 bg-zinc-50 dark:bg-[#070709] border-b border-black/[0.08] dark:border-white/[0.09] shrink-0">
+                      <div className="flex items-center gap-1.5">
                         <button
                           onClick={() => setPreviewMode('browser')}
-                          className={`px-3 py-1 text-[10px] font-bold rounded-md transition-all uppercase tracking-wider ${previewMode === 'browser'
-                            ? 'bg-cyan-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/40'
-                            : 'text-gray-500 hover:text-indigo-600 dark:text-indigo-400 hover:bg-cyan-500/10'
+                          className={`px-3 py-1 text-[11px] font-semibold rounded-lg transition-all border ${previewMode === 'browser'
+                            ? 'bg-zinc-950 text-white dark:bg-white dark:text-black border-transparent shadow-sm'
+                            : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white border-transparent hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
                             }`}
                         >
-                          🌐 Browser
+                          Browser Preview
                         </button>
                         <button
                           onClick={() => setPreviewMode('cloud')}
-                          className={`px-3 py-1 text-[10px] font-bold rounded-md transition-all uppercase tracking-wider ${previewMode === 'cloud'
-                            ? 'bg-purple-500/20 text-purple-400 border border-purple-500/40'
-                            : 'text-gray-500 hover:text-purple-400 hover:bg-purple-500/10'
+                          className={`px-3 py-1 text-[11px] font-semibold rounded-lg transition-all border ${previewMode === 'cloud'
+                            ? 'bg-zinc-950 text-white dark:bg-white dark:text-black border-transparent shadow-sm'
+                            : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white border-transparent hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
                             }`}
                         >
-                          ☁️ Cloud
+                          Cloud Sandbox
                         </button>
                       </div>
-                      <span className="text-[9px] text-gray-600">
-                        {previewMode === 'browser' ? 'In-browser sandbox (Sandpack)' : 'Cloud sandbox (real npm/build)'}
+                      <span className="text-[10px] text-zinc-500">
+                        {previewMode === 'browser' ? 'Live In-Browser Sandbox' : 'Cloud Container Runtime'}
                       </span>
                     </div>
                   )}
@@ -2381,64 +2370,53 @@ const App: React.FC = () => {
             </div>
             )}
 
-            {/* 3. Right Toggleable Panels (Drawer-style) - Neural Style */}
+            {/* 3. Right Toggleable Panels (Drawer-style) */}
             <div
-              className={`h-full max-h-full ${isDarkMode ? 'bg-white dark:bg-[#111]/95 border-slate-200 dark:border-slate-800/50' : 'bg-white border-gray-200'} backdrop-blur-md border-l transition-all duration-300 ease-in-out flex shrink-0 shadow-2xl ${!activePanel ? 'w-0 border-l-0 opacity-0' : isFullscreenPanel ? 'flex-1' : 'w-80'
+              className={`h-full max-h-full bg-white/95 dark:bg-[#070709]/95 border-black/[0.08] dark:border-white/[0.09] backdrop-blur-xl border-l transition-all duration-300 ease-in-out flex shrink-0 shadow-xl dark:shadow-none ${!activePanel ? 'w-0 border-l-0 opacity-0' : isFullscreenPanel ? 'flex-1' : 'w-[340px]'
                 }`}
               style={{ height: '100%', maxHeight: '100%' }}
             >
-              <div className={`${isFullscreenPanel ? 'w-full' : 'w-80'} flex flex-col`} style={{ height: '100%', maxHeight: '100%', overflow: 'hidden', paddingBottom: '0' }}>
+              <div className={`${isFullscreenPanel ? 'w-full' : 'w-[340px]'} flex flex-col`} style={{ height: '100%', maxHeight: '100%', overflow: 'hidden', paddingBottom: '0' }}>
                 {activePanel === 'workspace' && (
-                  <div className={`h-full flex flex-col ${isDarkMode ? 'bg-white dark:bg-[#111]/95' : 'bg-white'}`}>
+                  <div className="h-full flex flex-col bg-white dark:bg-black text-zinc-900 dark:text-zinc-100">
                     {/* Fixed Header */}
-                    <div className={`px-6 py-4 flex items-center justify-between`}>
-                      <h3 className={`text-xs font-bold ${isDarkMode ? 'text-cyan-500/80' : 'text-cyan-600'} uppercase tracking-widest`}>
+                    <div className="px-4 py-3.5 border-b border-black/[0.08] dark:border-white/[0.09] bg-zinc-50/80 dark:bg-[#070709] flex items-center justify-between shrink-0">
+                      <h3 className="text-xs font-semibold text-zinc-900 dark:text-white tracking-wide">
                         Workspace
                       </h3>
                       <button
                         onClick={() => setActivePanel(null)}
-                        className={`${isDarkMode ? 'text-gray-600 hover:text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400 hover:text-cyan-600'} transition-colors`}
+                        className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 hover:bg-black/[0.05] dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/[0.08] transition-colors"
                       >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="h-4 w-4"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M6 18L18 6M6 6l12 12"
-                          />
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                         </svg>
                       </button>
                     </div>
                     {/* Scrollable Content */}
-                    <div className="flex-1 overflow-y-scroll px-6 pb-6" style={{ maxHeight: 'calc(100vh - 60px)' }}>
+                    <div className="flex-1 overflow-y-auto custom-scrollbar p-4">
                       <div className="mb-6">
-                        <label className={`block text-[10px] font-bold ${isDarkMode ? 'text-gray-500' : 'text-slate-500 dark:text-slate-400'} uppercase mb-2 tracking-widest`}>
+                        <label className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 mb-2">
                           Message Agent
                         </label>
                         <textarea
                           value={prompt}
                           onChange={(e) => setPrompt(e.target.value)}
-                          placeholder="Say hi, describe what you want to build, or ask anything..."
-                          className={`w-full p-4 text-xs border ${isDarkMode ? 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 text-slate-800 dark:text-slate-200 placeholder:text-gray-700' : 'border-gray-200 bg-gray-50 text-gray-800 placeholder:text-slate-500 dark:text-slate-400'} rounded-lg focus:ring-1 focus:ring-cyan-500/50 focus:border-indigo-500/50 outline-none min-h-[120px] resize-none transition-all`}
+                          placeholder="Describe what you want to build or iterate on..."
+                          className="w-full p-3.5 text-xs border border-black/[0.12] dark:border-white/[0.12] bg-zinc-50/70 dark:bg-[#070709] text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-white/25 min-h-[120px] resize-none transition-all"
                         />
                         <button
                           onClick={() => handleAgentMessage(prompt)}
                           disabled={genState.isGenerating || !prompt.trim()}
-                          className="w-full mt-3 py-3 bg-gradient-to-r from-cyan-600 to-emerald-600 text-slate-900 dark:text-white text-xs font-bold rounded-lg hover:from-cyan-500 hover:to-emerald-500 disabled:from-gray-700 disabled:to-gray-700 disabled:text-gray-500 flex items-center justify-center gap-2 transition-all shadow-lg shadow-cyan-900/30 uppercase tracking-widest"
+                          className="w-full mt-2.5 py-2.5 bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200 text-xs font-semibold rounded-xl disabled:opacity-40 flex items-center justify-center gap-2 transition-all shadow-sm"
                         >
-                          {genState.isGenerating ? 'THINKING...' : 'SEND'}
+                          {genState.isGenerating ? 'Thinking...' : 'Send to Agent'}
                         </button>
                       </div>
 
                       {/* Quick Actions */}
                       <div className="mb-6">
-                        <h3 className={`text-[10px] font-bold ${isDarkMode ? 'text-gray-500' : 'text-slate-500 dark:text-slate-400'} uppercase tracking-widest mb-3`}>
+                        <h3 className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2.5">
                           Quick Actions
                         </h3>
                         <div className="grid grid-cols-3 gap-2">
@@ -2460,11 +2438,11 @@ const App: React.FC = () => {
                                   setPrompt(actionPrompts[action.id] || action.description);
                                 }
                               }}
-                              className={`flex flex-col items-center gap-1 p-3 ${isDarkMode ? 'bg-slate-50 dark:bg-slate-950/30 hover:bg-cyan-500/10 border-slate-200 dark:border-slate-800 hover:border-indigo-500/30' : 'bg-white hover:bg-cyan-50 border-gray-200 hover:border-cyan-300'} border rounded-lg transition-all`}
+                              className="flex flex-col items-center gap-1.5 p-2.5 bg-zinc-50/70 hover:bg-zinc-100 dark:bg-[#070709] dark:hover:bg-[#0c0c0f] border border-black/[0.08] hover:border-black/20 dark:border-white/[0.09] dark:hover:border-white/25 rounded-xl transition-all"
                               title={action.description}
                             >
-                              <span className="text-lg">{action.icon}</span>
-                              <span className={`text-[9px] font-bold ${isDarkMode ? 'text-slate-500 dark:text-slate-400' : 'text-gray-500'}`}>{action.label.split(' ')[0]}</span>
+                              <span className="text-base">{action.icon}</span>
+                              <span className="text-[10px] font-medium text-zinc-700 dark:text-zinc-300">{action.label.split(' ')[0]}</span>
                             </button>
                           ))}
                         </div>
@@ -2472,7 +2450,7 @@ const App: React.FC = () => {
 
                       {/* Starter Templates */}
                       <div className="mb-6">
-                        <h3 className={`text-[10px] font-bold ${isDarkMode ? 'text-gray-500' : 'text-slate-500 dark:text-slate-400'} uppercase tracking-widest mb-3`}>
+                        <h3 className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2.5">
                           Starter Templates
                         </h3>
                         <div className="space-y-2">
@@ -2480,13 +2458,13 @@ const App: React.FC = () => {
                             <button
                               key={tpl.name}
                               onClick={() => handleTemplateClick(tpl.prompt)}
-                              className={`w-full text-left px-4 py-3 text-xs ${isDarkMode ? 'text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-950/30 border-slate-200 dark:border-slate-800 hover:bg-cyan-500/10 hover:border-indigo-500/30' : 'text-gray-600 bg-white border-gray-200 hover:bg-cyan-50 hover:border-cyan-300'} border rounded-lg transition-all flex items-center gap-3 group`}
+                              className="w-full text-left px-3.5 py-2.5 text-xs text-zinc-800 dark:text-zinc-200 bg-zinc-50/70 dark:bg-[#070709] border border-black/[0.08] dark:border-white/[0.09] hover:border-black/20 dark:hover:border-white/25 hover:bg-zinc-100/70 dark:hover:bg-[#0c0c0f] rounded-xl transition-all flex items-center gap-3 group"
                             >
-                              <span className="text-xl">{tpl.icon}</span>
-                              <div className="flex-1">
-                                <span className={`${isDarkMode ? 'group-hover:text-indigo-600 dark:text-indigo-400' : 'group-hover:text-cyan-600'} transition-colors`}>{tpl.name}</span>
-                                <span className="ml-2 text-[9px] text-gray-600">💬 Chat first</span>
+                              <span className="text-lg">{tpl.icon}</span>
+                              <div className="flex-1 min-w-0">
+                                <span className="font-medium truncate block">{tpl.name}</span>
                               </div>
+                              <span className="text-[10px] text-zinc-400 dark:text-zinc-500 shrink-0">Use →</span>
                             </button>
                           ))}
                         </div>
@@ -2496,7 +2474,7 @@ const App: React.FC = () => {
                 )}
 
                 {activePanel === 'assistant' && (
-                  <div className="h-full flex flex-col bg-white dark:bg-[#111]/95">
+                  <div className="h-full flex flex-col bg-white dark:bg-black">
                     <div className="flex-1 min-h-0 overflow-hidden">
                       <ChatBox
                         messages={conversationHistory}
@@ -2558,13 +2536,13 @@ const App: React.FC = () => {
 
                 {/* Files Panel */}
                 {activePanel === 'files' && (
-                  <div className="flex-1 flex flex-col h-full overflow-hidden bg-white dark:bg-[#111]/95">
+                  <div className="flex-1 flex flex-col h-full overflow-hidden bg-white dark:bg-black text-zinc-900 dark:text-zinc-100">
                     {/* Fixed Header */}
-                    <div className="p-4 pb-3 border-b border-slate-200 dark:border-slate-800/50 flex items-center justify-between shrink-0">
-                      <h3 className="text-xs font-bold text-cyan-500/80 uppercase tracking-widest">
+                    <div className="px-4 py-3.5 border-b border-black/[0.08] dark:border-white/[0.09] bg-zinc-50/80 dark:bg-[#070709] flex items-center justify-between shrink-0">
+                      <h3 className="text-xs font-semibold text-zinc-900 dark:text-white tracking-wide">
                         Project Files
                       </h3>
-                      <button onClick={() => setActivePanel(null)} className="text-gray-600 hover:text-indigo-600 dark:text-indigo-400 transition-colors" title="Close">
+                      <button onClick={() => setActivePanel(null)} className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 hover:bg-black/[0.05] dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/[0.08] transition-colors" title="Close">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                         </svg>
@@ -2576,8 +2554,8 @@ const App: React.FC = () => {
                         <>
                           {/* Project File Tree */}
                           <div className="mb-4">
-                            <h4 className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2">
-                              {selectedTemplate?.name || 'Current Project'}
+                            <h4 className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">
+                              {selectedTemplate?.name || projectName || 'Current Project'}
                             </h4>
                             <div className="space-y-1">
                               {projectFiles.map((file, idx) => (
@@ -2598,31 +2576,31 @@ const App: React.FC = () => {
                                       }
                                     }}
                                     className={`w-full text-left px-3 py-2 rounded-lg flex items-center gap-2 transition-all border ${selectedFile?.name === file.name
-                                      ? 'bg-cyan-500/20 border-indigo-500/30 text-indigo-600 dark:text-indigo-400'
-                                      : 'bg-slate-50 dark:bg-slate-950/30 border-slate-200 dark:border-slate-800 hover:border-indigo-500/30 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:text-indigo-400'
+                                      ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-white dark:text-black dark:border-white'
+                                      : 'bg-zinc-50/70 dark:bg-[#070709] border-black/[0.06] dark:border-white/[0.08] hover:border-black/20 dark:hover:border-white/25 text-zinc-700 dark:text-zinc-300'
                                       }`}
                                   >
                                     {file.type === 'folder' ? (
-                                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-cyan-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                      <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
                                       </svg>
                                     ) : (
-                                      <svg xmlns="http://www.w3.org/2000/svg" className={`h-4 w-4 ${file.language === 'python' ? 'text-green-500' :
-                                        file.language === 'javascript' ? 'text-yellow-500' :
-                                          file.language === 'typescript' ? 'text-blue-500' :
+                                      <svg xmlns="http://www.w3.org/2000/svg" className={`h-3.5 w-3.5 ${file.language === 'python' ? 'text-emerald-500' :
+                                        file.language === 'javascript' ? 'text-amber-500' :
+                                          file.language === 'typescript' ? 'text-sky-500' :
                                             file.language === 'html' ? 'text-orange-500' :
                                               file.language === 'css' ? 'text-purple-500' :
-                                                'text-gray-500'
+                                                'text-zinc-400'
                                         }`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                       </svg>
                                     )}
-                                    <span className="text-xs font-mono">{file.name}</span>
-                                    {file.language && <span className="text-[9px] text-gray-600 ml-auto">{file.language}</span>}
+                                    <span className="text-xs font-mono truncate">{file.name}</span>
+                                    {file.language && <span className="text-[9px] opacity-60 ml-auto">{file.language}</span>}
                                   </button>
                                   {/* Show children for folders */}
                                   {file.children && file.children.length > 0 && (
-                                    <div className="ml-4 mt-1 pl-3 border-l border-slate-200 dark:border-slate-800/50 space-y-1">
+                                    <div className="ml-4 mt-1 pl-3 border-l border-black/[0.08] dark:border-white/[0.1] space-y-1">
                                       {file.children.map((child, cidx) => (
                                         <button
                                           key={cidx}
@@ -2640,27 +2618,12 @@ const App: React.FC = () => {
                                               setViewMode(ViewMode.CODE);
                                             }
                                           }}
-                                          className={`w-full text-left px-2 py-1.5 rounded flex items-center gap-2 transition-all ${selectedFile?.name === child.name
-                                            ? 'bg-cyan-500/20 text-indigo-600 dark:text-indigo-400'
-                                            : 'hover:bg-white dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:text-indigo-400'
+                                          className={`w-full text-left px-2.5 py-1.5 rounded-lg flex items-center gap-2 transition-all ${selectedFile?.name === child.name
+                                            ? 'bg-zinc-900 text-white dark:bg-white dark:text-black'
+                                            : 'hover:bg-zinc-100 dark:hover:bg-white/[0.06] text-zinc-700 dark:text-zinc-300'
                                             }`}
                                         >
-                                          {child.type === 'folder' ? (
-                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 text-cyan-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
-                                            </svg>
-                                          ) : (
-                                            <svg xmlns="http://www.w3.org/2000/svg" className={`h-3 w-3 ${child.language === 'python' ? 'text-green-500' :
-                                              child.language === 'javascript' ? 'text-yellow-500' :
-                                                child.language === 'typescript' ? 'text-blue-500' :
-                                                  child.language === 'html' ? 'text-orange-500' :
-                                                    child.language === 'css' ? 'text-purple-500' :
-                                                      'text-gray-500'
-                                              }`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                            </svg>
-                                          )}
-                                          <span className="text-[10px] font-mono">{child.name}</span>
+                                          <span className="text-[11px] font-mono truncate">{child.name}</span>
                                         </button>
                                       ))}
                                     </div>
@@ -2677,7 +2640,7 @@ const App: React.FC = () => {
                               setSelectedFile(null);
                               setSelectedTemplate(null);
                             }}
-                            className="w-full py-2 text-[10px] font-bold bg-slate-50 dark:bg-slate-950/30 text-gray-500 hover:bg-red-500/10 hover:text-red-400 border border-slate-200 dark:border-slate-800 hover:border-red-500/30 rounded-lg transition-all uppercase tracking-widest"
+                            className="w-full py-2 text-xs font-medium bg-zinc-50 dark:bg-[#070709] text-zinc-600 dark:text-zinc-400 hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 border border-black/[0.08] dark:border-white/[0.09] hover:border-rose-500/30 rounded-xl transition-all"
                           >
                             Clear Project
                           </button>
@@ -2686,38 +2649,37 @@ const App: React.FC = () => {
                         <>
                           {/* Empty State */}
                           <div className="flex flex-col items-center justify-center py-8 text-center">
-                            <div className="w-14 h-14 bg-cyan-500/10 border border-indigo-500/30 rounded-lg flex items-center justify-center text-indigo-600 dark:text-indigo-400 mb-4">
-                              <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                            <div className="w-12 h-12 bg-zinc-100 dark:bg-[#0c0c0f] border border-black/[0.08] dark:border-white/[0.1] rounded-2xl flex items-center justify-center text-zinc-500 dark:text-zinc-400 mb-3">
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
                               </svg>
                             </div>
-                            <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">No Project Files</p>
-                            <p className="text-[10px] text-gray-600 mb-4">Choose a template to get started</p>
+                            <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 mb-1">No Project Files</p>
+                            <p className="text-[11px] text-zinc-500 mb-4">Choose a template or prompt the AI to generate files</p>
                             <button
                               onClick={() => setActivePanel('templates')}
-                              className="px-4 py-2 text-[10px] font-bold bg-gradient-to-r from-cyan-600 to-emerald-600 text-slate-900 dark:text-white rounded-lg hover:shadow-[0_0_15px_rgba(34,211,238,0.3)] transition-all uppercase tracking-wider"
+                              className="px-4 py-2 text-xs font-semibold bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200 rounded-xl transition-all"
                             >
                               Browse Templates
                             </button>
                           </div>
 
                           {/* Quick Templates */}
-                          <div className="mt-6">
-                            <h4 className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2">Quick Start</h4>
-                            <div className="space-y-1">
+                          <div className="mt-4">
+                            <h4 className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">Quick Start</h4>
+                            <div className="space-y-1.5">
                               {PROJECT_TEMPLATES.slice(0, 3).map((tpl) => (
                                 <button
                                   key={tpl.id}
-                                  className="w-full text-left px-3 py-2 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/30 rounded-lg transition-all group"
+                                  className="w-full text-left px-3 py-2.5 bg-zinc-50/70 dark:bg-[#070709] border border-black/[0.08] dark:border-white/[0.09] hover:border-black/20 dark:hover:border-white/25 rounded-xl transition-all"
                                   onClick={() => {
-                                    // Route through agent — backend defines tools, model chooses, backend executes
                                     handleTemplateClick(`Build a ${tpl.name} (${tpl.language}) — ${tpl.description}`);
                                   }}
                                 >
                                   <div className="flex items-center gap-2">
                                     <span className="text-sm">{tpl.icon}</span>
-                                    <span className="text-xs font-bold text-slate-500 dark:text-slate-400 group-hover:text-indigo-600 dark:text-indigo-400 transition-colors">{tpl.name}</span>
-                                    <span className="text-[9px] text-gray-600 ml-auto">{tpl.files.length} files</span>
+                                    <span className="text-xs font-medium text-zinc-800 dark:text-zinc-200">{tpl.name}</span>
+                                    <span className="text-[10px] text-zinc-500 ml-auto">{tpl.files.length} files</span>
                                   </div>
                                 </button>
                               ))}
@@ -2731,23 +2693,23 @@ const App: React.FC = () => {
 
                 {/* Tools Panel */}
                 {activePanel === 'tools' && (
-                  <div className="h-full flex flex-col bg-white dark:bg-[#111]/95">
+                  <div className="h-full flex flex-col bg-white dark:bg-black text-zinc-900 dark:text-zinc-100">
                     {/* Fixed Header */}
-                    <div className="px-6 py-4 flex items-center justify-between">
-                      <h3 className="text-sm font-bold text-cyan-500/80 uppercase tracking-widest">
+                    <div className="px-4 py-3.5 border-b border-black/[0.08] dark:border-white/[0.09] bg-zinc-50/80 dark:bg-[#070709] flex items-center justify-between shrink-0">
+                      <h3 className="text-xs font-semibold text-zinc-900 dark:text-white tracking-wide">
                         Tools & Actions
                       </h3>
-                      <button onClick={() => setActivePanel(null)} className="text-gray-600 hover:text-indigo-600 dark:text-indigo-400 transition-colors" title="Close">
+                      <button onClick={() => setActivePanel(null)} className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 hover:bg-black/[0.05] dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/[0.08] transition-colors" title="Close">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                         </svg>
                       </button>
                     </div>
                     {/* Scrollable Content */}
-                    <div className="flex-1 overflow-y-scroll px-6 pb-6 space-y-6" style={{ maxHeight: 'calc(100vh - 60px)' }}>
+                    <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-5">
                       {/* Quick Enhancements */}
                       <div>
-                        <h4 className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-3">
+                        <h4 className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2.5">
                           Quick Enhancements
                         </h4>
                         <div className="grid grid-cols-2 gap-2">
@@ -2770,83 +2732,85 @@ const App: React.FC = () => {
                                   setActivePanel('workspace');
                                 }
                               }}
-                              className="flex items-center gap-2 px-3 py-2 bg-slate-50 dark:bg-slate-950/30 hover:bg-cyan-500/10 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/30 rounded-lg transition-all text-left group"
+                              className="flex items-center gap-2 px-3 py-2.5 bg-zinc-50/70 hover:bg-zinc-100 dark:bg-[#070709] dark:hover:bg-[#0c0c0f] border border-black/[0.08] hover:border-black/20 dark:border-white/[0.09] dark:hover:border-white/25 rounded-xl transition-all text-left"
                             >
                               <span className="text-sm">{action.icon}</span>
-                              <span className="text-[10px] font-medium text-gray-500 group-hover:text-indigo-600 dark:text-indigo-400 truncate transition-colors">{action.label}...</span>
+                              <span className="text-[11px] font-medium text-zinc-800 dark:text-zinc-200 truncate">{action.label}</span>
                             </button>
                           ))}
                         </div>
                       </div>
 
-                      {/* Settings Section */}
+                      {/* Streaming status */}
                       <div>
-                        <h4 className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-3">
-                          Settings
+                        <h4 className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2.5">
+                          Runtime
                         </h4>
-
-                        {/* SSE Streaming (always on) */}
-                        <div className="p-3 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800 rounded-lg">
-                          <label className="flex items-center justify-between">
+                        <div className="p-3.5 bg-zinc-50/70 dark:bg-[#070709] border border-black/[0.08] dark:border-white/[0.09] rounded-xl">
+                          <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]"></span>
-                              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">SSE Streaming</span>
+                              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                              <span className="text-xs font-medium text-zinc-800 dark:text-zinc-200">SSE Streaming</span>
                             </div>
-                            <div className="w-5 h-5 rounded flex items-center justify-center bg-cyan-600 text-slate-900 dark:text-white shadow-[0_0_8px_rgba(34,211,238,0.3)]">
-                              <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
-                                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                              </svg>
-                            </div>
-                          </label>
+                            <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 uppercase">Active</span>
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
                 )}
 
-                {/* Settings Panel - Now just for additional settings */}
+                {/* Settings Panel */}
                 {activePanel === 'settings' && (
-                  <div className="flex-1 flex flex-col h-full overflow-hidden bg-white dark:bg-[#111]/95">
+                  <div className="flex-1 flex flex-col h-full overflow-hidden bg-white dark:bg-black text-zinc-900 dark:text-zinc-100">
                     {/* Fixed Header */}
-                    <div className="p-6 border-b border-slate-200 dark:border-slate-800/50 flex items-center justify-between shrink-0">
-                      <h3 className="text-sm font-bold text-cyan-500/80 uppercase tracking-widest">
+                    <div className="px-4 py-3.5 border-b border-black/[0.08] dark:border-white/[0.09] bg-zinc-50/80 dark:bg-[#070709] flex items-center justify-between shrink-0">
+                      <h3 className="text-xs font-semibold text-zinc-900 dark:text-white tracking-wide">
                         Settings
                       </h3>
-                      <button onClick={() => setActivePanel(null)} className="text-gray-600 hover:text-indigo-600 dark:text-indigo-400 transition-colors">
+                      <button onClick={() => setActivePanel(null)} className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 hover:bg-black/[0.05] dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/[0.08] transition-colors">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                         </svg>
                       </button>
                     </div>
                     {/* Scrollable Content */}
-                    <div className="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-4">
-                      {/* Neural Mode Toggle */}
-                      <div className="p-4 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800 rounded-lg">
-                        <label className="flex items-center justify-between cursor-pointer">
+                    <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-3.5">
+                      {/* Appearance Toggle */}
+                      <div className="p-4 bg-zinc-50/70 dark:bg-[#070709] border border-black/[0.08] dark:border-white/[0.09] rounded-xl">
+                        <div className="flex items-center justify-between gap-3">
                           <div>
-                            <p className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Neural Mode</p>
-                            <p className="text-[10px] text-gray-500">Cyberpunk interface active</p>
+                            <p className="text-xs font-semibold text-zinc-900 dark:text-white">Appearance</p>
+                            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                              {isDarkMode ? 'Pure obsidian dark mode' : 'Crisp daylight mode'}
+                            </p>
                           </div>
-                          <div className="w-10 h-5 rounded-full transition-colors bg-cyan-600 shadow-[0_0_10px_rgba(34,211,238,0.3)]" onClick={() => setIsDarkMode(!isDarkMode)}>
-                            <div className="w-4 h-4 rounded-full bg-white mt-0.5 transition-transform translate-x-5"></div>
-                          </div>
-                        </label>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={isDarkMode}
+                            onClick={() => setIsDarkMode(!isDarkMode)}
+                            className={`relative w-11 h-6 rounded-full transition-colors ${isDarkMode ? 'bg-zinc-900 dark:bg-white' : 'bg-zinc-300'}`}
+                          >
+                            <span className={`block w-4.5 h-4.5 w-[18px] h-[18px] rounded-full transition-transform ${isDarkMode ? 'translate-x-[22px] bg-white dark:bg-black' : 'translate-x-[3px] bg-white shadow-sm'}`} />
+                          </button>
+                        </div>
                       </div>
                       {/* Auto-sync */}
-                      <div className="p-4 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800 rounded-lg">
-                        <label className="flex items-center justify-between cursor-pointer">
+                      <div className="p-4 bg-zinc-50/70 dark:bg-[#070709] border border-black/[0.08] dark:border-white/[0.09] rounded-xl">
+                        <div className="flex items-center justify-between">
                           <div>
-                            <p className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Auto-sync</p>
-                            <p className="text-[10px] text-gray-500">Automatically save changes</p>
+                            <p className="text-xs font-semibold text-zinc-900 dark:text-white">Auto-sync</p>
+                            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">Automatically save edits to D1</p>
                           </div>
-                          <div className="w-10 h-5 rounded-full bg-emerald-600 shadow-[0_0_10px_rgba(16,185,129,0.3)] transition-colors">
-                            <div className="w-4 h-4 rounded-full bg-white mt-0.5 translate-x-5"></div>
-                          </div>
-                        </label>
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25">
+                            ON
+                          </span>
+                        </div>
                       </div>
                       {/* Export Options */}
-                      <div className="p-4 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800 rounded-lg">
-                        <p className="text-xs font-bold text-slate-700 dark:text-slate-300 mb-3 uppercase tracking-wider">Export Options</p>
+                      <div className="p-4 bg-zinc-50/70 dark:bg-[#070709] border border-black/[0.08] dark:border-white/[0.09] rounded-xl">
+                        <p className="text-xs font-semibold text-zinc-900 dark:text-white mb-3">Export Project</p>
                         <div className="space-y-2">
                           <button
                             onClick={async () => {
@@ -2869,7 +2833,7 @@ const App: React.FC = () => {
                                 alert('ZIP export failed: ' + err.message);
                               }
                             }}
-                            className="w-full py-2 text-xs font-bold bg-slate-50 dark:bg-slate-950/40 hover:bg-cyan-500/10 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:text-indigo-400 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/30 rounded-lg transition-all uppercase tracking-wider"
+                            className="w-full py-2 text-xs font-medium bg-white dark:bg-black hover:bg-zinc-100 dark:hover:bg-white/[0.06] text-zinc-800 dark:text-zinc-200 border border-black/[0.1] dark:border-white/[0.1] rounded-lg transition-all"
                           >
                             Download as ZIP
                           </button>
@@ -2888,7 +2852,7 @@ const App: React.FC = () => {
                                 alert('CodeSandbox export failed: ' + err.message);
                               }
                             }}
-                            className="w-full py-2 text-xs font-bold bg-slate-50 dark:bg-slate-950/40 hover:bg-cyan-500/10 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:text-indigo-400 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/30 rounded-lg transition-all uppercase tracking-wider"
+                            className="w-full py-2 text-xs font-medium bg-white dark:bg-black hover:bg-zinc-100 dark:hover:bg-white/[0.06] text-zinc-800 dark:text-zinc-200 border border-black/[0.1] dark:border-white/[0.1] rounded-lg transition-all"
                           >
                             Export to CodeSandbox
                           </button>
@@ -2917,18 +2881,18 @@ const App: React.FC = () => {
                                 alert('GitHub push failed: ' + err.message);
                               }
                             }}
-                            className="w-full py-2 text-xs font-bold bg-slate-50 dark:bg-slate-950/40 hover:bg-cyan-500/10 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:text-indigo-400 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/30 rounded-lg transition-all uppercase tracking-wider"
+                            className="w-full py-2 text-xs font-medium bg-white dark:bg-black hover:bg-zinc-100 dark:hover:bg-white/[0.06] text-zinc-800 dark:text-zinc-200 border border-black/[0.1] dark:border-white/[0.1] rounded-lg transition-all"
                           >
                             Push to GitHub
                           </button>
                         </div>
                       </div>
                       {/* API Keys */}
-                      <div className="p-4 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800 rounded-lg">
-                        <p className="text-xs font-bold text-slate-700 dark:text-slate-300 mb-3 uppercase tracking-wider">API Configuration</p>
+                      <div className="p-4 bg-zinc-50/70 dark:bg-[#070709] border border-black/[0.08] dark:border-white/[0.09] rounded-xl">
+                        <p className="text-xs font-semibold text-zinc-900 dark:text-white mb-2.5">Deploy Tokens</p>
                         <button
                           onClick={() => setActivePanel('credentials')}
-                          className="w-full py-2 text-xs font-bold bg-gradient-to-r from-violet-600 to-cyan-600 text-slate-900 dark:text-white rounded-lg hover:shadow-[0_0_15px_rgba(139,92,246,0.3)] transition-all uppercase tracking-wider"
+                          className="w-full py-2.5 text-xs font-semibold bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200 rounded-xl transition-all"
                         >
                           Manage Deploy Tokens
                         </button>
@@ -2939,29 +2903,29 @@ const App: React.FC = () => {
 
                 {/* History Panel */}
                 {activePanel === 'history' && (
-                  <div className="flex-1 flex flex-col h-full overflow-hidden bg-white dark:bg-[#111]/95">
+                  <div className="flex-1 flex flex-col h-full overflow-hidden bg-white dark:bg-black text-zinc-900 dark:text-zinc-100">
                     {/* Fixed Header */}
-                    <div className="p-6 border-b border-slate-200 dark:border-slate-800/50 flex items-center justify-between shrink-0">
-                      <h3 className="text-sm font-bold text-cyan-500/80 uppercase tracking-widest">
+                    <div className="px-4 py-3.5 border-b border-black/[0.08] dark:border-white/[0.09] bg-zinc-50/80 dark:bg-[#070709] flex items-center justify-between shrink-0">
+                      <h3 className="text-xs font-semibold text-zinc-900 dark:text-white tracking-wide">
                         Project History
                       </h3>
-                      <button onClick={() => setActivePanel(null)} className="text-gray-600 hover:text-indigo-600 dark:text-indigo-400 transition-colors">
+                      <button onClick={() => setActivePanel(null)} className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 hover:bg-black/[0.05] dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/[0.08] transition-colors">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                         </svg>
                       </button>
                     </div>
                     {/* Scrollable Content */}
-                    <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-3">
+                    <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-2.5">
                       {history.length === 0 ? (
                         <div className="flex flex-col items-center justify-center h-full text-center p-4">
-                          <div className="w-12 h-12 bg-cyan-500/10 border border-indigo-500/30 rounded-lg flex items-center justify-center text-indigo-600 dark:text-indigo-400 mb-4">
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          <div className="w-12 h-12 bg-zinc-100 dark:bg-[#0c0c0f] border border-black/[0.08] dark:border-white/[0.1] rounded-2xl flex items-center justify-center text-zinc-500 mb-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                           </div>
-                          <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">No Projects Yet</p>
-                          <p className="text-[10px] text-gray-600">Generate your first app to see it here</p>
+                          <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 mb-1">No Projects Yet</p>
+                          <p className="text-[11px] text-zinc-500">Generate your first app to see it here</p>
                         </div>
                       ) : (
                         history.map((app) => (
@@ -3010,37 +2974,27 @@ const App: React.FC = () => {
                               setConversationHistory(app.history || []);
                               setActivePanel('workspace');
                             }}
-                            className={`w-full text-left p-4 rounded-lg transition-all border ${currentApp?.id === app.id
-                              ? 'bg-cyan-500/20 border-indigo-500/30 shadow-[0_0_15px_rgba(34,211,238,0.1)]'
-                              : 'bg-slate-50 dark:bg-slate-950/30 border-slate-200 dark:border-slate-800 hover:border-indigo-500/30 hover:bg-cyan-500/5'
+                            className={`w-full text-left p-3.5 rounded-xl transition-all border ${currentApp?.id === app.id
+                              ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-white dark:text-black dark:border-white'
+                              : 'bg-zinc-50/70 dark:bg-[#070709] border-black/[0.08] dark:border-white/[0.09] hover:border-black/20 dark:hover:border-white/25'
                               }`}
                           >
                             <div className="flex items-start gap-3">
-                              <div className={`p-2 rounded-lg ${currentApp?.id === app.id ? 'bg-cyan-500/20 text-indigo-600 dark:text-indigo-400' : 'bg-white dark:bg-slate-800 text-gray-500'}`}>
+                              <div className={`p-2 rounded-lg ${currentApp?.id === app.id ? 'bg-white/15 dark:bg-black/10' : 'bg-white dark:bg-black border border-black/[0.06] dark:border-white/[0.08] text-zinc-500'}`}>
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                 </svg>
                               </div>
                               <div className="flex-1 min-w-0">
-                                <p className={`text-xs font-bold truncate ${currentApp?.id === app.id ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-700 dark:text-slate-300'}`}>
+                                <p className={`text-xs font-semibold truncate ${currentApp?.id === app.id ? '' : 'text-zinc-900 dark:text-white'}`}>
                                   {app.name}
                                 </p>
-                                <p className="text-[10px] text-gray-600 mt-1 line-clamp-2">
+                                <p className={`text-[11px] mt-0.5 line-clamp-2 ${currentApp?.id === app.id ? 'opacity-75' : 'text-zinc-500 dark:text-zinc-400'}`}>
                                   {app.prompt}
                                 </p>
-                                <div className="flex items-center gap-2 mt-2">
-                                  <span className="text-[9px] text-gray-600 flex items-center gap-1">
-                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                    </svg>
-                                    {new Date(app.timestamp).toLocaleDateString()}
-                                  </span>
-                                  <span className="text-[9px] text-gray-600 flex items-center gap-1">
-                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                                    </svg>
-                                    {app.history?.length || 0} edits
-                                  </span>
+                                <div className={`flex items-center gap-3 mt-1.5 text-[10px] ${currentApp?.id === app.id ? 'opacity-70' : 'text-zinc-400 dark:text-zinc-500'}`}>
+                                  <span>{new Date(app.timestamp).toLocaleDateString()}</span>
+                                  <span>{app.history?.length || 0} edits</span>
                                 </div>
                               </div>
                             </div>
@@ -3052,7 +3006,6 @@ const App: React.FC = () => {
                         <button
                           onClick={() => {
                             if (confirm('Clear all project history?')) {
-                              // Delete each project from DB
                               history.forEach(app => {
                                 if (app.slug) {
                                   fetchWithCredentials(`/api/workspace/projects/${app.slug}`, {
@@ -3065,7 +3018,7 @@ const App: React.FC = () => {
                               memoryStorage.removeItem('gencraft_v4_history');
                             }
                           }}
-                          className="w-full mt-4 py-2 text-[10px] font-bold text-red-400/70 hover:text-red-400 hover:bg-red-500/10 border border-transparent hover:border-red-500/30 rounded-lg transition-all uppercase tracking-widest"
+                          className="w-full mt-3 py-2 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 border border-rose-500/20 rounded-xl transition-all"
                         >
                           Clear History
                         </button>
@@ -3076,26 +3029,25 @@ const App: React.FC = () => {
 
                 {/* Code Templates Panel */}
                 {activePanel === 'templates' && (
-                  <div className="flex-1 flex flex-col h-full overflow-hidden bg-white dark:bg-[#111]/95" style={{ height: '100%' }}>
+                  <div className="flex-1 flex flex-col h-full overflow-hidden bg-white dark:bg-black text-zinc-900 dark:text-zinc-100" style={{ height: '100%' }}>
                     {/* Fixed Header with Search */}
-                    <div className="p-3 border-b border-slate-200 dark:border-slate-800/50 shrink-0">
-                      <div className="flex items-center gap-2 px-3 py-2 bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 rounded-lg">
-                        <span className="text-cyan-500">▶</span>
+                    <div className="p-3.5 border-b border-black/[0.08] dark:border-white/[0.09] bg-zinc-50/80 dark:bg-[#070709] shrink-0">
+                      <div className="flex items-center gap-2 px-3 py-2 bg-white dark:bg-black border border-black/[0.1] dark:border-white/[0.1] rounded-xl">
                         <input
                           type="text"
                           placeholder="Search templates..."
-                          className="flex-1 bg-transparent text-xs text-slate-700 dark:text-slate-300 placeholder-gray-600 outline-none"
+                          className="flex-1 bg-transparent text-xs text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none"
                         />
                       </div>
 
                       {/* Category Tabs */}
-                      <div className="flex gap-2 mt-3 overflow-x-auto pb-1">
-                        <button className="px-3 py-1.5 text-[10px] font-bold bg-slate-200 dark:bg-slate-700/50 text-slate-900 dark:text-white rounded-md whitespace-nowrap">All</button>
-                        <button className="px-3 py-1.5 text-[10px] font-bold text-slate-500 dark:text-slate-400 hover:bg-white dark:bg-slate-800/50 rounded-md whitespace-nowrap flex items-center gap-1">
-                          <span>🚀</span> Landing Pages
+                      <div className="flex gap-1.5 mt-2.5 overflow-x-auto pb-0.5">
+                        <button className="px-2.5 py-1 text-[11px] font-semibold bg-zinc-900 text-white dark:bg-white dark:text-black rounded-lg whitespace-nowrap">All</button>
+                        <button className="px-2.5 py-1 text-[11px] font-medium text-zinc-600 dark:text-zinc-400 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] rounded-lg whitespace-nowrap">
+                          Landing Pages
                         </button>
-                        <button className="px-3 py-1.5 text-[10px] font-bold text-slate-500 dark:text-slate-400 hover:bg-white dark:bg-slate-800/50 rounded-md whitespace-nowrap flex items-center gap-1">
-                          <span>💼</span> Business
+                        <button className="px-2.5 py-1 text-[11px] font-medium text-zinc-600 dark:text-zinc-400 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] rounded-lg whitespace-nowrap">
+                          Business
                         </button>
                       </div>
                     </div>
@@ -3104,26 +3056,26 @@ const App: React.FC = () => {
                     <div className="flex-1 overflow-hidden min-h-0" style={{ minHeight: 0 }}>
                       {templatePreviewMode === 'list' ? (
                         /* Templates List */
-                        <div className="h-full overflow-y-auto custom-scrollbar p-3">
+                        <div className="h-full overflow-y-auto custom-scrollbar p-3.5">
                           <div className="space-y-3">
                             {PROJECT_TEMPLATES.map((template) => (
                               <div
                                 key={template.id}
-                                className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/30 transition-all"
+                                className="p-4 rounded-xl bg-zinc-50/70 dark:bg-[#070709] border border-black/[0.08] dark:border-white/[0.09] hover:border-black/20 dark:hover:border-white/25 transition-all"
                               >
                                 <div className="flex items-start gap-3 mb-3">
-                                  <span className="text-3xl">{template.icon}</span>
+                                  <span className="text-2xl">{template.icon}</span>
                                   <div className="flex-1 min-w-0">
-                                    <h4 className="text-sm font-bold text-slate-900 dark:text-white">{template.name}</h4>
-                                    <p className="text-[10px] text-gray-500 mt-0.5">{template.description}</p>
+                                    <h4 className="text-xs font-semibold text-zinc-900 dark:text-white">{template.name}</h4>
+                                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">{template.description}</p>
                                   </div>
                                 </div>
 
                                 {/* Tech Tags */}
                                 <div className="flex flex-wrap gap-1.5 mb-3">
-                                  <span className="px-2 py-0.5 text-[9px] font-bold bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 rounded">{template.language}</span>
-                                  <span className="px-2 py-0.5 text-[9px] font-bold bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 rounded">Tailwind CSS</span>
-                                  <span className="px-2 py-0.5 text-[9px] font-bold bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 rounded">Responsive</span>
+                                  <span className="px-2 py-0.5 text-[10px] font-medium bg-white dark:bg-black border border-black/[0.06] dark:border-white/[0.08] text-zinc-600 dark:text-zinc-400 rounded-md">{template.language}</span>
+                                  <span className="px-2 py-0.5 text-[10px] font-medium bg-white dark:bg-black border border-black/[0.06] dark:border-white/[0.08] text-zinc-600 dark:text-zinc-400 rounded-md">Tailwind CSS</span>
+                                  <span className="px-2 py-0.5 text-[10px] font-medium bg-white dark:bg-black border border-black/[0.06] dark:border-white/[0.08] text-zinc-600 dark:text-zinc-400 rounded-md">Responsive</span>
                                 </div>
 
                                 {/* Action Buttons */}
@@ -3132,7 +3084,6 @@ const App: React.FC = () => {
                                     onClick={() => {
                                         setSelectedTemplate(template);
                                         setTemplatePreviewMode('preview');
-                                        // Push template preview to main preview window
                                         const findHtml = (files: ProjectFile[]): string => {
                                           for (const f of files) {
                                             if (f.type === 'file' && f.name.endsWith('.html') && f.content) return f.content;
@@ -3145,20 +3096,19 @@ const App: React.FC = () => {
                                           const mainFileName = template.mainFile.split('/').pop() || '';
                                           const findCode = (files: ProjectFile[]): string => { for (const f of files) { if (f.type === 'file' && f.name === mainFileName && f.content) return f.content; if (f.children) { const r = findCode(f.children); if (r) return r; } } return ''; };
                                           const code = findCode(template.files);
-                                          tplHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><script src="https://cdn.tailwindcss.com"></script><style>body{background:#0a0a0f;color:#fff;font-family:system-ui;padding:20px;}</style></head><body><div class="p-6 bg-gradient-to-br from-gray-900 to-gray-800 rounded-xl border border-indigo-500/20"><div class="flex items-center gap-3 mb-4"><span class="text-4xl">${template.icon}</span><div><h1 class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">${template.name}</h1><p class="text-slate-500 dark:text-slate-400 text-sm">${template.description}</p></div></div><div class="bg-slate-50 dark:bg-slate-950/50 rounded-lg p-4 mt-4"><pre class="text-xs text-slate-700 dark:text-slate-300 overflow-auto"><code>${code.slice(0,500)}${code.length>500?'...':''}</code></pre></div></div></body></html>`;
+                                          tplHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><script src="https://cdn.tailwindcss.com"></script><style>body{background:#000;color:#fff;font-family:system-ui;padding:24px;}</style></head><body><div class="p-6 bg-zinc-950 rounded-xl border border-white/10"><div class="flex items-center gap-3 mb-4"><span class="text-4xl">${template.icon}</span><div><h1 class="text-2xl font-bold text-white">${template.name}</h1><p class="text-zinc-400 text-sm">${template.description}</p></div></div><div class="bg-black rounded-lg p-4 mt-4 border border-white/10"><pre class="text-xs text-zinc-300 overflow-auto"><code>${code.slice(0,500)}${code.length>500?'...':''}</code></pre></div></div></body></html>`;
                                         }
                                         setPreviewContent({ type: 'html', title: template.name, icon: template.icon, html: tplHtml });
                                       }}
-                                    className="flex-1 py-2 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-cyan-500/10 hover:bg-cyan-500/20 border border-indigo-500/30 rounded-lg transition-all uppercase tracking-wider"
+                                    className="flex-1 py-2 text-xs font-semibold text-zinc-900 dark:text-white bg-white dark:bg-black border border-black/[0.1] dark:border-white/[0.12] hover:border-black/25 dark:hover:border-white/25 rounded-lg transition-all"
                                   >
-                                    View
+                                    Preview
                                   </button>
                                   <button
                                     onClick={() => {
-                                      // Route through agent — backend defines tools, model chooses, backend executes
                                       handleTemplateClick(`Build a ${template.name} (${template.language}) — ${template.description}`);
                                     }}
-                                    className="flex-1 py-2 text-[10px] font-bold text-slate-900 dark:text-white bg-slate-200 dark:bg-slate-700/50 hover:bg-gray-600/50 rounded-lg transition-all uppercase tracking-wider"
+                                    className="flex-1 py-2 text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800 dark:text-black dark:bg-white dark:hover:bg-zinc-200 rounded-lg transition-all"
                                   >
                                     Use
                                   </button>
@@ -3171,26 +3121,26 @@ const App: React.FC = () => {
                         /* Preview Mode */
                         <div className="h-full flex flex-col" style={{ height: '100%' }}>
                           {/* Preview Header */}
-                          <div className="flex items-center justify-between px-3 py-2 border-b border-slate-200 dark:border-slate-800/50 shrink-0">
+                          <div className="flex items-center justify-between px-3 py-2 border-b border-black/[0.08] dark:border-white/[0.09] shrink-0">
                             <button
                               onClick={() => {
                                 setTemplatePreviewMode('list');
                                 setSelectedTemplate(null);
                               }}
-                              className="flex items-center gap-1 text-[10px] font-bold text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:text-indigo-400 transition-colors"
+                              className="flex items-center gap-1 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors"
                             >
-                              ◀ Back
+                              ← Back
                             </button>
-                            <div className="flex gap-2">
+                            <div className="flex gap-1.5">
                               <button
                                 onClick={() => setTemplatePreviewMode('preview')}
-                                className={`px-3 py-1 text-[10px] font-bold rounded transition-all ${templatePreviewMode === 'preview' ? 'text-indigo-600 dark:text-indigo-400' : 'text-gray-500 hover:text-slate-700 dark:text-slate-300'}`}
+                                className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-all ${templatePreviewMode === 'preview' ? 'bg-zinc-900 text-white dark:bg-white dark:text-black' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white'}`}
                               >
                                 Preview
                               </button>
                               <button
                                 onClick={() => setTemplatePreviewMode('code')}
-                                className={`px-3 py-1 text-[10px] font-bold rounded transition-all ${templatePreviewMode === 'code' ? 'text-indigo-600 dark:text-indigo-400' : 'text-gray-500 hover:text-slate-700 dark:text-slate-300'}`}
+                                className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-all ${templatePreviewMode === 'code' ? 'bg-zinc-900 text-white dark:bg-white dark:text-black' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white'}`}
                               >
                                 Code
                               </button>
@@ -3271,33 +3221,33 @@ const App: React.FC = () => {
                               <div className="p-3">
                                 {/* File Tree */}
                                 <div className="mb-4">
-                                  <p className="text-[9px] text-gray-500 uppercase tracking-widest mb-2">Project Files</p>
+                                  <p className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">Project Files</p>
                                   <div className="space-y-1">
                                     {selectedTemplate.files.map((file, idx) => (
                                       <div key={idx}>
                                         <button
                                           onClick={() => file.type === 'file' && setSelectedFile(file)}
-                                          className={`w-full text-left px-2 py-1.5 rounded flex items-center gap-2 transition-all ${selectedFile?.name === file.name
-                                            ? 'bg-cyan-500/20 text-indigo-600 dark:text-indigo-400'
-                                            : 'hover:bg-white dark:bg-slate-800/50 text-slate-500 dark:text-slate-400'
+                                          className={`w-full text-left px-2.5 py-1.5 rounded-lg flex items-center gap-2 transition-all ${selectedFile?.name === file.name
+                                            ? 'bg-zinc-900 text-white dark:bg-white dark:text-black'
+                                            : 'hover:bg-zinc-100 dark:hover:bg-white/[0.06] text-zinc-700 dark:text-zinc-300'
                                             }`}
                                         >
                                           {file.type === 'folder' ? '📁' : '📄'}
-                                          <span className="text-[11px] font-mono">{file.name}</span>
+                                          <span className="text-[11px] font-mono truncate">{file.name}</span>
                                         </button>
                                         {file.children && (
-                                          <div className="ml-4 pl-2 border-l border-slate-200 dark:border-slate-800">
+                                          <div className="ml-4 pl-2 border-l border-black/[0.08] dark:border-white/[0.1] space-y-0.5 mt-0.5">
                                             {file.children.map((child, cidx) => (
                                               <button
                                                 key={cidx}
                                                 onClick={() => child.type === 'file' && setSelectedFile(child)}
-                                                className={`w-full text-left px-2 py-1 rounded flex items-center gap-2 transition-all text-[10px] ${selectedFile?.name === child.name
-                                                  ? 'bg-cyan-500/20 text-indigo-600 dark:text-indigo-400'
-                                                  : 'hover:bg-white dark:bg-slate-800/50 text-slate-500 dark:text-slate-400'
+                                                className={`w-full text-left px-2 py-1 rounded-md flex items-center gap-2 transition-all text-[10px] ${selectedFile?.name === child.name
+                                                  ? 'bg-zinc-900 text-white dark:bg-white dark:text-black'
+                                                  : 'hover:bg-zinc-100 dark:hover:bg-white/[0.06] text-zinc-600 dark:text-zinc-400'
                                                   }`}
                                               >
                                                 {child.type === 'folder' ? '📁' : '📄'}
-                                                <span className="font-mono">{child.name}</span>
+                                                <span className="font-mono truncate">{child.name}</span>
                                               </button>
                                             ))}
                                           </div>
@@ -3309,9 +3259,9 @@ const App: React.FC = () => {
 
                                 {/* Code Preview */}
                                 {selectedFile && selectedFile.content && (
-                                  <div className="bg-slate-50 dark:bg-slate-950/50 rounded-lg p-3 border border-slate-200 dark:border-slate-800">
-                                    <p className="text-[9px] text-indigo-600 dark:text-indigo-400 font-bold uppercase tracking-widest mb-2">{selectedFile.name}</p>
-                                    <pre className="text-[10px] text-slate-700 dark:text-slate-300 font-mono leading-relaxed whitespace-pre-wrap overflow-x-auto">
+                                  <div className="bg-zinc-50 dark:bg-[#070709] rounded-xl p-3 border border-black/[0.08] dark:border-white/[0.09]">
+                                    <p className="text-[10px] text-zinc-900 dark:text-white font-semibold font-mono mb-2">{selectedFile.name}</p>
+                                    <pre className="text-[11px] text-zinc-700 dark:text-zinc-300 font-mono leading-relaxed whitespace-pre-wrap overflow-x-auto">
                                       <code>{selectedFile.content}</code>
                                     </pre>
                                   </div>
@@ -3322,13 +3272,13 @@ const App: React.FC = () => {
 
                           {/* Bottom Bar with Template Info & Use Button */}
                           {selectedTemplate && (
-                            <div className="p-3 border-t border-slate-200 dark:border-slate-800/50 bg-slate-50 dark:bg-slate-950/40 shrink-0">
-                              <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                  <span className="text-xl">{selectedTemplate.icon}</span>
-                                  <div>
-                                    <p className="text-xs font-bold text-slate-900 dark:text-white">{selectedTemplate.name}</p>
-                                    <p className="text-[9px] text-gray-500">{selectedTemplate.description}</p>
+                            <div className="p-3 border-t border-black/[0.08] dark:border-white/[0.09] bg-zinc-50/80 dark:bg-[#070709] shrink-0">
+                              <div className="flex items-center justify-between gap-3">
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <span className="text-xl shrink-0">{selectedTemplate.icon}</span>
+                                  <div className="min-w-0">
+                                    <p className="text-xs font-semibold text-zinc-900 dark:text-white truncate">{selectedTemplate.name}</p>
+                                    <p className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">{selectedTemplate.description}</p>
                                   </div>
                                 </div>
                                 <button
@@ -3371,7 +3321,7 @@ const App: React.FC = () => {
                                     setViewMode(ViewMode.CODE);
                                     setTemplatePreviewMode('list');
                                   }}
-                                  className="px-4 py-2 text-[10px] font-bold bg-gray-600 hover:bg-gray-500 text-slate-900 dark:text-white rounded-lg transition-all uppercase tracking-wider"
+                                  className="px-4 py-2 text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black rounded-lg transition-all shrink-0"
                                 >
                                   Use
                                 </button>
@@ -3598,11 +3548,11 @@ const App: React.FC = () => {
       </div>
 
       {genState.error && (
-        <div className="fixed bottom-6 right-6 z-[100] max-w-sm p-4 bg-white dark:bg-[#111] border border-red-500/30 rounded-lg shadow-[0_0_20px_rgba(239,68,68,0.2)] flex gap-4 items-start animate-slide-up">
-          <div className="p-2 bg-red-500/20 text-red-400 rounded-lg">
+        <div className="fixed bottom-12 right-5 z-[100] max-w-sm p-4 bg-white dark:bg-[#070709] border border-rose-500/30 rounded-2xl shadow-2xl flex gap-3.5 items-start">
+          <div className="p-2 bg-rose-500/15 text-rose-600 dark:text-rose-400 rounded-xl shrink-0">
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5"
+              className="h-4 w-4"
               viewBox="0 0 20 20"
               fill="currentColor"
             >
@@ -3613,17 +3563,17 @@ const App: React.FC = () => {
               />
             </svg>
           </div>
-          <div className="flex-1">
-            <h4 className="text-sm font-bold text-red-400 uppercase tracking-wider">
+          <div className="flex-1 min-w-0">
+            <h4 className="text-xs font-semibold text-rose-700 dark:text-rose-400">
               System Error
             </h4>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 leading-relaxed">
               {genState.error}
             </p>
-            <div className="mt-3 flex gap-4">
+            <div className="mt-2.5 flex gap-4">
               <button
                 onClick={() => setGenState({ ...genState, error: null })}
-                className="text-xs font-bold text-red-400 hover:text-red-300 transition-colors uppercase tracking-wider"
+                className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:underline transition-colors"
               >
                 Dismiss
               </button>
@@ -3634,18 +3584,18 @@ const App: React.FC = () => {
 
       {/* Templates Modal */}
       {showTemplatesModal && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center">
-          <div className="absolute inset-0 bg-slate-50 dark:bg-slate-950/80 backdrop-blur-sm" onClick={() => setShowTemplatesModal(false)}></div>
-          <div className="relative w-full max-w-2xl max-h-[80vh] bg-white dark:bg-[#111] border border-slate-200 dark:border-slate-800 rounded-lg shadow-[0_0_30px_rgba(34,211,238,0.1)] overflow-hidden">
-            <div className="p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">All Templates</h2>
-              <button onClick={() => setShowTemplatesModal(false)} className="text-gray-500 hover:text-indigo-600 dark:text-indigo-400 transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/50 dark:bg-black/80 backdrop-blur-sm" onClick={() => setShowTemplatesModal(false)}></div>
+          <div className="relative w-full max-w-2xl max-h-[80vh] bg-white dark:bg-[#070709] border border-black/[0.1] dark:border-white/[0.12] rounded-2xl shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-black/[0.08] dark:border-white/[0.09] flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-zinc-900 dark:text-white tracking-wide">All Templates</h2>
+              <button onClick={() => setShowTemplatesModal(false)} className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 hover:bg-black/[0.05] dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/[0.08] transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
             </div>
-            <div className="p-6 overflow-y-auto max-h-[60vh] custom-scrollbar">
+            <div className="p-5 overflow-y-auto max-h-[60vh] custom-scrollbar">
               <div className="grid grid-cols-2 gap-3">
                 {PRESET_TEMPLATES.map((tpl) => (
                   <button
@@ -3654,13 +3604,13 @@ const App: React.FC = () => {
                       setPrompt(tpl.prompt);
                       setShowTemplatesModal(false);
                     }}
-                    className="text-left p-4 bg-slate-50 dark:bg-slate-950/40 hover:bg-cyan-500/10 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/30 rounded-lg transition-all group"
+                    className="text-left p-4 bg-zinc-50/70 hover:bg-zinc-100 dark:bg-black dark:hover:bg-[#0c0c0f] border border-black/[0.08] dark:border-white/[0.09] hover:border-black/20 dark:hover:border-white/25 rounded-xl transition-all"
                   >
-                    <div className="flex items-center gap-3 mb-2">
-                      <span className="text-2xl">{tpl.icon}</span>
-                      <span className="text-sm font-bold text-slate-700 dark:text-slate-300 group-hover:text-indigo-600 dark:text-indigo-400 transition-colors">{tpl.name}</span>
+                    <div className="flex items-center gap-2.5 mb-1.5">
+                      <span className="text-xl">{tpl.icon}</span>
+                      <span className="text-xs font-semibold text-zinc-900 dark:text-white">{tpl.name}</span>
                     </div>
-                    <p className="text-[10px] text-gray-500 line-clamp-2">{tpl.prompt}</p>
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-2">{tpl.prompt}</p>
                   </button>
                 ))}
               </div>
@@ -3669,71 +3619,64 @@ const App: React.FC = () => {
         </div>
       )}
 
-      {/* 🚀 Deploy Success Modal */}
+      {/* Deploy Success Modal */}
       {showDeployModal && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-50 dark:bg-slate-950/80 backdrop-blur-sm">
-          <div className="bg-white dark:bg-[#111] border border-slate-200 dark:border-slate-800 rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl shadow-cyan-500/10">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 dark:bg-black/80 backdrop-blur-sm p-4">
+          <div className="bg-white dark:bg-[#070709] border border-black/[0.1] dark:border-white/[0.12] rounded-2xl p-7 max-w-md w-full shadow-2xl">
             {isDeploying ? (
               <div className="text-center">
-                <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-orange-500/20 flex items-center justify-center">
-                  <svg className="w-8 h-8 text-orange-400 animate-spin" fill="none" viewBox="0 0 24 24">
+                <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-zinc-100 dark:bg-[#0c0c0f] border border-black/[0.08] dark:border-white/[0.1] flex items-center justify-center">
+                  <svg className="w-6 h-6 text-zinc-900 dark:text-white animate-spin" fill="none" viewBox="0 0 24 24">
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                   </svg>
                 </div>
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Deploying Your App...</h3>
-                <p className="text-gray-500 text-sm">Creating shareable URL</p>
+                <h3 className="text-base font-semibold text-zinc-900 dark:text-white mb-1">Deploying Your App...</h3>
+                <p className="text-zinc-500 dark:text-zinc-400 text-xs">Publishing live URL on brainary.io</p>
               </div>
             ) : deployedUrl ? (
               <div className="text-center">
-                <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-emerald-500/20 flex items-center justify-center">
-                  <svg className="w-8 h-8 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center">
+                  <svg className="w-6 h-6 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">🎉 Deployed Successfully!</h3>
-                <p className="text-gray-500 text-sm mb-6">Your app is now live at:</p>
+                <h3 className="text-base font-semibold text-zinc-900 dark:text-white mb-1">Deployed Successfully</h3>
+                <p className="text-zinc-500 dark:text-zinc-400 text-xs mb-5">Your site is live at:</p>
 
                 {/* URL Display */}
-                <div className="bg-slate-50 dark:bg-slate-950/50 border border-slate-300 dark:border-slate-700 rounded-lg p-3 mb-4">
+                <div className="bg-zinc-50 dark:bg-black border border-black/[0.1] dark:border-white/[0.12] rounded-xl p-3 mb-4">
                   <a
                     href={deployedUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-indigo-600 dark:text-indigo-400 hover:text-cyan-300 text-sm break-all font-mono"
+                    className="text-zinc-900 dark:text-white hover:underline text-xs break-all font-mono"
                   >
                     {deployedUrl}
                   </a>
                 </div>
 
                 {/* Action Buttons */}
-                <div className="flex gap-3">
+                <div className="flex gap-2.5">
                   <button
                     onClick={copyDeployedUrl}
-                    className="flex-1 py-3 bg-cyan-500/20 hover:bg-cyan-500/30 text-indigo-600 dark:text-indigo-400 rounded-lg font-bold transition-all flex items-center justify-center gap-2"
+                    className="flex-1 py-2.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-[#121216] dark:hover:bg-white/[0.12] text-zinc-900 dark:text-white rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-2"
                   >
-                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
                     Copy URL
                   </button>
                   <a
                     href={deployedUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 py-3 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 rounded-lg font-bold transition-all flex items-center justify-center gap-2"
+                    className="flex-1 py-2.5 bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-black rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-2"
                   >
-                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                    </svg>
-                    Open
+                    Open Site
                   </a>
                 </div>
 
-                {/* Close Button */}
                 <button
                   onClick={() => { setShowDeployModal(false); setDeployedUrl(null); }}
-                  className="w-full mt-4 py-2 text-gray-500 hover:text-slate-500 dark:text-slate-400 text-sm transition-colors"
+                  className="w-full mt-3 py-2 text-zinc-500 hover:text-zinc-900 dark:hover:text-white text-xs transition-colors"
                 >
                   Close
                 </button>
@@ -3836,23 +3779,22 @@ const App: React.FC = () => {
         chatMessages={conversationHistory}
       />
 
-      {/* Neural Link Footer */}
-      <footer className={`fixed bottom-0 left-0 right-0 h-8 ${isDarkMode ? 'bg-white dark:bg-[#0a0a0a]/95 border-slate-200 dark:border-slate-800/50' : 'bg-white/95 border-gray-200'} backdrop-blur-sm border-t flex items-center justify-between px-4 z-50`}>
+      {/* Studio Status Footer */}
+      <footer className="fixed bottom-0 left-0 right-0 h-8 bg-white/95 dark:bg-black/95 border-black/[0.08] dark:border-white/[0.09] backdrop-blur-md border-t flex items-center justify-between px-4 z-50 transition-colors">
         <div className="flex items-center gap-2">
-          <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)] animate-pulse"></div>
-          <span className={`text-[10px] font-bold ${isDarkMode ? 'text-gray-600' : 'text-slate-500 dark:text-slate-400'} uppercase tracking-widest`}>Canvas_Protocol_v2.0</span>
+          <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 uppercase tracking-widest">Brainary Studio</span>
         </div>
 
         {/* Project Name & Auto-Save Indicator */}
         <div className="flex items-center gap-3">
           {projectSlug && (
-            <span className={`text-[10px] ${isDarkMode ? 'text-indigo-600 dark:text-indigo-400/70' : 'text-cyan-600'} uppercase tracking-wider`}>
+            <span className="text-[10px] font-medium text-zinc-700 dark:text-zinc-300 tracking-wide">
               {projectName}
             </span>
           )}
           <AutoSaveIndicator status={autoSave.status} />
 
-          {/* 🤝 Collaboration Status */}
           {projectSlug && (
             <CollaboratorsBar
               collaborators={collaboration.collaborators}
@@ -3867,14 +3809,14 @@ const App: React.FC = () => {
             <div className="flex items-center gap-2.5">
               <a
                 href="/dashboard"
-                className={`text-[10px] font-semibold ${isDarkMode ? 'text-cyan-400/90 hover:text-cyan-300' : 'text-cyan-700'} truncate max-w-[160px] transition-colors`}
+                className="text-[11px] font-medium text-zinc-800 dark:text-zinc-200 hover:text-zinc-950 dark:hover:text-white truncate max-w-[160px] transition-colors"
                 title="Open Dashboard"
               >
                 {authUser.email}
               </a>
               <button
                 onClick={() => logout()}
-                className="text-[10px] font-semibold text-slate-400 hover:text-red-400 uppercase tracking-wider transition-colors"
+                className="text-[10px] font-semibold text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 uppercase tracking-wider transition-colors"
               >
                 Sign Out
               </button>
@@ -3882,17 +3824,12 @@ const App: React.FC = () => {
           ) : (
             <a
               href="/login"
-              className="text-[10px] font-semibold text-cyan-400 hover:text-cyan-300 uppercase tracking-wider transition-colors"
+              className="text-[11px] font-semibold text-zinc-800 dark:text-zinc-200 hover:text-zinc-950 dark:hover:text-white transition-colors"
             >
               Sign In
             </a>
           )}
-          <span className={`text-[10px] ${isDarkMode ? 'text-gray-700' : 'text-slate-500 dark:text-slate-400'} uppercase tracking-widest`}>brainary.io</span>
-          <div className="flex items-center gap-1">
-            <div className="w-1 h-1 rounded-full bg-cyan-500 animate-pulse"></div>
-            <div className="w-1 h-1 rounded-full bg-cyan-500 animate-pulse" style={{ animationDelay: '0.2s' }}></div>
-            <div className="w-1 h-1 rounded-full bg-cyan-500 animate-pulse" style={{ animationDelay: '0.4s' }}></div>
-          </div>
+          <span className="text-[10px] text-zinc-400 dark:text-zinc-600 font-mono">brainary.io</span>
         </div>
       </footer>
       <AgentInteractionOverlay ref={agentInteractionRef} />

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 
 <head>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -8,21 +8,41 @@
   <link rel="manifest" href="/manifest.json" />
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#10B981" />
+  <meta name="theme-color" content="#000000" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Brainary Canvas" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="application-name" content="Brainary Canvas" />
-  <meta name="msapplication-TileColor" content="#10B981" />
+  <meta name="msapplication-TileColor" content="#000000" />
   <meta name="msapplication-TileImage" content="/icons/icon-144x144.png" />
   <title>Brainary Canvas — AI App Builder | brainary.io</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('brainary-theme');
+        var mode = saved === 'light' ? 'light' : 'dark';
+        var el = document.documentElement;
+        if (mode === 'dark') {
+          el.classList.add('dark');
+          el.classList.remove('light');
+          el.setAttribute('data-theme', 'dark');
+          el.style.colorScheme = 'dark';
+        } else {
+          el.classList.remove('dark');
+          el.classList.add('light');
+          el.setAttribute('data-theme', 'light');
+          el.style.colorScheme = 'light';
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 
-<body class="bg-[#09090b] text-zinc-100 font-sans antialiased">
+<body class="bg-white text-zinc-900 dark:bg-black dark:text-zinc-100 font-sans antialiased transition-colors duration-200">
   <div id="root"></div>
   <script type="module" src="/index.tsx"></script>
 </body>

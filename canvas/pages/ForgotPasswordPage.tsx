@@ -39,25 +39,20 @@ export const ForgotPasswordPage: React.FC = () => {
 
   return (
     <SiteLayout>
-      <div className="min-h-[calc(100vh-72px)] flex items-center justify-center p-6 relative overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[640px] h-[360px] rounded-full bg-emerald-500/[0.07] blur-3xl"
-        />
-
-        <div className="relative max-w-md w-full p-8 rounded-2xl bg-zinc-900/80 border border-white/10 shadow-2xl">
+      <div className="min-h-[calc(100vh-72px)] flex items-center justify-center p-6">
+        <div className="relative max-w-md w-full p-8 rounded-2xl bg-white/90 dark:bg-[#070709]/92 backdrop-blur-xl border border-black/[0.1] dark:border-white/[0.12] shadow-2xl shadow-black/[0.06] dark:shadow-black/60">
           <div className="text-center mb-8">
-            <div className="w-11 h-11 mx-auto rounded-xl border border-white/10 bg-zinc-950/90 flex items-center justify-center text-emerald-400 mb-4">
+            <div className="w-11 h-11 mx-auto rounded-xl border border-black/[0.1] dark:border-white/[0.12] bg-zinc-50 dark:bg-black flex items-center justify-center text-zinc-900 dark:text-white mb-4">
               <KeyRound className="w-5 h-5" />
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-white">Reset your password</h1>
-            <p className="text-sm text-zinc-400 mt-1.5">
+            <h1 className="text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">Reset your password</h1>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1.5">
               Enter your email address and we&apos;ll send you a reset link.
             </p>
           </div>
 
           {error && (
-            <div className="mb-6 flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+            <div className="mb-6 flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
@@ -65,13 +60,13 @@ export const ForgotPasswordPage: React.FC = () => {
 
           {submitted ? (
             <div className="space-y-6">
-              <div className="flex items-start gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-4 text-sm text-emerald-300 leading-relaxed">
+              <div className="flex items-start gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-4 text-sm text-emerald-800 dark:text-emerald-300 leading-relaxed">
                 <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
                 <span>{message}</span>
               </div>
               <Link
                 to="/login"
-                className="w-full h-11 inline-flex items-center justify-center rounded-xl bg-white text-zinc-950 font-semibold text-sm hover:bg-zinc-200 transition-colors"
+                className="w-full h-11 inline-flex items-center justify-center rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-black font-semibold text-sm hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors"
               >
                 Return to Sign In
               </Link>
@@ -81,7 +76,7 @@ export const ForgotPasswordPage: React.FC = () => {
               <div>
                 <label
                   htmlFor="forgot-email"
-                  className="block text-sm font-medium text-zinc-300 mb-2"
+                  className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2"
                 >
                   Email address
                 </label>
@@ -93,14 +88,14 @@ export const ForgotPasswordPage: React.FC = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@company.com"
-                  className="w-full h-11 px-4 rounded-xl border border-white/10 bg-zinc-950/80 text-sm text-white placeholder-zinc-500 outline-none transition-colors focus:border-emerald-400/70 focus:ring-2 focus:ring-emerald-400/20"
+                  className="w-full h-11 px-4 rounded-xl border border-black/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-black text-sm text-zinc-950 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-600 outline-none transition-all focus:border-zinc-950 dark:focus:border-white/50 focus:ring-2 focus:ring-zinc-950/10 dark:focus:ring-white/15"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-white text-zinc-950 font-semibold text-sm hover:bg-zinc-200 transition-colors disabled:opacity-50"
+                className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-black font-semibold text-sm hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors disabled:opacity-50"
               >
                 <span>{loading ? 'Sending reset link...' : 'Send Reset Link'}</span>
                 {!loading && <ArrowRight className="w-4 h-4" />}
@@ -108,11 +103,11 @@ export const ForgotPasswordPage: React.FC = () => {
             </form>
           )}
 
-          <p className="mt-7 text-center text-sm text-zinc-400">
+          <p className="mt-7 text-center text-sm text-zinc-600 dark:text-zinc-400">
             Remembered your password?{' '}
             <Link
               to="/login"
-              className="text-white font-medium hover:text-emerald-300 transition-colors"
+              className="text-zinc-950 dark:text-white font-semibold hover:underline underline-offset-4 transition-colors"
             >
               Back to Sign In
             </Link>

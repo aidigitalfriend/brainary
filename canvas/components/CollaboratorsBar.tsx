@@ -34,8 +34,8 @@ const CollaboratorsBar: React.FC<CollaboratorsBarProps> = ({
         {visible.map((c) => (
           <div
             key={c.id}
-            className="w-5 h-5 rounded-full flex items-center justify-center text-[8px] font-bold text-slate-900 dark:text-white border border-slate-200 dark:border-slate-800"
-            style={{ backgroundColor: c.color || '#6366f1' }}
+            className="w-5 h-5 rounded-full flex items-center justify-center text-[8px] font-bold text-white border border-white dark:border-black"
+            style={{ backgroundColor: c.color || '#18181b' }}
             title={c.name}
           >
             {c.avatar ? (
@@ -46,14 +46,14 @@ const CollaboratorsBar: React.FC<CollaboratorsBarProps> = ({
           </div>
         ))}
         {overflow > 0 && (
-          <div className="w-5 h-5 rounded-full flex items-center justify-center text-[8px] font-bold text-slate-700 dark:text-slate-300 bg-slate-200 dark:bg-slate-700 border border-slate-200 dark:border-slate-800">
+          <div className="w-5 h-5 rounded-full flex items-center justify-center text-[8px] font-bold text-zinc-700 dark:text-zinc-200 bg-zinc-200 dark:bg-zinc-800 border border-white dark:border-black">
             +{overflow}
           </div>
         )}
       </div>
 
       {collaborators.length > 0 && (
-        <span className="text-[9px] text-gray-500 uppercase tracking-wider">
+        <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium">
           {collaborators.length} online
         </span>
       )}

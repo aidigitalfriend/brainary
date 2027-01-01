@@ -8,6 +8,8 @@ import {
 import LZString from 'lz-string';
 import { ConsoleLine } from '../types';
 import { fetchWithCredentials } from '../fetchUtil';
+import { useTheme } from '../contexts/ThemeContext';
+import { Sparkles } from 'lucide-react';
 
 interface ProjectFile {
   name: string;
@@ -296,48 +298,22 @@ const ART_COLS = 108; // chars per line
 const ART_ROWS = 57;  // number of lines
 
 const AsciiIdleScreen: React.FC = () => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [fontSize, setFontSize] = useState(8);
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const calc = () => {
-      const w = el.clientWidth;
-      const h = el.clientHeight;
-      // monospace char width ≈ 0.602 × fontSize, line height = 1.1 × fontSize
-      const byWidth = w / (ART_COLS * 0.602);
-      const byHeight = h / (ART_ROWS * 1.1);
-      setFontSize(Math.floor(Math.min(byWidth, byHeight) * 100) / 100);
-    };
-    calc();
-    const ro = new ResizeObserver(calc);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
   return (
-    <div ref={containerRef} className="flex items-center justify-center h-full w-full bg-slate-300 dark:bg-black/40 overflow-hidden">
-      <style>{`
-        @keyframes rainbow-ascii {
-          0% { color: #06b6d4; }
-          14% { color: #8b5cf6; }
-          28% { color: #ec4899; }
-          42% { color: #f97316; }
-          57% { color: #eab308; }
-          71% { color: #22c55e; }
-          85% { color: #3b82f6; }
-          100% { color: #06b6d4; }
-        }
-        .ascii-rainbow {
-          animation: rainbow-ascii 8s ease-in-out infinite;
-          opacity: 0.5;
-        }
-      `}</style>
-      <pre
-        className="ascii-rainbow select-none font-mono whitespace-pre"
-        style={{ fontSize: `${fontSize}px`, lineHeight: 1.1 }}
-      >{ASCII_ART}</pre>
+    <div className="flex flex-col items-center justify-center h-full w-full bg-white dark:bg-black px-8 text-center select-none">
+      <div className="w-14 h-14 rounded-2xl border border-black/[0.09] dark:border-white/[0.11] bg-zinc-50 dark:bg-[#070709] flex items-center justify-center text-zinc-900 dark:text-white mb-5 shadow-sm">
+        <Sparkles className="w-6 h-6 stroke-[2]" />
+      </div>
+      <h3 className="text-base font-semibold text-zinc-950 dark:text-white tracking-tight">
+        Live Preview Canvas
+      </h3>
+      <p className="text-xs text-zinc-600 dark:text-zinc-400 max-w-sm mt-2 leading-relaxed">
+        Prompt the AI Canvas Agent on the right to generate a multi-file, multi-page website, or open a saved project from your sidebar.
+      </p>
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-[11px] font-mono text-zinc-500">
+        <span className="px-2.5 py-1 rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-zinc-50 dark:bg-[#070709]">HTML / CSS / JS</span>
+        <span className="px-2.5 py-1 rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-zinc-50 dark:bg-[#070709]">React / Tailwind</span>
+        <span className="px-2.5 py-1 rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-zinc-50 dark:bg-[#070709]">1-Click Edge Hosting</span>
+      </div>
     </div>
   );
 };
@@ -346,36 +322,18 @@ const AsciiIdleScreen: React.FC = () => {
 const BuildingCommentary: React.FC<{ title: string }> = ({ title }) => {
   const commentary = useCommentary();
   return (
-    <div className="flex flex-col items-center justify-center h-full bg-slate-400 dark:bg-black/60 gap-6 p-8">
-      <style>{`
-        @keyframes spin-glow {
-          0% { box-shadow: 0 0 20px #06b6d4, 0 0 40px transparent; }
-          50% { box-shadow: 0 0 20px #8b5cf6, 0 0 60px #8b5cf640; }
-          100% { box-shadow: 0 0 20px #06b6d4, 0 0 40px transparent; }
-        }
-        @keyframes commentary-fade {
-          0% { opacity: 0; transform: translateY(8px); }
-          15% { opacity: 1; transform: translateY(0); }
-          85% { opacity: 1; transform: translateY(0); }
-          100% { opacity: 0; transform: translateY(-8px); }
-        }
-        .commentary-text {
-          animation: commentary-fade 2.5s ease-in-out;
-        }
-        .build-spinner {
-          animation: spin 1s linear infinite, spin-glow 3s ease-in-out infinite;
-        }
-      `}</style>
-      <div className="build-spinner rounded-full h-12 w-12 border-2 border-indigo-500 border-t-transparent" />
-      <div className="text-center space-y-3">
-        <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-[0.2em]">{title}</p>
-        <p key={commentary} className="commentary-text text-sm text-slate-500 dark:text-slate-400 max-w-xs mx-auto">{commentary}</p>
+    <div className="flex flex-col items-center justify-center h-full bg-white dark:bg-black gap-5 p-8">
+      <div className="rounded-full h-10 w-10 border-2 border-black/15 dark:border-white/15 border-t-zinc-950 dark:border-t-white animate-spin" />
+      <div className="text-center space-y-2">
+        <p className="text-xs font-semibold text-zinc-950 dark:text-white uppercase tracking-[0.18em]">{title}</p>
+        <p key={commentary} className="text-sm text-zinc-600 dark:text-zinc-400 max-w-xs mx-auto">{commentary}</p>
       </div>
     </div>
   );
 };
 
 const Preview: React.FC<PreviewProps> = ({ code, language = 'html', onCodeChange, projectFiles, onFilesGenerated, onConsoleMessage }) => {
+  const { isDarkMode } = useTheme();
   const [showEditor, setShowEditor] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [debouncedCode, setDebouncedCode] = useState(code);
@@ -603,33 +561,33 @@ body {
           .sp-code-editor { height: 100% !important; }
         `}</style>
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-2 bg-slate-400 dark:bg-black/60 border-b border-slate-200 dark:border-slate-800 flex-shrink-0">
+        <div className="flex items-center justify-between px-4 py-2 bg-zinc-50 dark:bg-[#070709] border-b border-black/[0.08] dark:border-white/[0.09] flex-shrink-0">
           <div className="flex items-center gap-2">
             <div className="flex gap-1.5">
-              <div className="w-2.5 h-2.5 rounded-full bg-red-500/80"></div>
-              <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/80"></div>
-              <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></div>
+              <div className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
+              <div className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
+              <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
             </div>
-            <span className="text-[10px] text-indigo-600 dark:text-indigo-400 uppercase tracking-wider font-mono ml-2">
-              ⚛️ React Live Preview
+            <span className="text-[11px] text-zinc-700 dark:text-zinc-300 font-medium font-mono ml-2">
+              React Live Preview
             </span>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowEditor(!showEditor)}
-              className={`px-3 py-1 text-[10px] rounded transition-all uppercase tracking-wider font-medium ${showEditor
-                  ? 'bg-cyan-500 text-slate-900 dark:text-white'
-                  : 'bg-white dark:bg-slate-800 hover:bg-cyan-500/20 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:text-indigo-400'
+              className={`px-3 py-1 text-[10px] rounded-lg transition-all font-semibold border ${showEditor
+                  ? 'bg-zinc-950 text-white dark:bg-white dark:text-black border-transparent'
+                  : 'bg-white dark:bg-[#121216] border-black/[0.1] dark:border-white/[0.12] text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white'
                 }`}
             >
-              {showEditor ? '✓ Editor' : '⌨ Editor'}
+              {showEditor ? 'Hide Editor' : 'Inline Editor'}
             </button>
             <button
               onClick={openInCodeSandbox}
-              className="px-3 py-1 text-[10px] rounded bg-white dark:bg-slate-800 hover:bg-purple-500/20 text-slate-500 dark:text-slate-400 hover:text-purple-400 transition-all uppercase tracking-wider font-medium"
+              className="px-3 py-1 text-[10px] rounded-lg bg-white dark:bg-[#121216] border border-black/[0.1] dark:border-white/[0.12] text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-all font-semibold"
               title="Open in CodeSandbox"
             >
-              📦 Sandbox
+              CodeSandbox
             </button>
           </div>
         </div>
@@ -642,7 +600,7 @@ body {
             customSetup={{
               dependencies,
             }}
-            theme="dark"
+            theme={isDarkMode ? 'dark' : 'light'}
             options={{
               externalResources: ['https://cdn.tailwindcss.com/3.4.16'],
               recompileMode: 'delayed', // Prevent rapid recompilation
@@ -726,34 +684,34 @@ body {
     };
 
     return (
-      <div className="w-full h-full bg-white dark:bg-[#0a0a0a] flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-2 bg-slate-400 dark:bg-black/60 border-b border-slate-200 dark:border-slate-800">
+      <div className="w-full h-full bg-white dark:bg-black flex flex-col overflow-hidden">
+        <div className="flex items-center justify-between px-4 py-2 bg-zinc-50 dark:bg-[#070709] border-b border-black/[0.08] dark:border-white/[0.09]">
           <div className="flex items-center gap-2">
             <div className="flex gap-1.5">
-              <div className="w-2.5 h-2.5 rounded-full bg-red-500/80"></div>
-              <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/80"></div>
+              <div className="w-2.5 h-2.5 rounded-full bg-rose-500/80"></div>
+              <div className="w-2.5 h-2.5 rounded-full bg-amber-500/80"></div>
               <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></div>
             </div>
-            <span className="text-[10px] text-yellow-400 uppercase tracking-wider font-mono ml-2">
-              📜 JavaScript Preview
+            <span className="text-[11px] text-zinc-700 dark:text-zinc-300 font-medium font-mono ml-2">
+              JavaScript Preview
             </span>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowEditor(!showEditor)}
-              className={`px-3 py-1 text-[10px] rounded transition-all uppercase tracking-wider font-medium ${showEditor
-                  ? 'bg-cyan-500 text-slate-900 dark:text-white'
-                  : 'bg-white dark:bg-slate-800 hover:bg-cyan-500/20 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:text-indigo-400'
+              className={`px-3 py-1 text-[10px] rounded-lg transition-all font-semibold border ${showEditor
+                  ? 'bg-zinc-950 text-white dark:bg-white dark:text-black border-transparent'
+                  : 'bg-white dark:bg-[#121216] border-black/[0.1] dark:border-white/[0.12] text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white'
                 }`}
             >
-              {showEditor ? '✓ Editor' : '⌨ Editor'}
+              {showEditor ? 'Hide Editor' : 'Inline Editor'}
             </button>
             <button
               onClick={openInCodeSandbox}
-              className="px-3 py-1 text-[10px] rounded bg-white dark:bg-slate-800 hover:bg-purple-500/20 text-slate-500 dark:text-slate-400 hover:text-purple-400 transition-all uppercase tracking-wider font-medium"
+              className="px-3 py-1 text-[10px] rounded-lg bg-white dark:bg-[#121216] border border-black/[0.1] dark:border-white/[0.12] text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-all font-semibold"
               title="Open in CodeSandbox"
             >
-              📦 Sandbox
+              CodeSandbox
             </button>
           </div>
         </div>
@@ -761,7 +719,7 @@ body {
           <SandpackProvider
             template="vanilla"
             files={files}
-            theme="dark"
+            theme={isDarkMode ? 'dark' : 'light'}
             options={{
               recompileMode: 'delayed',
               recompileDelay: 500,
@@ -770,7 +728,7 @@ body {
             }}
           >
             {showEditor && (
-              <div style={{ width: '50%', height: '100%', borderRight: '1px solid #333' }}>
+              <div style={{ width: '50%', height: '100%', borderRight: isDarkMode ? '1px solid rgba(255,255,255,0.09)' : '1px solid rgba(0,0,0,0.08)' }}>
                 <SandpackCodeEditor
                   showTabs
                   showLineNumbers
@@ -862,15 +820,15 @@ body {
           .sp-code-editor { height: 100% !important; }
         `}</style>
         {/* Header */}
-        <div className="flex items-center justify-between gap-2 px-4 py-2 bg-slate-400 dark:bg-black/60 border-b border-slate-200 dark:border-slate-800 flex-shrink-0 flex-wrap">
+        <div className="flex items-center justify-between gap-2 px-4 py-2 bg-zinc-50 dark:bg-[#070709] border-b border-black/[0.08] dark:border-white/[0.09] flex-shrink-0 flex-wrap">
           <div className="flex items-center gap-2 min-w-0">
             <div className="flex gap-1.5 shrink-0">
-              <div className="w-2.5 h-2.5 rounded-full bg-red-500/80"></div>
-              <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/80"></div>
-              <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></div>
+              <div className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
+              <div className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
+              <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
             </div>
-            <span className="text-[10px] text-indigo-600 dark:text-indigo-400 uppercase tracking-wider font-mono ml-2 truncate">
-              🌐 Live Preview ({totalFileCount} {totalFileCount === 1 ? 'file' : 'files'})
+            <span className="text-[11px] text-zinc-700 dark:text-zinc-300 font-medium font-mono ml-2 truncate">
+              Live Preview ({totalFileCount} {totalFileCount === 1 ? 'file' : 'files'})
             </span>
           </div>
 
@@ -885,10 +843,10 @@ body {
                     key={pagePath}
                     type="button"
                     onClick={() => setActiveHtmlPage(pagePath)}
-                    className={`px-2.5 py-1 text-[10px] rounded font-mono transition-all whitespace-nowrap ${
+                    className={`px-2.5 py-1 text-[10px] rounded-md font-mono transition-all whitespace-nowrap border ${
                       isActive
-                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold'
-                        : 'bg-white/5 text-slate-400 hover:text-white border border-transparent hover:border-slate-700'
+                        ? 'bg-zinc-950 text-white dark:bg-white dark:text-black border-transparent font-semibold'
+                        : 'bg-white dark:bg-[#121216] text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white border-black/[0.08] dark:border-white/[0.1]'
                     }`}
                   >
                     {label}
@@ -901,19 +859,19 @@ body {
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => setShowEditor(!showEditor)}
-              className={`px-3 py-1 text-[10px] rounded transition-all uppercase tracking-wider font-medium ${showEditor
-                  ? 'bg-cyan-500 text-slate-900 dark:text-white'
-                  : 'bg-white dark:bg-slate-800 hover:bg-cyan-500/20 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:text-indigo-400'
+              className={`px-3 py-1 text-[10px] rounded-lg transition-all font-semibold border ${showEditor
+                  ? 'bg-zinc-950 text-white dark:bg-white dark:text-black border-transparent'
+                  : 'bg-white dark:bg-[#121216] border-black/[0.1] dark:border-white/[0.12] text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white'
                 }`}
             >
-              {showEditor ? '✓ Editor' : '⌨ Editor'}
+              {showEditor ? 'Hide Editor' : 'Inline Editor'}
             </button>
             <button
               onClick={openInCodeSandbox}
-              className="px-3 py-1 text-[10px] rounded bg-white dark:bg-slate-800 hover:bg-blue-500/20 text-slate-500 dark:text-slate-400 hover:text-blue-400 transition-all uppercase tracking-wider font-medium"
+              className="px-3 py-1 text-[10px] rounded-lg bg-white dark:bg-[#121216] border border-black/[0.1] dark:border-white/[0.12] text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-all font-semibold"
               title="Open in CodeSandbox"
             >
-              📦 CodeSandbox
+              CodeSandbox
             </button>
           </div>
         </div>
@@ -924,7 +882,7 @@ body {
             key={currentRoute}
             template="static"
             files={files}
-            theme="dark"
+            theme={isDarkMode ? 'dark' : 'light'}
             options={{
               startRoute: currentRoute,
               activeFile: currentRoute,
@@ -1069,36 +1027,36 @@ const CodeExecutionPreview: React.FC<{ code: string; language: string }> = ({ co
   }, [code]);
 
   return (
-    <div className="w-full h-full flex flex-col bg-white dark:bg-[#0a0a0a] overflow-hidden">
+    <div className="w-full h-full flex flex-col bg-white dark:bg-black text-zinc-900 dark:text-zinc-100 overflow-hidden">
       {/* Header Bar */}
-      <div className="flex items-center justify-between px-4 py-2 bg-black/80 border-b border-slate-200 dark:border-slate-800 shrink-0">
+      <div className="flex items-center justify-between px-4 py-2 bg-zinc-50 dark:bg-[#070709] border-b border-black/[0.08] dark:border-white/[0.09] shrink-0">
         <div className="flex items-center gap-2">
           <div className="flex gap-1.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-red-500/80"></div>
-            <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/80"></div>
+            <div className="w-2.5 h-2.5 rounded-full bg-rose-500/80"></div>
+            <div className="w-2.5 h-2.5 rounded-full bg-amber-500/80"></div>
             <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></div>
           </div>
-          <span className={`text-[10px] ${config.color} uppercase tracking-wider font-mono ml-2 font-bold`}>
+          <span className="text-[11px] text-zinc-700 dark:text-zinc-300 font-semibold font-mono ml-2">
             {config.icon} {config.name} Runtime
           </span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           {/* Stdin toggle */}
           <button
             onClick={() => setShowStdin(!showStdin)}
-            className={`px-2.5 py-1 text-[10px] rounded transition-all uppercase tracking-wider font-medium ${showStdin
-                ? 'bg-purple-500/20 text-purple-400 border border-purple-500/40'
-                : 'bg-white dark:bg-slate-800 hover:bg-purple-500/10 text-gray-500 hover:text-purple-400'
+            className={`px-2.5 py-1 text-[10px] rounded-lg transition-all font-semibold border ${showStdin
+                ? 'bg-zinc-900 text-white dark:bg-white dark:text-black border-transparent'
+                : 'bg-white dark:bg-[#121216] border-black/[0.1] dark:border-white/[0.12] text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white'
               }`}
           >
-            ⌨ stdin
+            stdin
           </button>
           {/* Code toggle */}
           <button
             onClick={() => setShowCode(!showCode)}
-            className={`px-2.5 py-1 text-[10px] rounded transition-all uppercase tracking-wider font-medium ${showCode
-                ? 'bg-cyan-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/40'
-                : 'bg-white dark:bg-slate-800 hover:bg-cyan-500/10 text-gray-500 hover:text-indigo-600 dark:text-indigo-400'
+            className={`px-2.5 py-1 text-[10px] rounded-lg transition-all font-semibold border ${showCode
+                ? 'bg-zinc-900 text-white dark:bg-white dark:text-black border-transparent'
+                : 'bg-white dark:bg-[#121216] border-black/[0.1] dark:border-white/[0.12] text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white'
               }`}
           >
             {'<>'} Code
@@ -1107,26 +1065,26 @@ const CodeExecutionPreview: React.FC<{ code: string; language: string }> = ({ co
           <button
             onClick={runCode}
             disabled={isRunning}
-            className={`px-3 py-1 text-[10px] rounded font-bold uppercase tracking-wider transition-all ${isRunning
-                ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/40 animate-pulse'
-                : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/30'
+            className={`px-3 py-1 text-[10px] rounded-lg font-semibold transition-all border ${isRunning
+                ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30 animate-pulse'
+                : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/25'
               }`}
           >
-            {isRunning ? '⏳ Running...' : '▶ Run'}
+            {isRunning ? 'Running...' : '▶ Run'}
           </button>
         </div>
       </div>
 
       {/* Stdin input area */}
       {showStdin && (
-        <div className="px-4 py-2 bg-slate-400 dark:bg-black/60 border-b border-slate-200 dark:border-slate-800 shrink-0">
-          <label className="text-[9px] text-purple-400 uppercase tracking-widest font-bold mb-1 block">Standard Input (stdin)</label>
+        <div className="px-4 py-2.5 bg-zinc-50 dark:bg-[#070709] border-b border-black/[0.08] dark:border-white/[0.09] shrink-0">
+          <label className="text-[10px] text-zinc-600 dark:text-zinc-400 uppercase tracking-wider font-semibold mb-1 block">Standard Input (stdin)</label>
           <textarea
             value={stdinInput}
             onChange={(e) => setStdinInput(e.target.value)}
             placeholder="Enter input for your program..."
             rows={3}
-            className="w-full px-3 py-2 text-xs font-mono bg-slate-400 dark:bg-black/60 border border-slate-300 dark:border-slate-700 rounded text-slate-700 dark:text-slate-300 placeholder-gray-600 focus:border-purple-500/50 outline-none resize-none"
+            className="w-full px-3 py-2 text-xs font-mono bg-white dark:bg-black border border-black/[0.12] dark:border-white/[0.12] rounded-lg text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-white/25 resize-none"
           />
         </div>
       )}
@@ -1135,15 +1093,15 @@ const CodeExecutionPreview: React.FC<{ code: string; language: string }> = ({ co
       <div className="flex-1 flex overflow-hidden" style={{ minHeight: 0 }}>
         {/* Code panel (toggleable) */}
         {showCode && (
-          <div className="w-1/2 border-r border-slate-200 dark:border-slate-800 overflow-auto">
-            <div className="px-3 py-1.5 bg-slate-300 dark:bg-black/40 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10">
-              <span className="text-[9px] text-gray-500 uppercase tracking-widest font-bold">Source Code</span>
-              <span className="text-[9px] text-gray-600 ml-2">{code.split('\n').length} lines</span>
+          <div className="w-1/2 border-r border-black/[0.08] dark:border-white/[0.09] overflow-auto">
+            <div className="px-3 py-1.5 bg-zinc-50 dark:bg-[#070709] border-b border-black/[0.08] dark:border-white/[0.09] sticky top-0 z-10 flex items-center justify-between">
+              <span className="text-[10px] text-zinc-600 dark:text-zinc-400 uppercase tracking-wider font-semibold">Source Code</span>
+              <span className="text-[10px] text-zinc-500 font-mono">{code.split('\n').length} lines</span>
             </div>
-            <pre className="p-3 text-[11px] font-mono text-slate-700 dark:text-slate-300 whitespace-pre leading-relaxed">
+            <pre className="p-3 text-[11px] font-mono text-zinc-800 dark:text-zinc-200 whitespace-pre leading-relaxed">
               {code.split('\n').map((line, i) => (
-                <div key={i} className="flex hover:bg-white/[0.02]">
-                  <span className="text-gray-600 select-none w-10 text-right pr-3 shrink-0">{i + 1}</span>
+                <div key={i} className="flex hover:bg-black/[0.02] dark:hover:bg-white/[0.03]">
+                  <span className="text-zinc-400 dark:text-zinc-600 select-none w-10 text-right pr-3 shrink-0">{i + 1}</span>
                   <span>{line || ' '}</span>
                 </div>
               ))}
@@ -1153,18 +1111,18 @@ const CodeExecutionPreview: React.FC<{ code: string; language: string }> = ({ co
 
         {/* Output terminal */}
         <div className={`${showCode ? 'w-1/2' : 'w-full'} flex flex-col overflow-hidden`}>
-          <div className="px-3 py-1.5 bg-slate-300 dark:bg-black/40 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+          <div className="px-3 py-1.5 bg-zinc-50 dark:bg-[#070709] border-b border-black/[0.08] dark:border-white/[0.09] flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
-              <span className="text-[9px] text-emerald-400 uppercase tracking-widest font-bold">Output</span>
+              <span className="text-[10px] text-emerald-700 dark:text-emerald-400 uppercase tracking-wider font-semibold">Output</span>
               {output && (
                 <>
-                  <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold ${output.exitCode === 0
-                      ? 'bg-emerald-500/20 text-emerald-400'
-                      : 'bg-red-500/20 text-red-400'
+                  <span className={`text-[9px] px-1.5 py-0.5 rounded font-semibold ${output.exitCode === 0
+                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                      : 'bg-rose-500/15 text-rose-700 dark:text-rose-400'
                     }`}>
-                    {output.exitCode === 0 ? '✓ EXIT 0' : `✗ EXIT ${output.exitCode}`}
+                    {output.exitCode === 0 ? 'EXIT 0' : `EXIT ${output.exitCode}`}
                   </span>
-                  <span className="text-[9px] text-gray-600">
+                  <span className="text-[10px] text-zinc-500 font-mono">
                     {output.executionTime}ms
                   </span>
                 </>
@@ -1176,55 +1134,50 @@ const CodeExecutionPreview: React.FC<{ code: string; language: string }> = ({ co
                   const text = (output.stdout || '') + (output.stderr || '');
                   navigator.clipboard.writeText(text);
                 }}
-                className="text-[9px] text-gray-500 hover:text-indigo-600 dark:text-indigo-400 transition-colors"
+                className="text-[10px] font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white transition-colors"
                 title="Copy output"
               >
-                📋 Copy
+                Copy
               </button>
             )}
           </div>
 
-          <div ref={outputRef} className="flex-1 overflow-auto p-3 font-mono text-[11px] leading-relaxed" style={{ minHeight: 0 }}>
+          <div ref={outputRef} className="flex-1 overflow-auto p-3.5 font-mono text-[11px] leading-relaxed" style={{ minHeight: 0 }}>
             {isRunning && !output && (
-              <div className="flex items-center gap-2 text-yellow-400 animate-pulse">
+              <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 animate-pulse">
                 <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
-                <span className="uppercase tracking-wider text-[10px] font-bold">
-                  Compiling & executing {config.name}...
+                <span className="uppercase tracking-wider text-[10px] font-semibold">
+                  Executing {config.name}...
                 </span>
               </div>
             )}
 
             {output && (
               <>
-                {/* stdout */}
                 {output.stdout && (
-                  <pre className="text-slate-800 dark:text-slate-200 whitespace-pre-wrap mb-2">{output.stdout}</pre>
+                  <pre className="text-zinc-900 dark:text-zinc-100 whitespace-pre-wrap mb-2">{output.stdout}</pre>
                 )}
-
-                {/* stderr */}
                 {output.stderr && (
-                  <pre className={`whitespace-pre-wrap ${output.exitCode === 0 ? 'text-yellow-400/70' : 'text-red-400'
+                  <pre className={`whitespace-pre-wrap ${output.exitCode === 0 ? 'text-amber-700 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'
                     }`}>{output.stderr}</pre>
                 )}
-
-                {/* Empty output */}
                 {!output.stdout && !output.stderr && output.exitCode === 0 && (
-                  <span className="text-gray-500 italic">Program completed with no output.</span>
+                  <span className="text-zinc-500 italic">Program completed with no output.</span>
                 )}
               </>
             )}
 
             {!isRunning && !output && (
-              <div className="flex flex-col items-center justify-center h-full text-gray-600">
-                <div className="text-4xl mb-3">{config.icon}</div>
-                <p className="text-[11px] font-bold uppercase tracking-wider mb-1">
+              <div className="flex flex-col items-center justify-center h-full text-zinc-500">
+                <div className="text-3xl mb-3">{config.icon}</div>
+                <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 mb-1">
                   {config.name} Ready
                 </p>
-                <p className="text-[10px] text-gray-700">
-                  Press <span className="text-emerald-400 font-bold">▶ Run</span> or code will auto-execute
+                <p className="text-[11px] text-zinc-500">
+                  Press <span className="text-emerald-700 dark:text-emerald-400 font-semibold">▶ Run</span> to execute
                 </p>
               </div>
             )}

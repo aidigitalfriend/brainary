@@ -45,23 +45,18 @@ export const LoginPage: React.FC = () => {
 
   return (
     <SiteLayout>
-      <div className="min-h-[calc(100vh-72px)] flex items-center justify-center p-6 relative overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[640px] h-[360px] rounded-full bg-emerald-500/[0.07] blur-3xl"
-        />
-
-        <div className="relative max-w-md w-full p-8 rounded-2xl bg-zinc-900/80 border border-white/10 shadow-2xl">
+      <div className="min-h-[calc(100vh-72px)] flex items-center justify-center p-6">
+        <div className="relative max-w-md w-full p-8 rounded-2xl bg-white/90 dark:bg-[#070709]/92 backdrop-blur-xl border border-black/[0.1] dark:border-white/[0.12] shadow-2xl shadow-black/[0.06] dark:shadow-black/60">
           <div className="text-center mb-8">
-            <div className="w-11 h-11 mx-auto rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-400 flex items-center justify-center text-zinc-950 mb-4 shadow-lg shadow-emerald-500/20">
-              <Sparkles className="w-5 h-5 stroke-[2.4]" />
+            <div className="w-11 h-11 mx-auto rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-black flex items-center justify-center mb-4 shadow-sm">
+              <Sparkles className="w-5 h-5 stroke-[2.2]" />
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-white">Welcome back</h1>
-            <p className="text-sm text-zinc-400 mt-1.5">Sign in to your Brainary account</p>
+            <h1 className="text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">Welcome back</h1>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1.5">Sign in to your Brainary account</p>
           </div>
 
           {error && (
-            <div className="mb-6 flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+            <div className="mb-6 flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
@@ -71,7 +66,7 @@ export const LoginPage: React.FC = () => {
             <div>
               <label
                 htmlFor="login-email"
-                className="block text-sm font-medium text-zinc-300 mb-2"
+                className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2"
               >
                 Email address
               </label>
@@ -83,7 +78,7 @@ export const LoginPage: React.FC = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@company.com"
-                className="w-full h-11 px-4 rounded-xl border border-white/10 bg-zinc-950/80 text-sm text-white placeholder-zinc-500 outline-none transition-colors focus:border-emerald-400/70 focus:ring-2 focus:ring-emerald-400/20"
+                className="w-full h-11 px-4 rounded-xl border border-black/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-black text-sm text-zinc-950 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-600 outline-none transition-all focus:border-zinc-950 dark:focus:border-white/50 focus:ring-2 focus:ring-zinc-950/10 dark:focus:ring-white/15"
               />
             </div>
 
@@ -91,13 +86,13 @@ export const LoginPage: React.FC = () => {
               <div className="flex items-center justify-between mb-2">
                 <label
                   htmlFor="login-password"
-                  className="block text-sm font-medium text-zinc-300"
+                  className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
                 >
                   Password
                 </label>
                 <Link
                   to="/forgot-password"
-                  className="text-xs font-medium text-emerald-400 hover:text-emerald-300 transition-colors"
+                  className="text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white underline underline-offset-4 transition-colors"
                 >
                   Forgot password?
                 </Link>
@@ -110,25 +105,25 @@ export const LoginPage: React.FC = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
-                className="w-full h-11 px-4 rounded-xl border border-white/10 bg-zinc-950/80 text-sm text-white placeholder-zinc-500 outline-none transition-colors focus:border-emerald-400/70 focus:ring-2 focus:ring-emerald-400/20"
+                className="w-full h-11 px-4 rounded-xl border border-black/[0.12] dark:border-white/[0.12] bg-zinc-50 dark:bg-black text-sm text-zinc-950 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-600 outline-none transition-all focus:border-zinc-950 dark:focus:border-white/50 focus:ring-2 focus:ring-zinc-950/10 dark:focus:ring-white/15"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-white text-zinc-950 font-semibold text-sm hover:bg-zinc-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-white/5"
+              className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-black font-semibold text-sm hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
             >
               <span>{submitting ? 'Signing in...' : 'Sign In'}</span>
               {!submitting && <ArrowRight className="w-4 h-4" />}
             </button>
           </form>
 
-          <p className="mt-7 text-center text-sm text-zinc-400">
+          <p className="mt-7 text-center text-sm text-zinc-600 dark:text-zinc-400">
             Don&apos;t have an account?{' '}
             <Link
               to="/signup"
-              className="text-white font-medium hover:text-emerald-300 transition-colors"
+              className="text-zinc-950 dark:text-white font-semibold hover:underline underline-offset-4 transition-colors"
             >
               Create one
             </Link>

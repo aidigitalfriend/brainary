@@ -1,5 +1,4 @@
-
-import React, { useEffect, useRef, useCallback } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { EditorView, basicSetup } from 'codemirror';
 import { EditorState } from '@codemirror/state';
 import { oneDark } from '@codemirror/theme-one-dark';
@@ -19,6 +18,8 @@ import { shell } from '@codemirror/legacy-modes/mode/shell';
 import { swift } from '@codemirror/legacy-modes/mode/swift';
 import { ruby } from '@codemirror/legacy-modes/mode/ruby';
 import { csharp, kotlin } from '@codemirror/legacy-modes/mode/clike';
+import { Code2 } from 'lucide-react';
+import { useTheme } from '../contexts/ThemeContext';
 
 interface CodeViewProps {
   code: string;
@@ -29,101 +30,61 @@ interface CodeViewProps {
   onCodeChange?: (code: string) => void;
 }
 
-// ============================================================================
-// FILE EXTENSION → DOT COLOR  (tab indicator)
-// ============================================================================
 const EXT_COLORS: Record<string, string> = {
-  // Web
   html: 'bg-orange-500', htm: 'bg-orange-500',
   css: 'bg-blue-500', scss: 'bg-pink-500',
-  // JavaScript / TypeScript
-  js: 'bg-yellow-500', jsx: 'bg-yellow-400', mjs: 'bg-yellow-500',
-  ts: 'bg-blue-400', tsx: 'bg-blue-300',
-  json: 'bg-green-500',
-  // Python
+  js: 'bg-amber-500', jsx: 'bg-amber-400', mjs: 'bg-amber-500',
+  ts: 'bg-sky-500', tsx: 'bg-sky-400',
+  json: 'bg-emerald-500',
   py: 'bg-emerald-500',
-  // Java / Kotlin
   java: 'bg-red-500', kt: 'bg-purple-400', kts: 'bg-purple-400',
-  // C / C++
-  c: 'bg-gray-400', h: 'bg-gray-400',
+  c: 'bg-zinc-400', h: 'bg-zinc-400',
   cpp: 'bg-rose-500', cc: 'bg-rose-500', cxx: 'bg-rose-500', hpp: 'bg-rose-400',
-  // C#
   cs: 'bg-violet-500',
-  // Go
   go: 'bg-cyan-400',
-  // Rust
   rs: 'bg-orange-600',
-  // PHP
   php: 'bg-indigo-400',
-  // Ruby
   rb: 'bg-red-400',
-  // Swift
   swift: 'bg-orange-400',
-  // SQL
   sql: 'bg-amber-400',
-  // Shell / Bash
   sh: 'bg-lime-500', bash: 'bg-lime-500', zsh: 'bg-lime-500',
-  // Docs
-  md: 'bg-gray-400', txt: 'bg-gray-500',
-  // Config
-  yml: 'bg-pink-400', yaml: 'bg-pink-400', toml: 'bg-gray-400',
-  env: 'bg-gray-600',
-  // Docker / Makefile
+  md: 'bg-zinc-400', txt: 'bg-zinc-500',
+  yml: 'bg-pink-400', yaml: 'bg-pink-400', toml: 'bg-zinc-400',
+  env: 'bg-zinc-600',
   dockerfile: 'bg-sky-500',
 };
 
-// ============================================================================
-// FILE EXTENSION → CODEMIRROR 6 LANGUAGE EXTENSION
-// 💻 Supports: JS, TS, Python, PHP, Go, Java, C/C++, Bash, SQL + extras
-// ============================================================================
 const getLangExtension = (filename: string) => {
   const ext = filename.split('.').pop()?.toLowerCase() || '';
-  // Handle extensionless files
   const base = filename.split('/').pop()?.toLowerCase() || '';
   if (base === 'makefile' || base === 'dockerfile') return StreamLanguage.define(shell);
 
   switch (ext) {
-    // Web
     case 'html': case 'htm': return html();
     case 'css': case 'scss': return css();
-    // JavaScript / TypeScript
     case 'js': case 'jsx': case 'mjs': return javascript({ jsx: true });
     case 'ts': case 'tsx': return javascript({ jsx: true, typescript: true });
     case 'json': return javascript();
-    // Python
     case 'py': return python();
-    // PHP
     case 'php': return php();
-    // Go
     case 'go': return go();
-    // Java
     case 'java': return java();
-    // C / C++
     case 'c': case 'h': case 'cpp': case 'cc': case 'cxx': case 'hpp': return cpp();
-    // C#
     case 'cs': return StreamLanguage.define(csharp);
-    // Kotlin
     case 'kt': case 'kts': return StreamLanguage.define(kotlin);
-    // Rust
     case 'rs': return rust();
-    // SQL
     case 'sql': return sql();
-    // Shell / Bash
     case 'sh': case 'bash': case 'zsh': return StreamLanguage.define(shell);
-    // Ruby
     case 'rb': return StreamLanguage.define(ruby);
-    // Swift
     case 'swift': return StreamLanguage.define(swift);
-    // Markdown
     case 'md': case 'mdx': return markdown();
-    // Config
     case 'yml': case 'yaml': case 'toml': case 'env': return StreamLanguage.define(shell);
-    // Default
     default: return javascript();
   }
 };
 
 const CodeView: React.FC<CodeViewProps> = ({ code, files, activeFile, fileList = [], onFileSelect, onCodeChange }) => {
+  const { isDarkMode } = useTheme();
   const editorRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
 
@@ -132,7 +93,10 @@ const CodeView: React.FC<CodeViewProps> = ({ code, files, activeFile, fileList =
 
   useEffect(() => {
     if (!editorRef.current) return;
-    if (viewRef.current) { viewRef.current.destroy(); viewRef.current = null; }
+    if (viewRef.current) {
+      viewRef.current.destroy();
+      viewRef.current = null;
+    }
 
     const updateListener = EditorView.updateListener.of((update) => {
       if (update.docChanged && onCodeChange) {
@@ -140,23 +104,46 @@ const CodeView: React.FC<CodeViewProps> = ({ code, files, activeFile, fileList =
       }
     });
 
-    const theme = EditorView.theme({
-      '&': { height: '100%', fontSize: '13px' },
-      '.cm-scroller': { fontFamily: '"JetBrains Mono", "Fira Code", monospace', overflow: 'auto' },
-      '.cm-gutters': { background: '#0a0a0a', border: 'none' },
-      '.cm-activeLineGutter': { background: '#1a1a2e' },
-    });
+    const obsidianDarkTheme = EditorView.theme(
+      {
+        '&': { height: '100%', fontSize: '13px', backgroundColor: '#000000', color: '#e4e4e7' },
+        '.cm-scroller': { fontFamily: '"JetBrains Mono", ui-monospace, monospace', overflow: 'auto' },
+        '.cm-content': { caretColor: '#ffffff' },
+        '.cm-gutters': { backgroundColor: '#050507', color: '#52525b', borderRight: '1px solid rgba(255,255,255,0.08)' },
+        '.cm-activeLine': { backgroundColor: 'rgba(255,255,255,0.04)' },
+        '.cm-activeLineGutter': { backgroundColor: 'rgba(255,255,255,0.06)', color: '#d4d4d8' },
+      },
+      { dark: true }
+    );
+
+    const daylightTheme = EditorView.theme(
+      {
+        '&': { height: '100%', fontSize: '13px', backgroundColor: '#ffffff', color: '#18181b' },
+        '.cm-scroller': { fontFamily: '"JetBrains Mono", ui-monospace, monospace', overflow: 'auto' },
+        '.cm-content': { caretColor: '#09090b' },
+        '.cm-gutters': { backgroundColor: '#fafafa', color: '#a1a1aa', borderRight: '1px solid rgba(0,0,0,0.08)' },
+        '.cm-activeLine': { backgroundColor: 'rgba(0,0,0,0.03)' },
+        '.cm-activeLineGutter': { backgroundColor: 'rgba(0,0,0,0.05)', color: '#18181b' },
+      },
+      { dark: false }
+    );
+
+    const extensions = isDarkMode
+      ? [basicSetup, oneDark, obsidianDarkTheme, getLangExtension(currentFile), updateListener]
+      : [basicSetup, daylightTheme, getLangExtension(currentFile), updateListener];
 
     const state = EditorState.create({
       doc: currentCode || '',
-      extensions: [basicSetup, oneDark, theme, getLangExtension(currentFile), updateListener],
+      extensions,
     });
 
     viewRef.current = new EditorView({ state, parent: editorRef.current });
-    return () => { viewRef.current?.destroy(); viewRef.current = null; };
-  }, [currentFile]);
+    return () => {
+      viewRef.current?.destroy();
+      viewRef.current = null;
+    };
+  }, [currentFile, isDarkMode]);
 
-  // Update doc content if code changes externally
   useEffect(() => {
     const view = viewRef.current;
     if (!view) return;
@@ -168,30 +155,36 @@ const CodeView: React.FC<CodeViewProps> = ({ code, files, activeFile, fileList =
 
   if (!code && fileList.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center h-full text-gray-500 bg-slate-300 dark:bg-black/40 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-lg m-4">
-        <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16 mb-4 opacity-20 text-cyan-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-        </svg>
-        <p className="text-sm font-bold text-cyan-500/80 uppercase tracking-widest">Code_Output_Pending</p>
+      <div className="flex flex-col items-center justify-center h-full text-zinc-500 bg-zinc-50/80 dark:bg-[#050507] border border-dashed border-black/[0.1] dark:border-white/[0.1] rounded-xl m-4">
+        <div className="w-12 h-12 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-black flex items-center justify-center text-zinc-600 dark:text-zinc-400 mb-3">
+          <Code2 className="w-6 h-6" />
+        </div>
+        <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 uppercase tracking-widest">No File Open</p>
+        <p className="text-xs text-zinc-500 mt-1">Prompt the AI Agent or choose a template to start coding.</p>
       </div>
     );
   }
 
   return (
-    <div className="relative h-full w-full bg-slate-50 dark:bg-[#0d0d0d] flex flex-col">
+    <div className="relative h-full w-full bg-white dark:bg-black flex flex-col">
       {/* File tabs */}
-      {fileList.length > 1 && (
-        <div className="flex items-center gap-0.5 px-2 py-1 bg-black/80 border-b border-slate-200 dark:border-slate-800 overflow-x-auto shrink-0" style={{ scrollbarWidth: 'none' }}>
+      {fileList.length > 0 && (
+        <div
+          className="flex items-center gap-1 px-2.5 py-1.5 bg-zinc-50 dark:bg-[#070709] border-b border-black/[0.08] dark:border-white/[0.09] overflow-x-auto shrink-0"
+          style={{ scrollbarWidth: 'none' }}
+        >
           {fileList.map((file) => {
             const ext = file.split('.').pop()?.toLowerCase() || '';
-            const dotColor = EXT_COLORS[ext] || 'bg-gray-500';
+            const dotColor = EXT_COLORS[ext] || 'bg-zinc-500';
             const isActive = file === currentFile;
             return (
               <button
                 key={file}
                 onClick={() => onFileSelect?.(file)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-mono rounded-t whitespace-nowrap transition-all ${
-                  isActive ? 'bg-slate-100 dark:bg-[#1e1e2e] text-indigo-600 dark:text-indigo-400 border-t border-x border-indigo-500/30' : 'text-gray-500 hover:text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5'
+                className={`flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-mono rounded-lg whitespace-nowrap transition-all border ${
+                  isActive
+                    ? 'bg-white dark:bg-[#121216] text-zinc-950 dark:text-white border-black/[0.12] dark:border-white/[0.15] font-semibold shadow-sm'
+                    : 'text-zinc-600 dark:text-zinc-400 border-transparent hover:text-zinc-950 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.05]'
                 }`}
               >
                 <span className={`w-2 h-2 rounded-full ${dotColor}`} />

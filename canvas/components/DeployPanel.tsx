@@ -58,16 +58,16 @@ const cloudProviders: ProviderConfig[] = [
     id: 'brainary',
     name: 'Brainary Hosting',
     icon: '⚡',
-    color: 'bg-gradient-to-br from-cyan-500 to-purple-500',
+    color: 'bg-zinc-900 dark:bg-white text-white dark:text-black',
     category: 'builtin',
-    description: 'Free instant hosting - No config needed',
-    features: ['Free Hosting', 'SSL', 'Custom Domains', 'Analytics'],
+    description: 'Instant edge hosting on brainary.io — zero config',
+    features: ['Free Hosting', 'HTTPS', 'Instant URL', 'Live Views'],
   },
   {
     id: 'vercel',
     name: 'Vercel',
     icon: '▲',
-    color: 'bg-black',
+    color: 'bg-black text-white border border-white/15',
     category: 'frontend',
     description: 'Best for React & Next.js apps',
     features: ['Edge Functions', 'Analytics', 'Preview URLs'],
@@ -76,7 +76,7 @@ const cloudProviders: ProviderConfig[] = [
     id: 'netlify',
     name: 'Netlify',
     icon: '◆',
-    color: 'bg-teal-500',
+    color: 'bg-teal-600 text-white',
     category: 'frontend',
     description: 'Static sites & serverless functions',
     features: ['Forms', 'Functions', 'Split Testing'],
@@ -85,7 +85,7 @@ const cloudProviders: ProviderConfig[] = [
     id: 'railway',
     name: 'Railway',
     icon: '🚂',
-    color: 'bg-purple-600',
+    color: 'bg-zinc-800 text-white',
     category: 'fullstack',
     description: 'Full-stack apps with databases',
     features: ['Databases', 'Environment Variables', 'Preview Environments'],
@@ -94,7 +94,7 @@ const cloudProviders: ProviderConfig[] = [
     id: 'cloudflare',
     name: 'Cloudflare Pages',
     icon: '☁️',
-    color: 'bg-orange-500',
+    color: 'bg-amber-600 text-white',
     category: 'cloud',
     description: 'Fast global CDN deployment',
     features: ['Edge Network', 'Workers', 'Web Analytics'],
@@ -103,7 +103,7 @@ const cloudProviders: ProviderConfig[] = [
     id: 'render',
     name: 'Render',
     icon: '🚀',
-    color: 'bg-green-600',
+    color: 'bg-emerald-600 text-white',
     category: 'fullstack',
     description: 'Modern cloud for web apps',
     features: ['Auto Deploy', 'Managed DB', 'Private Network'],
@@ -587,22 +587,22 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
   // ============================================================================
   if (!selectedProvider) {
     return (
-      <div className="h-full flex flex-col bg-white dark:bg-[#0a0a0a]">
+      <div className="h-full flex flex-col bg-white dark:bg-black text-zinc-900 dark:text-zinc-100">
         {/* Header */}
-        <div className="px-4 py-3 border-b border-[#1c1c1c] bg-slate-50 dark:bg-[#0d0d0d] flex items-center justify-between">
+        <div className="px-4 py-3.5 border-b border-black/[0.08] dark:border-white/[0.09] bg-zinc-50/80 dark:bg-[#070709] flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-              <Rocket className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+            <h2 className="text-xs font-semibold text-zinc-900 dark:text-white flex items-center gap-2 tracking-wide">
+              <Rocket className="w-3.5 h-3.5 text-zinc-700 dark:text-zinc-300" />
               Deploy Your App
             </h2>
-            <p className="text-xs mt-1 text-slate-500 dark:text-slate-400">
+            <p className="text-[11px] mt-0.5 text-zinc-500 dark:text-zinc-400">
               Choose a hosting provider
             </p>
           </div>
           {onClose && (
             <button
               onClick={onClose}
-              className="p-1.5 rounded hover:bg-[#2a2a2a] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
+              className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 hover:bg-black/[0.05] dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/[0.08] transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -610,26 +610,26 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
         </div>
 
         {/* Category Filter */}
-        <div className="px-4 py-2 border-b border-[#1c1c1c]">
-          <div className="flex gap-1 flex-wrap">
+        <div className="px-4 py-2.5 border-b border-black/[0.08] dark:border-white/[0.09] bg-white dark:bg-black">
+          <div className="flex gap-1.5 flex-wrap">
             {(['all', 'builtin', 'frontend', 'fullstack', 'cloud'] as const).map(cat => (
               <button
                 key={cat}
                 onClick={() => setProviderCategory(cat)}
-                className={`px-3 py-1.5 text-xs font-medium rounded transition-all ${providerCategory === cat
-                  ? 'bg-cyan-500 text-slate-900 dark:text-white'
-                  : 'bg-slate-100 dark:bg-[#1a1a1a] text-slate-700 dark:text-slate-300 hover:bg-[#2a2a2a]'
+                className={`px-2.5 py-1 text-[11px] font-medium rounded-lg transition-all ${providerCategory === cat
+                  ? 'bg-zinc-900 text-white dark:bg-white dark:text-black shadow-sm'
+                  : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900 dark:bg-[#0c0c0f] dark:text-zinc-400 dark:hover:bg-white/[0.08] dark:hover:text-white border border-black/[0.06] dark:border-white/[0.08]'
                   }`}
               >
-                {cat === 'all' ? 'All' : cat === 'builtin' ? '⚡ Built-in' : cat.charAt(0).toUpperCase() + cat.slice(1)}
+                {cat === 'all' ? 'All' : cat === 'builtin' ? 'Built-in' : cat.charAt(0).toUpperCase() + cat.slice(1)}
               </button>
             ))}
           </div>
         </div>
 
         {/* Provider Grid */}
-        <div className="flex-1 overflow-auto p-4">
-          <div className="grid grid-cols-1 gap-3">
+        <div className="flex-1 overflow-auto p-4 custom-scrollbar">
+          <div className="grid grid-cols-1 gap-2.5">
             {filteredProviders.map(p => (
               <button
                 key={p.id}
@@ -637,37 +637,36 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
                   setSelectedProvider(p.id);
                   setActiveTab('deploy');
                 }}
-                className={`flex items-start gap-4 p-4 rounded-lg border transition-all text-left group ${p.id === 'brainary'
-                  ? 'bg-gradient-to-r from-cyan-500/10 to-purple-500/10 border-indigo-500/30 hover:border-cyan-400'
-                  : 'bg-slate-50 dark:bg-[#0d0d0d] border-[#1c1c1c] hover:border-indigo-500/50'
+                className={`flex items-start gap-3.5 p-3.5 rounded-xl border transition-all text-left group ${p.id === 'brainary'
+                  ? 'bg-zinc-50 border-zinc-900/20 hover:border-zinc-900/40 dark:bg-[#0a0a0d] dark:border-white/20 dark:hover:border-white/40'
+                  : 'bg-white border-black/[0.08] hover:border-black/20 hover:bg-zinc-50/70 dark:bg-[#070709] dark:border-white/[0.09] dark:hover:border-white/25 dark:hover:bg-[#0c0c0f]'
                   }`}
               >
                 {/* Icon */}
-                <div className={`w-12 h-12 ${p.color} flex items-center justify-center text-slate-900 dark:text-white text-xl font-bold rounded-lg shadow-lg flex-shrink-0`}>
+                <div className={`w-10 h-10 ${p.color} flex items-center justify-center text-base font-bold rounded-xl shadow-sm flex-shrink-0`}>
                   {p.icon}
                 </div>
 
                 {/* Info */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <h3 className="font-semibold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:text-indigo-400 transition-colors">
+                    <h3 className="text-xs font-semibold text-zinc-900 dark:text-white transition-colors">
                       {p.name}
                     </h3>
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded ${p.category === 'builtin' ? 'bg-cyan-500/20 text-indigo-600 dark:text-indigo-400' :
-                      p.category === 'frontend' ? 'bg-blue-500/20 text-blue-400' :
-                        p.category === 'fullstack' ? 'bg-purple-500/20 text-purple-400' :
-                          'bg-orange-500/20 text-orange-400'
+                    <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-md ${p.category === 'builtin'
+                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25'
+                      : 'bg-zinc-100 text-zinc-600 dark:bg-white/[0.06] dark:text-zinc-400'
                       }`}>
                       {p.category === 'builtin' ? 'FREE' : p.category}
                     </span>
                     {hasCredential(p.id) && p.id !== 'brainary' && (
-                      <CheckCircle className="w-4 h-4 text-violet-600 dark:text-violet-400" />
+                      <CheckCircle className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                     )}
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{p.description}</p>
+                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">{p.description}</p>
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     {p.features.slice(0, 3).map(feature => (
-                      <span key={feature} className="text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-[#1a1a1a] text-slate-500 dark:text-slate-400">
+                      <span key={feature} className="text-[10px] px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-600 dark:bg-white/[0.05] dark:text-zinc-400">
                         {feature}
                       </span>
                     ))}
@@ -675,7 +674,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
                 </div>
 
                 {/* Arrow */}
-                <div className="text-gray-500 group-hover:text-indigo-600 dark:text-indigo-400 transition-colors">
+                <div className="text-zinc-400 group-hover:text-zinc-900 dark:text-zinc-600 dark:group-hover:text-white transition-colors text-xs mt-1">
                   →
                 </div>
               </button>
@@ -690,85 +689,85 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
   // PROVIDER DEPLOY VIEW
   // ============================================================================
   return (
-    <div className="h-full flex flex-col bg-white dark:bg-[#0a0a0a]">
+    <div className="h-full flex flex-col bg-white dark:bg-black text-zinc-900 dark:text-zinc-100">
       {/* Header */}
-      <div className="px-4 py-3 border-b border-[#1c1c1c] bg-slate-50 dark:bg-[#0d0d0d]">
+      <div className="px-4 py-3.5 border-b border-black/[0.08] dark:border-white/[0.09] bg-zinc-50/80 dark:bg-[#070709]">
         <div className="flex items-center justify-between">
           <button
             onClick={() => setSelectedProvider(null)}
-            className="flex items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors text-sm"
+            className="flex items-center gap-1.5 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white transition-colors text-xs font-medium"
           >
-            <ChevronLeft className="w-4 h-4" />
-            Back to providers
+            <ChevronLeft className="w-3.5 h-3.5" />
+            All providers
           </button>
           {onClose && (
             <button
               onClick={onClose}
-              className="p-1.5 rounded hover:bg-[#2a2a2a] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
+              className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 hover:bg-black/[0.05] dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/[0.08] transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
           )}
         </div>
         <div className="flex items-center gap-3 mt-3">
-          <div className={`w-10 h-10 ${provider?.color} flex items-center justify-center text-slate-900 dark:text-white text-lg font-bold rounded-lg`}>
+          <div className={`w-9 h-9 ${provider?.color} flex items-center justify-center text-base font-bold rounded-xl shadow-sm`}>
             {provider?.icon}
           </div>
-          <div>
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{provider?.name}</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">{provider?.description}</p>
+          <div className="min-w-0">
+            <h2 className="text-xs font-semibold text-zinc-900 dark:text-white truncate">{provider?.name}</h2>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">{provider?.description}</p>
           </div>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-1 px-4 py-2 border-b border-[#1c1c1c] bg-slate-50 dark:bg-[#0d0d0d]">
+      <div className="flex items-center gap-1 px-3 py-2 border-b border-black/[0.08] dark:border-white/[0.09] bg-white dark:bg-black overflow-x-auto">
         {([
           { id: 'deploy', icon: Rocket, label: 'Deploy' },
-          { id: 'history', icon: Clock, label: 'History' },
+          { id: 'history', icon: Clock, label: 'Sites' },
           { id: 'logs', icon: Eye, label: 'Logs' },
-          { id: 'env', icon: Key, label: 'Env Vars' },
+          { id: 'env', icon: Key, label: 'Env' },
           { id: 'tasks', icon: Zap, label: 'Tasks' },
         ] as const).map(tab => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded transition-all ${activeTab === tab.id
-              ? 'bg-cyan-500/20 text-indigo-600 dark:text-indigo-400'
-              : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-[#1a1a1a]'
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium rounded-lg whitespace-nowrap transition-all ${activeTab === tab.id
+              ? 'bg-zinc-900 text-white dark:bg-white dark:text-black shadow-sm'
+              : 'text-zinc-600 hover:text-zinc-900 hover:bg-black/[0.04] dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/[0.06]'
               }`}
           >
-            <tab.icon className="w-3.5 h-3.5" />
+            <tab.icon className="w-3 h-3" />
             {tab.label}
           </button>
         ))}
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-auto p-4">
+      <div className="flex-1 overflow-auto p-4 custom-scrollbar">
         {/* Deploy Tab */}
         {activeTab === 'deploy' && (
           <div className="space-y-4">
             {/* Credential Status (for external providers) */}
             {provider && provider.id !== 'brainary' && (
-              <div className={`p-4 rounded-lg border ${hasCredential(selectedProvider)
-                ? 'border-violet-500/30 bg-green-500/5'
-                : 'border-yellow-500/30 bg-yellow-500/5'
+              <div className={`p-3.5 rounded-xl border ${hasCredential(selectedProvider)
+                ? 'border-emerald-500/30 bg-emerald-500/[0.06]'
+                : 'border-amber-500/30 bg-amber-500/[0.06]'
                 }`}>
                 {hasCredential(selectedProvider) ? (
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="w-4 h-4 text-violet-600 dark:text-violet-400" />
-                    <div className="flex-1">
-                      <p className="text-xs font-medium text-violet-600 dark:text-violet-400">
-                        ✓ Connected{getCredentialUser(selectedProvider) ? ` as ${getCredentialUser(selectedProvider)}` : ''}
+                  <div className="flex items-center gap-2.5">
+                    <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                        Connected{getCredentialUser(selectedProvider) ? ` as ${getCredentialUser(selectedProvider)}` : ''}
                       </p>
-                      <p className="text-[10px] text-gray-500 mt-0.5">
+                      <p className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5">
                         Token encrypted on server · Ready to deploy
                       </p>
                     </div>
                     <button
                       onClick={() => fetchCredentials()}
-                      className="p-1.5 rounded hover:bg-[#2a2a2a] text-gray-500 hover:text-indigo-600 dark:text-indigo-400 transition-colors"
+                      className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 hover:bg-black/[0.05] dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/[0.08] transition-colors"
                       title="Refresh status"
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
@@ -776,14 +775,14 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
                   </div>
                 ) : (
                   <div>
-                    <div className="flex items-center gap-2 mb-2">
-                      <AlertCircle className="w-4 h-4 text-yellow-400" />
-                      <p className="text-xs font-medium text-yellow-400">
+                    <div className="flex items-center gap-2 mb-1">
+                      <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                      <p className="text-xs font-medium text-amber-700 dark:text-amber-400">
                         No token configured for {provider.name}
                       </p>
                     </div>
-                    <p className="text-[10px] text-gray-500 mb-2">
-                      Go to Deploy Credentials panel to securely add your {provider.name} token.
+                    <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
+                      Open the Credentials panel in the sidebar to securely save your {provider.name} token.
                     </p>
                   </div>
                 )}
@@ -791,28 +790,28 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
             )}
 
             {/* Project Settings */}
-            <div className="p-4 rounded-lg border border-[#1c1c1c] bg-slate-50 dark:bg-[#0d0d0d]">
-              <h3 className="text-xs font-semibold text-slate-900 dark:text-white mb-3">Project Settings</h3>
+            <div className="p-4 rounded-xl border border-black/[0.08] dark:border-white/[0.09] bg-zinc-50/70 dark:bg-[#070709]">
+              <h3 className="text-xs font-semibold text-zinc-900 dark:text-white mb-3">Project Settings</h3>
 
               <div className="space-y-3">
                 <div>
-                  <label className="block text-[10px] text-slate-500 dark:text-slate-400 mb-1">Project Name</label>
+                  <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">Project Slug / Name</label>
                   <input
                     type="text"
                     value={projectName}
                     onChange={(e) => setProjectName(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))}
                     maxLength={64}
-                    className="w-full px-3 py-2 rounded bg-slate-100 dark:bg-[#1a1a1a] border border-[#2a2a2a] text-slate-900 dark:text-white text-sm focus:border-indigo-500 focus:outline-none"
+                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-black border border-black/[0.12] dark:border-white/[0.12] text-zinc-900 dark:text-white text-xs focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-white/25 transition-all"
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label className="block text-[10px] text-slate-500 dark:text-slate-400 mb-1">Branch</label>
+                    <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">Branch</label>
                     <select
                       value={branch}
                       onChange={(e) => setBranch(e.target.value)}
-                      className="w-full px-3 py-2 rounded bg-slate-100 dark:bg-[#1a1a1a] border border-[#2a2a2a] text-slate-900 dark:text-white text-sm focus:border-indigo-500 focus:outline-none"
+                      className="w-full px-3 py-2 rounded-lg bg-white dark:bg-black border border-black/[0.12] dark:border-white/[0.12] text-zinc-900 dark:text-white text-xs focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-white/25"
                     >
                       <option value="main">main</option>
                       <option value="master">master</option>
@@ -820,33 +819,33 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-500 dark:text-slate-400 mb-1">Output Dir</label>
+                    <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">Output Dir</label>
                     <input
                       type="text"
                       value={outputDir}
                       onChange={(e) => setOutputDir(e.target.value)}
-                      className="w-full px-3 py-2 rounded bg-slate-100 dark:bg-[#1a1a1a] border border-[#2a2a2a] text-indigo-600 dark:text-indigo-400 text-sm font-mono focus:border-indigo-500 focus:outline-none"
+                      className="w-full px-3 py-2 rounded-lg bg-white dark:bg-black border border-black/[0.12] dark:border-white/[0.12] text-zinc-800 dark:text-zinc-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-white/25"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[10px] text-slate-500 dark:text-slate-400 mb-1">Build Command</label>
+                  <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">Build Command</label>
                   <input
                     type="text"
                     value={buildCommand}
                     onChange={(e) => setBuildCommand(e.target.value)}
-                    className="w-full px-3 py-2 rounded bg-slate-100 dark:bg-[#1a1a1a] border border-[#2a2a2a] text-orange-400 text-sm font-mono focus:border-indigo-500 focus:outline-none"
+                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-black border border-black/[0.12] dark:border-white/[0.12] text-zinc-800 dark:text-zinc-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-white/25"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] text-slate-500 dark:text-slate-400 mb-1">Install Command</label>
+                  <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">Install Command</label>
                   <input
                     type="text"
                     value={installCommand}
                     onChange={(e) => setInstallCommand(e.target.value)}
-                    className="w-full px-3 py-2 rounded bg-slate-100 dark:bg-[#1a1a1a] border border-[#2a2a2a] text-purple-400 text-sm font-mono focus:border-indigo-500 focus:outline-none"
+                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-black border border-black/[0.12] dark:border-white/[0.12] text-zinc-800 dark:text-zinc-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-white/25"
                   />
                 </div>
               </div>
@@ -854,43 +853,45 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
 
             {/* Deploy Result */}
             {deployResult && (
-              <div className={`p-4 rounded-lg border ${deployResult.success
-                ? 'border-violet-500/30 bg-green-500/10'
-                : 'border-red-500/30 bg-red-500/10'
+              <div className={`p-3.5 rounded-xl border ${deployResult.success
+                ? 'border-emerald-500/30 bg-emerald-500/[0.06]'
+                : 'border-rose-500/30 bg-rose-500/[0.06]'
                 }`}>
                 {deployResult.success ? (
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2 text-violet-600 dark:text-violet-400">
+                  <div className="space-y-2.5">
+                    <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
                       <CheckCircle className="w-4 h-4" />
-                      <span className="text-sm font-medium">Deployment Successful!</span>
+                      <span className="text-xs font-semibold">Deployment Successful</span>
                     </div>
-                    <div className="flex items-center gap-2 mt-2">
+                    <div className="flex items-center gap-1.5">
                       <input
                         type="text"
                         value={deployResult.url}
                         readOnly
-                        className="flex-1 px-3 py-2 rounded bg-white dark:bg-[#0a0a0a] border border-violet-500/30 text-slate-900 dark:text-white text-sm"
+                        className="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-black border border-emerald-500/30 text-zinc-900 dark:text-white text-xs font-mono"
                       />
                       <button
                         onClick={() => copyToClipboard(deployResult.url!)}
-                        className="p-2 rounded bg-green-500/20 text-violet-600 dark:text-violet-400 hover:bg-green-500/30 transition-colors"
+                        className="p-2 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/25 transition-colors"
+                        title="Copy URL"
                       >
-                        {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                        {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                       </button>
                       <a
                         href={deployResult.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-2 rounded bg-green-500/20 text-violet-600 dark:text-violet-400 hover:bg-green-500/30 transition-colors"
+                        className="p-2 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/25 transition-colors"
+                        title="Open live URL"
                       >
-                        <ExternalLink className="w-4 h-4" />
+                        <ExternalLink className="w-3.5 h-3.5" />
                       </a>
                     </div>
                   </div>
                 ) : (
-                  <div className="flex items-start gap-2 text-red-400">
+                  <div className="flex items-start gap-2 text-rose-700 dark:text-rose-400">
                     <XCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                    <span className="text-sm">{deployResult.error}</span>
+                    <span className="text-xs">{deployResult.error}</span>
                   </div>
                 )}
               </div>
@@ -901,16 +902,16 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
         {/* Logs Tab */}
         {activeTab === 'logs' && (
           <div className="h-full">
-            <div className="bg-slate-50 dark:bg-[#0d0d0d] rounded-lg border border-[#1c1c1c] p-4 h-full overflow-auto font-mono text-xs">
+            <div className="bg-zinc-50 dark:bg-[#070709] rounded-xl border border-black/[0.08] dark:border-white/[0.09] p-3.5 h-full overflow-auto font-mono text-[11px] custom-scrollbar">
               {deployLogs.length === 0 ? (
-                <p className="text-gray-500">No deployment logs yet. Start a deployment to see logs.</p>
+                <p className="text-zinc-500 dark:text-zinc-500">No deployment logs yet. Start a deployment to see live output.</p>
               ) : (
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   {deployLogs.map((log, index) => (
-                    <div key={index} className={`${log.includes('❌') ? 'text-red-400' :
-                      log.includes('✅') ? 'text-violet-600 dark:text-violet-400' :
-                        log.includes('🌐') ? 'text-indigo-600 dark:text-indigo-400' :
-                          'text-slate-700 dark:text-slate-300'
+                    <div key={index} className={`${log.includes('❌') ? 'text-rose-600 dark:text-rose-400' :
+                      log.includes('✅') ? 'text-emerald-700 dark:text-emerald-400' :
+                        log.includes('🌐') ? 'text-sky-700 dark:text-sky-400' :
+                          'text-zinc-700 dark:text-zinc-300'
                       }`}>
                       {log}
                     </div>
@@ -924,8 +925,8 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
         {/* Environment Variables Tab */}
         {activeTab === 'env' && (
           <div className="space-y-4">
-            <div className="p-4 rounded-lg border border-[#1c1c1c] bg-slate-50 dark:bg-[#0d0d0d]">
-              <h3 className="text-xs font-semibold text-slate-900 dark:text-white mb-3">Environment Variables</h3>
+            <div className="p-4 rounded-xl border border-black/[0.08] dark:border-white/[0.09] bg-zinc-50/70 dark:bg-[#070709]">
+              <h3 className="text-xs font-semibold text-zinc-900 dark:text-white mb-3">Environment Variables</h3>
 
               {/* Add new env var */}
               <div className="flex gap-2 mb-4">
@@ -934,19 +935,19 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
                   value={newEnvKey}
                   onChange={(e) => setNewEnvKey(e.target.value.toUpperCase())}
                   placeholder="KEY"
-                  className="flex-1 px-3 py-2 rounded bg-slate-100 dark:bg-[#1a1a1a] border border-[#2a2a2a] text-slate-900 dark:text-white text-sm font-mono focus:border-indigo-500 focus:outline-none"
+                  className="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-white dark:bg-black border border-black/[0.12] dark:border-white/[0.12] text-zinc-900 dark:text-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-white/25"
                 />
                 <input
                   type="text"
                   value={newEnvValue}
                   onChange={(e) => setNewEnvValue(e.target.value)}
                   placeholder="value"
-                  className="flex-1 px-3 py-2 rounded bg-slate-100 dark:bg-[#1a1a1a] border border-[#2a2a2a] text-slate-900 dark:text-white text-sm focus:border-indigo-500 focus:outline-none"
+                  className="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-white dark:bg-black border border-black/[0.12] dark:border-white/[0.12] text-zinc-900 dark:text-white text-xs focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-white/25"
                 />
                 <button
                   onClick={addEnvVar}
                   disabled={!newEnvKey.trim()}
-                  className="px-4 py-2 rounded bg-cyan-500 text-slate-900 dark:text-white text-sm font-medium hover:bg-cyan-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="px-3 py-2 rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                   Add
                 </button>
@@ -954,19 +955,19 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
 
               {/* Env vars list */}
               {envVars.length === 0 ? (
-                <p className="text-xs text-gray-500">No environment variables added yet.</p>
+                <p className="text-xs text-zinc-500 dark:text-zinc-500">No environment variables added yet.</p>
               ) : (
                 <div className="space-y-2">
                   {envVars.map((env, index) => (
-                    <div key={index} className="flex items-center gap-2 p-2 rounded bg-slate-100 dark:bg-[#1a1a1a]">
-                      <span className="text-indigo-600 dark:text-indigo-400 text-sm font-mono">{env.key}</span>
-                      <span className="text-gray-500">=</span>
-                      <span className="flex-1 text-slate-700 dark:text-slate-300 text-sm font-mono truncate">
+                    <div key={index} className="flex items-center gap-2 p-2.5 rounded-lg bg-white dark:bg-black border border-black/[0.08] dark:border-white/[0.09]">
+                      <span className="text-zinc-900 dark:text-white text-xs font-mono font-semibold">{env.key}</span>
+                      <span className="text-zinc-400">=</span>
+                      <span className="flex-1 text-zinc-600 dark:text-zinc-400 text-xs font-mono truncate">
                         {env.isSecret ? '••••••••' : env.value}
                       </span>
                       <button
                         onClick={() => removeEnvVar(index)}
-                        className="p-1 rounded hover:bg-red-500/20 text-slate-500 dark:text-slate-400 hover:text-red-400 transition-colors"
+                        className="p-1 rounded-md text-zinc-400 hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -982,12 +983,12 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
         {activeTab === 'history' && (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-300">
+              <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                 Live Deployed Sites ({myApps.length})
               </span>
               <button
                 onClick={fetchMyApps}
-                className="p-1.5 rounded hover:bg-[#2a2a2a] text-slate-400 hover:text-white transition-colors"
+                className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 hover:bg-black/[0.05] dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/[0.08] transition-colors"
                 title="Refresh"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
@@ -996,11 +997,11 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
 
             {loadingApps ? (
               <div className="py-10 flex justify-center">
-                <Loader2 className="w-5 h-5 animate-spin text-cyan-400" />
+                <Loader2 className="w-5 h-5 animate-spin text-zinc-500 dark:text-zinc-400" />
               </div>
             ) : myApps.length === 0 ? (
-              <div className="p-4 rounded-lg border border-[#1c1c1c] bg-slate-50 dark:bg-[#0d0d0d]">
-                <p className="text-xs text-gray-500 text-center py-6">
+              <div className="p-4 rounded-xl border border-black/[0.08] dark:border-white/[0.09] bg-zinc-50/70 dark:bg-[#070709]">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 text-center py-6">
                   No live sites deployed yet. Click Deploy to publish your project to a live brainary.io URL.
                 </p>
               </div>
@@ -1008,14 +1009,14 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
               myApps.map((app) => (
                 <div
                   key={app.id || app.slug}
-                  className="p-3.5 rounded-lg border border-[#1c1c1c] bg-slate-50 dark:bg-[#0d0d0d] space-y-2"
+                  className="p-3.5 rounded-xl border border-black/[0.08] dark:border-white/[0.09] bg-zinc-50/70 dark:bg-[#070709] space-y-2.5"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-white truncate">{app.name}</p>
-                      <p className="text-[10px] text-gray-500 font-mono truncate">{app.slug}</p>
+                      <p className="text-xs font-semibold text-zinc-900 dark:text-white truncate">{app.name}</p>
+                      <p className="text-[10px] text-zinc-500 dark:text-zinc-500 font-mono truncate">{app.slug}</p>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
+                    <span className="px-2 py-0.5 rounded-full text-[9px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 shrink-0">
                       LIVE · {app.viewCount || 0} views
                     </span>
                   </div>
@@ -1024,13 +1025,13 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
                       href={app.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 text-[11px] font-mono text-cyan-400 hover:underline truncate"
+                      className="flex-1 text-[11px] font-mono text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white hover:underline truncate"
                     >
                       {app.url}
                     </a>
                     <button
                       onClick={() => copyToClipboard(app.url)}
-                      className="p-1.5 rounded bg-[#1a1a1a] hover:bg-[#2a2a2a] text-slate-300"
+                      className="p-1.5 rounded-lg bg-white dark:bg-black border border-black/[0.08] dark:border-white/[0.09] text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white transition-colors"
                       title="Copy URL"
                     >
                       <Copy className="w-3.5 h-3.5" />
@@ -1039,14 +1040,14 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
                       href={app.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-1.5 rounded bg-[#1a1a1a] hover:bg-[#2a2a2a] text-emerald-400"
+                      className="p-1.5 rounded-lg bg-white dark:bg-black border border-black/[0.08] dark:border-white/[0.09] text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 transition-colors"
                       title="Open live site"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
                     <button
                       onClick={() => handleDeleteApp(app.slug)}
-                      className="p-1.5 rounded bg-[#1a1a1a] hover:bg-red-500/20 text-slate-400 hover:text-red-400"
+                      className="p-1.5 rounded-lg bg-white dark:bg-black border border-black/[0.08] dark:border-white/[0.09] text-zinc-500 hover:bg-rose-500/15 hover:text-rose-600 dark:text-zinc-400 dark:hover:text-rose-400 transition-colors"
                       title="Delete deployment"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -1060,7 +1061,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
 
         {/* Tasks Tab — Real Backend Tasks */}
         {activeTab === 'tasks' && (
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {[
               { id: 'build' as const, label: 'Validate & Minify Build', command: 'POST /api/canvas/build', icon: '🔨' },
               { id: 'test' as const, label: 'Generate Unit Tests (AI)', command: 'POST /api/ai/generate-tests', icon: '🧪' },
@@ -1070,19 +1071,19 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
                 key={task.id}
                 disabled={taskRunning !== null}
                 onClick={() => runDeployTask(task.id)}
-                className="w-full flex items-center gap-3 p-4 rounded-lg border border-[#1c1c1c] bg-slate-50 dark:bg-[#0d0d0d] hover:border-indigo-500/50 disabled:opacity-50 transition-all text-left group"
+                className="w-full flex items-center gap-3 p-3.5 rounded-xl border border-black/[0.08] dark:border-white/[0.09] bg-zinc-50/70 dark:bg-[#070709] hover:border-black/20 dark:hover:border-white/25 disabled:opacity-50 transition-all text-left group"
               >
-                <span className="text-xl">{task.icon}</span>
-                <div className="flex-1">
-                  <h4 className="text-sm font-medium text-slate-900 dark:text-white group-hover:text-indigo-600 dark:text-indigo-400 transition-colors">
+                <span className="text-lg">{task.icon}</span>
+                <div className="flex-1 min-w-0">
+                  <h4 className="text-xs font-semibold text-zinc-900 dark:text-white transition-colors">
                     {taskRunning === task.id ? `Running ${task.label}...` : task.label}
                   </h4>
-                  <p className="text-xs text-gray-500 font-mono">{task.command}</p>
+                  <p className="text-[11px] text-zinc-500 dark:text-zinc-500 font-mono truncate">{task.command}</p>
                 </div>
                 {taskRunning === task.id ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-cyan-400" />
+                  <Loader2 className="w-4 h-4 animate-spin text-zinc-500 dark:text-zinc-400" />
                 ) : (
-                  <Zap className="w-4 h-4 text-gray-500 group-hover:text-indigo-600 dark:text-indigo-400 transition-colors" />
+                  <Zap className="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-900 dark:text-zinc-500 dark:group-hover:text-white transition-colors" />
                 )}
               </button>
             ))}
@@ -1092,15 +1093,13 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
 
       {/* Deploy Button */}
       {activeTab === 'deploy' && (
-        <div className="p-4 border-t border-[#1c1c1c] bg-slate-50 dark:bg-[#0d0d0d]">
+        <div className="p-4 border-t border-black/[0.08] dark:border-white/[0.09] bg-zinc-50/80 dark:bg-[#070709]">
           <button
             onClick={handleDeploy}
             disabled={isDeploying || !hasCredential(selectedProvider)}
-            className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg font-medium text-sm transition-all ${isDeploying
-              ? 'bg-gray-600 text-slate-700 dark:text-slate-300 cursor-not-allowed'
-              : provider?.id === 'brainary'
-                ? 'bg-gradient-to-r from-cyan-500 to-purple-500 text-slate-900 dark:text-white hover:from-cyan-400 hover:to-purple-400'
-                : 'bg-cyan-500 text-slate-900 dark:text-white hover:bg-cyan-400'
+            className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs transition-all shadow-sm ${isDeploying || !hasCredential(selectedProvider)
+              ? 'bg-zinc-200 text-zinc-500 dark:bg-white/[0.08] dark:text-zinc-500 cursor-not-allowed'
+              : 'bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200'
               }`}
           >
             {isDeploying ? (

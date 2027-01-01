@@ -152,12 +152,12 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ onClose, onPreviewContent
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-white dark:bg-[#111]/95">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-white dark:bg-black text-zinc-900 dark:text-zinc-100">
       {/* Fixed Header */}
-      <div className="px-6 py-4 flex items-center justify-between shrink-0">
-        <h3 className="text-xs font-bold text-cyan-500/80 uppercase tracking-widest">Database Management</h3>
+      <div className="px-4 py-3.5 flex items-center justify-between shrink-0 border-b border-black/[0.08] dark:border-white/[0.09] bg-zinc-50/80 dark:bg-[#070709]">
+        <h3 className="text-xs font-semibold text-zinc-900 dark:text-white tracking-wide">Database Management</h3>
         {onClose && (
-          <button onClick={onClose} className="text-gray-600 hover:text-indigo-600 dark:text-indigo-400 transition-colors">
+          <button onClick={onClose} className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 hover:bg-black/[0.05] dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/[0.08] transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -166,40 +166,40 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ onClose, onPreviewContent
       </div>
 
       {/* Scrollable Content */}
-      <div className="flex-1 overflow-y-auto custom-scrollbar px-6 pb-6 space-y-4">
+      <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4">
         {/* Action Buttons */}
         <div className="grid grid-cols-2 gap-2">
           <button
             onClick={() => setShowCreate(!showCreate)}
-            className="py-2.5 bg-gradient-to-r from-cyan-600 to-emerald-600 text-slate-900 dark:text-white hover:from-cyan-500 hover:to-emerald-500 text-[10px] font-bold rounded-lg uppercase tracking-widest transition-all shadow-lg shadow-cyan-900/20"
+            className="py-2.5 bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200 text-xs font-semibold rounded-xl transition-all shadow-sm"
           >
             + New Database
           </button>
-          <button className="py-2.5 bg-black/30 border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:border-gray-600 text-[10px] font-bold rounded-lg uppercase tracking-widest transition-colors">
+          <button className="py-2.5 bg-zinc-50 dark:bg-[#070709] border border-black/[0.1] dark:border-white/[0.1] text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:border-black/25 dark:hover:border-white/25 text-xs font-semibold rounded-xl transition-colors">
             Import SQL
           </button>
         </div>
 
         {/* Create Database Form */}
         {showCreate && (
-          <div className="p-4 bg-black/30 border border-indigo-500/30 rounded-lg space-y-3">
-            <p className="text-[10px] font-bold text-cyan-500/80 uppercase tracking-wider">Create Database</p>
+          <div className="p-4 bg-zinc-50/70 dark:bg-[#070709] border border-black/[0.1] dark:border-white/[0.12] rounded-xl space-y-3">
+            <p className="text-xs font-semibold text-zinc-900 dark:text-white">Create Database</p>
             <div>
-              <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1 tracking-widest">Name</label>
+              <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">Name</label>
               <input
                 type="text"
                 value={newName}
                 onChange={e => setNewName(e.target.value)}
                 placeholder="my-database"
-                className="w-full p-2.5 text-xs border border-slate-200 dark:border-slate-800 bg-slate-400 dark:bg-black/50 text-slate-800 dark:text-slate-200 placeholder:text-gray-700 rounded-lg focus:ring-1 focus:ring-cyan-500/50 focus:border-indigo-500/50 outline-none transition-all"
+                className="w-full px-3 py-2 text-xs border border-black/[0.12] dark:border-white/[0.12] bg-white dark:bg-black text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-white/25 transition-all"
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1 tracking-widest">Type</label>
+              <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">Engine</label>
               <select
                 value={newType}
                 onChange={e => setNewType(e.target.value as 'sqlite' | 'postgres')}
-                className="w-full p-2.5 text-xs border border-slate-200 dark:border-slate-800 bg-slate-400 dark:bg-black/50 text-slate-800 dark:text-slate-200 rounded-lg focus:ring-1 focus:ring-cyan-500/50 focus:border-indigo-500/50 outline-none transition-all"
+                className="w-full px-3 py-2 text-xs border border-black/[0.12] dark:border-white/[0.12] bg-white dark:bg-black text-zinc-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-white/25 transition-all"
               >
                 <option value="sqlite">SQLite (Embedded)</option>
                 <option value="postgres">PostgreSQL</option>
@@ -209,13 +209,13 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ onClose, onPreviewContent
               <button
                 onClick={createDatabase}
                 disabled={loading || !newName.trim()}
-                className="flex-1 py-2 bg-gradient-to-r from-cyan-600 to-emerald-600 text-slate-900 dark:text-white text-[10px] font-bold rounded-lg uppercase tracking-widest disabled:from-gray-700 disabled:to-gray-700 disabled:text-gray-500 transition-all"
+                className="flex-1 py-2 bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200 text-xs font-semibold rounded-lg disabled:opacity-40 transition-all"
               >
                 {loading ? 'Creating...' : 'Create'}
               </button>
               <button
                 onClick={() => setShowCreate(false)}
-                className="px-4 py-2 bg-black/30 border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-[10px] font-bold rounded-lg uppercase tracking-widest hover:border-gray-600 transition-colors"
+                className="px-4 py-2 bg-white dark:bg-black border border-black/[0.1] dark:border-white/[0.1] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white text-xs font-medium rounded-lg transition-colors"
               >
                 Cancel
               </button>
@@ -223,66 +223,66 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ onClose, onPreviewContent
           </div>
         )}
 
-        {/* Database List */}
+        {/* SQL Query Box */}
         {browsingDb && (
-          <div className="p-3 bg-black/30 border border-indigo-500/30 rounded-lg space-y-2">
-            <p className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">SQL Query</p>
+          <div className="p-3.5 bg-zinc-50/70 dark:bg-[#070709] border border-black/[0.1] dark:border-white/[0.12] rounded-xl space-y-2.5">
+            <p className="text-[11px] font-semibold text-zinc-900 dark:text-white">SQL Query</p>
             <textarea
               value={queryText}
               onChange={e => setQueryText(e.target.value)}
               rows={3}
-              className="w-full bg-slate-400 dark:bg-black/50 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-mono rounded-lg px-2 py-1.5 focus:border-indigo-500/50 focus:outline-none resize-none"
+              className="w-full bg-white dark:bg-black border border-black/[0.12] dark:border-white/[0.12] text-zinc-900 dark:text-white text-xs font-mono rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-white/25 resize-none"
             />
             <button
               onClick={() => { const db = databases.find(d => d.id === browsingDb); if (db) runQuery(db); }}
               disabled={queryRunning || !queryText.trim()}
-              className="w-full py-2 bg-cyan-700 hover:bg-cyan-600 disabled:opacity-40 text-slate-900 dark:text-white text-[10px] font-bold rounded-lg uppercase tracking-widest transition-colors"
+              className="w-full py-2 bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200 disabled:opacity-40 text-xs font-semibold rounded-lg transition-colors"
             >
-              {queryRunning ? '⏳ Running...' : '▶ Run Query'}
+              {queryRunning ? 'Running...' : '▶ Run Query'}
             </button>
           </div>
         )}
 
         {/* Database List */}
         {loadingList ? (
-          <div className="p-4 bg-black/30 border border-slate-200 dark:border-slate-800 rounded-lg text-center py-10">
-            <div className="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-            <p className="text-[10px] text-gray-500 uppercase tracking-wider">Loading databases...</p>
+          <div className="p-4 bg-zinc-50/70 dark:bg-[#070709] border border-black/[0.08] dark:border-white/[0.09] rounded-xl text-center py-10">
+            <div className="w-6 h-6 border-2 border-zinc-900 dark:border-white border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+            <p className="text-xs text-zinc-500">Loading databases...</p>
           </div>
         ) : databases.length === 0 ? (
-          <div className="p-4 bg-black/30 border border-slate-200 dark:border-slate-800 rounded-lg text-center py-10">
-            <p className="text-gray-600 text-xl mb-2">🗄️</p>
-            <p className="text-[10px] text-gray-500 uppercase tracking-wider">No databases yet</p>
-            <p className="text-[10px] text-gray-700 mt-1">Create one to store your app data</p>
+          <div className="p-4 bg-zinc-50/70 dark:bg-[#070709] border border-black/[0.08] dark:border-white/[0.09] rounded-xl text-center py-10">
+            <p className="text-2xl mb-2">🗄️</p>
+            <p className="text-xs font-medium text-zinc-700 dark:text-zinc-300">No databases yet</p>
+            <p className="text-[11px] text-zinc-500 mt-1">Create one to store your app data</p>
           </div>
         ) : (
           databases.map(db => (
-            <div key={db.id} className="p-4 bg-black/30 border border-slate-200 dark:border-slate-800 rounded-lg hover:border-slate-300 dark:border-slate-700 transition-colors">
-              <div className="flex justify-between items-start mb-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-sm">{db.type === 'postgres' ? '🐘' : '📄'}</span>
+            <div key={db.id} className="p-3.5 bg-zinc-50/70 dark:bg-[#070709] border border-black/[0.08] dark:border-white/[0.09] rounded-xl hover:border-black/20 dark:hover:border-white/25 transition-colors">
+              <div className="flex justify-between items-start mb-2.5">
+                <div className="flex items-center gap-2.5">
+                  <span className="text-base">{db.type === 'postgres' ? '🐘' : '📄'}</span>
                   <div>
-                    <p className="text-xs font-bold text-slate-700 dark:text-slate-300">{db.name}</p>
-                    <p className="text-[10px] text-gray-600">{db.type.toUpperCase()} • {db.tables} tables • {db.size}</p>
+                    <p className="text-xs font-semibold text-zinc-900 dark:text-white">{db.name}</p>
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{db.type.toUpperCase()} · {db.tables} tables · {db.size}</p>
                   </div>
                 </div>
-                <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${db.status === 'active' ? 'text-emerald-400 bg-emerald-400/10' :
-                    db.status === 'stopped' ? 'text-yellow-400 bg-yellow-400/10' :
-                      'text-red-400 bg-red-400/10'
+                <span className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md ${db.status === 'active' ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-500/15' :
+                    db.status === 'stopped' ? 'text-amber-700 dark:text-amber-400 bg-amber-500/15' :
+                      'text-rose-700 dark:text-rose-400 bg-rose-500/15'
                   }`}>
                   {db.status}
                 </span>
               </div>
               <div className="flex gap-2">
-                <button onClick={() => openBrowse(db)} className="flex-1 py-1.5 bg-black/30 border border-slate-200 dark:border-slate-800 text-gray-500 hover:text-indigo-600 dark:text-indigo-400 hover:border-gray-600 text-[10px] font-bold rounded uppercase tracking-wider transition-colors">
+                <button onClick={() => openBrowse(db)} className="flex-1 py-1.5 bg-white dark:bg-black border border-black/[0.08] dark:border-white/[0.1] text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:border-black/25 dark:hover:border-white/25 text-[11px] font-medium rounded-lg transition-colors">
                   Browse
                 </button>
-                <button className="flex-1 py-1.5 bg-black/30 border border-slate-200 dark:border-slate-800 text-gray-500 hover:text-indigo-600 dark:text-indigo-400 hover:border-gray-600 text-[10px] font-bold rounded uppercase tracking-wider transition-colors">
+                <button className="flex-1 py-1.5 bg-white dark:bg-black border border-black/[0.08] dark:border-white/[0.1] text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:border-black/25 dark:hover:border-white/25 text-[11px] font-medium rounded-lg transition-colors">
                   Backup
                 </button>
                 <button
                   onClick={() => deleteDatabase(db.id)}
-                  className="py-1.5 px-3 bg-red-500/10 border border-red-500/20 text-red-400 hover:bg-red-500/20 text-[10px] font-bold rounded uppercase tracking-wider transition-colors"
+                  className="py-1.5 px-3 bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 text-[11px] font-semibold rounded-lg transition-colors"
                 >
                   ✕
                 </button>
@@ -292,16 +292,16 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ onClose, onPreviewContent
         )}
 
         {/* Info */}
-        <div className="p-4 bg-black/30 border border-slate-200 dark:border-slate-800 rounded-lg">
-          <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">Supported Engines</p>
+        <div className="p-3.5 bg-zinc-50/70 dark:bg-[#070709] border border-black/[0.08] dark:border-white/[0.09] rounded-xl">
+          <p className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">Supported Engines</p>
           <div className="flex gap-4">
             <div className="flex items-center gap-1.5">
               <span className="text-sm">📄</span>
-              <span className="text-[10px] text-gray-500">SQLite</span>
+              <span className="text-xs text-zinc-600 dark:text-zinc-400">SQLite</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="text-sm">🐘</span>
-              <span className="text-[10px] text-gray-500">PostgreSQL</span>
+              <span className="text-xs text-zinc-600 dark:text-zinc-400">PostgreSQL</span>
             </div>
           </div>
         </div>

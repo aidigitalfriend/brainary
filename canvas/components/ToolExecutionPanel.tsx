@@ -77,47 +77,47 @@ export interface ToolExecutionPanelProps {
 // ============================================================================
 
 const COLOR: Record<string, string> = {
-  amber:    'text-amber-400 border-amber-500/30 bg-amber-500/10',
-  green:    'text-violet-600 dark:text-violet-400 border-violet-500/30 bg-green-500/10',
-  purple:   'text-purple-400 border-purple-500/30 bg-purple-500/10',
-  cyan:     'text-indigo-600 dark:text-indigo-400 border-indigo-500/30 bg-cyan-500/10',
-  orange:   'text-orange-400 border-orange-500/30 bg-orange-500/10',
-  red:      'text-red-400 border-red-500/30 bg-red-500/10',
-  blue:     'text-blue-400 border-blue-500/30 bg-blue-500/10',
-  pink:     'text-pink-400 border-pink-500/30 bg-pink-500/10',
-  teal:     'text-teal-400 border-teal-500/30 bg-teal-500/10',
-  violet:   'text-violet-400 border-violet-500/30 bg-violet-500/10',
-  indigo:   'text-indigo-400 border-indigo-500/30 bg-indigo-500/10',
-  emerald:  'text-emerald-400 border-emerald-500/30 bg-emerald-500/10',
-  lime:     'text-lime-400 border-lime-500/30 bg-lime-500/10',
-  rose:     'text-rose-400 border-rose-500/30 bg-rose-500/10',
-  sky:      'text-sky-400 border-sky-500/30 bg-sky-500/10',
+  amber:    'text-amber-700 dark:text-amber-400 border-amber-500/25 bg-amber-500/10',
+  green:    'text-emerald-700 dark:text-emerald-400 border-emerald-500/25 bg-emerald-500/10',
+  purple:   'text-purple-700 dark:text-purple-400 border-purple-500/25 bg-purple-500/10',
+  cyan:     'text-cyan-700 dark:text-cyan-400 border-cyan-500/25 bg-cyan-500/10',
+  orange:   'text-orange-700 dark:text-orange-400 border-orange-500/25 bg-orange-500/10',
+  red:      'text-rose-700 dark:text-rose-400 border-rose-500/25 bg-rose-500/10',
+  blue:     'text-sky-700 dark:text-sky-400 border-sky-500/25 bg-sky-500/10',
+  pink:     'text-pink-700 dark:text-pink-400 border-pink-500/25 bg-pink-500/10',
+  teal:     'text-teal-700 dark:text-teal-400 border-teal-500/25 bg-teal-500/10',
+  violet:   'text-purple-700 dark:text-purple-400 border-purple-500/25 bg-purple-500/10',
+  indigo:   'text-sky-700 dark:text-sky-400 border-sky-500/25 bg-sky-500/10',
+  emerald:  'text-emerald-700 dark:text-emerald-400 border-emerald-500/25 bg-emerald-500/10',
+  lime:     'text-lime-700 dark:text-lime-400 border-lime-500/25 bg-lime-500/10',
+  rose:     'text-rose-700 dark:text-rose-400 border-rose-500/25 bg-rose-500/10',
+  sky:      'text-sky-700 dark:text-sky-400 border-sky-500/25 bg-sky-500/10',
 };
 
 const SOLID_BG: Record<string, string> = {
-  amber: 'bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500',
-  green: 'bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500',
-  purple: 'bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500',
-  cyan: 'bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500',
-  orange: 'bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-500 hover:to-red-500',
-  red: 'bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500',
-  blue: 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500',
-  pink: 'bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500',
-  teal: 'bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500',
-  violet: 'bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500',
-  indigo: 'bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500',
-  emerald: 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500',
-  lime: 'bg-gradient-to-r from-lime-600 to-green-600 hover:from-lime-500 hover:to-green-500',
-  rose: 'bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500',
-  sky: 'bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500',
+  amber: 'bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black',
+  green: 'bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black',
+  purple: 'bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black',
+  cyan: 'bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black',
+  orange: 'bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black',
+  red: 'bg-rose-600 hover:bg-rose-500 text-white',
+  blue: 'bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black',
+  pink: 'bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black',
+  teal: 'bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black',
+  violet: 'bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black',
+  indigo: 'bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black',
+  emerald: 'bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black',
+  lime: 'bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black',
+  rose: 'bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black',
+  sky: 'bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black',
 };
 
 const TITLE_COLOR: Record<string, string> = {
-  amber: 'text-amber-500/80', green: 'text-green-500/80', purple: 'text-purple-500/80',
-  cyan: 'text-cyan-500/80', orange: 'text-orange-500/80', red: 'text-red-500/80',
-  blue: 'text-blue-500/80', pink: 'text-pink-500/80', teal: 'text-teal-500/80',
-  violet: 'text-violet-500/80', indigo: 'text-indigo-500/80', emerald: 'text-emerald-500/80',
-  lime: 'text-lime-500/80', rose: 'text-rose-500/80', sky: 'text-sky-500/80',
+  amber: 'text-amber-700 dark:text-amber-400', green: 'text-emerald-700 dark:text-emerald-400', purple: 'text-purple-700 dark:text-purple-400',
+  cyan: 'text-cyan-700 dark:text-cyan-400', orange: 'text-orange-700 dark:text-orange-400', red: 'text-rose-700 dark:text-rose-400',
+  blue: 'text-sky-700 dark:text-sky-400', pink: 'text-pink-700 dark:text-pink-400', teal: 'text-teal-700 dark:text-teal-400',
+  violet: 'text-purple-700 dark:text-purple-400', indigo: 'text-sky-700 dark:text-sky-400', emerald: 'text-emerald-700 dark:text-emerald-400',
+  lime: 'text-lime-700 dark:text-lime-400', rose: 'text-rose-700 dark:text-rose-400', sky: 'text-sky-700 dark:text-sky-400',
 };
 
 // ============================================================================
@@ -341,58 +341,58 @@ const ToolExecutionPanel: React.FC<ToolExecutionPanelProps> = ({
   // ========================================================================
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-white dark:bg-[#111]/95">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-white dark:bg-black text-zinc-900 dark:text-zinc-100 relative">
       {/* Header */}
-      <div className="px-5 py-3 flex items-center justify-between shrink-0 border-b border-slate-200 dark:border-slate-800/50">
-        <div className="flex items-center gap-3 min-w-0">
-          <div>
-            <h3 className={`text-xs font-bold ${titleColor} uppercase tracking-widest`}>
+      <div className="px-4 py-3 flex items-center justify-between shrink-0 border-b border-black/[0.08] dark:border-white/[0.09] bg-zinc-50/80 dark:bg-[#070709] gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="min-w-0">
+            <h3 className={`text-xs font-semibold ${titleColor} uppercase tracking-wider truncate`}>
               {categoryTitle}
             </h3>
-            <p className="text-[10px] text-gray-600 mt-0.5">{categorySubtitle}</p>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">{categorySubtitle}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           {/* Tab navigation */}
-          <div className="flex gap-1 bg-black/30 rounded-lg p-0.5 border border-slate-200 dark:border-slate-800/50">
+          <div className="flex gap-0.5 bg-zinc-200/70 dark:bg-black rounded-lg p-0.5 border border-black/[0.08] dark:border-white/[0.09]">
             <button
               onClick={() => { setView('tools'); setCurrentResult(null); }}
-              className={`px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider rounded-md transition-all ${
-                view === 'tools' ? 'bg-slate-200 dark:bg-white/10 text-slate-900 dark:text-white' : 'text-gray-500 hover:text-slate-700 dark:text-slate-300'
+              className={`px-2 py-1 text-[10px] font-semibold rounded-md transition-all ${
+                view === 'tools' ? 'bg-white text-zinc-900 shadow-sm dark:bg-white dark:text-black' : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
               }`}
             >Tools</button>
             {activeTool && (
               <button
                 onClick={() => setView('form')}
-                className={`px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider rounded-md transition-all ${
-                  view === 'form' ? 'bg-slate-200 dark:bg-white/10 text-slate-900 dark:text-white' : 'text-gray-500 hover:text-slate-700 dark:text-slate-300'
+                className={`px-2 py-1 text-[10px] font-semibold rounded-md transition-all ${
+                  view === 'form' ? 'bg-white text-zinc-900 shadow-sm dark:bg-white dark:text-black' : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
                 }`}
               >Input</button>
             )}
             {currentResult && (
               <button
                 onClick={() => setView('output')}
-                className={`px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider rounded-md transition-all ${
-                  view === 'output' ? 'bg-slate-200 dark:bg-white/10 text-slate-900 dark:text-white' : 'text-gray-500 hover:text-slate-700 dark:text-slate-300'
+                className={`px-2 py-1 text-[10px] font-semibold rounded-md transition-all ${
+                  view === 'output' ? 'bg-white text-zinc-900 shadow-sm dark:bg-white dark:text-black' : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
                 }`}
               >Output</button>
             )}
             <button
               onClick={() => setView('history')}
-              className={`px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider rounded-md transition-all relative ${
-                view === 'history' ? 'bg-slate-200 dark:bg-white/10 text-slate-900 dark:text-white' : 'text-gray-500 hover:text-slate-700 dark:text-slate-300'
+              className={`px-2 py-1 text-[10px] font-semibold rounded-md transition-all relative ${
+                view === 'history' ? 'bg-white text-zinc-900 shadow-sm dark:bg-white dark:text-black' : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
               }`}
             >
-              History
+              Log
               {history.length > 0 && (
-                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-cyan-500 text-[7px] font-bold text-black rounded-full flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-zinc-900 text-white dark:bg-white dark:text-black text-[8px] font-bold rounded-full flex items-center justify-center">
                   {history.length > 99 ? '99+' : history.length}
                 </span>
               )}
             </button>
           </div>
           {onClose && (
-            <button onClick={onClose} className="text-gray-600 hover:text-slate-900 dark:hover:text-white transition-colors p-1" title="Close">
+            <button onClick={onClose} className="text-zinc-500 hover:text-zinc-900 hover:bg-black/[0.05] dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/[0.08] rounded-lg transition-colors p-1.5" title="Close">
               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -403,19 +403,19 @@ const ToolExecutionPanel: React.FC<ToolExecutionPanelProps> = ({
 
       {/* Copy feedback toast */}
       {copyFeedback && (
-        <div className="absolute top-12 right-4 z-50 bg-emerald-500/90 text-slate-900 dark:text-white text-[10px] font-bold px-3 py-1.5 rounded-lg shadow-lg animate-pulse">
+        <div className="absolute top-14 right-4 z-50 bg-emerald-600 text-white text-[11px] font-semibold px-3 py-1.5 rounded-lg shadow-lg">
           {copyFeedback}
         </div>
       )}
 
       {/* Content area */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto custom-scrollbar">
         {/* ═══ TOOLS LIST VIEW ═══ */}
         {view === 'tools' && (
           <div className="px-4 pb-6 pt-3">
             {/* Search */}
             <div className="relative mb-3">
-              <svg xmlns="http://www.w3.org/2000/svg" className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg xmlns="http://www.w3.org/2000/svg" className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400 dark:text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
               <input
@@ -423,7 +423,7 @@ const ToolExecutionPanel: React.FC<ToolExecutionPanelProps> = ({
                 placeholder="Search tools..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="w-full bg-slate-300 dark:bg-black/40 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs rounded-lg pl-9 pr-3 py-2 focus:border-gray-600 focus:outline-none placeholder-gray-700"
+                className="w-full bg-zinc-50 dark:bg-[#070709] border border-black/[0.1] dark:border-white/[0.1] text-zinc-900 dark:text-white text-xs rounded-xl pl-9 pr-3 py-2 focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-white/25 placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
               />
             </div>
 
@@ -432,27 +432,27 @@ const ToolExecutionPanel: React.FC<ToolExecutionPanelProps> = ({
                 <button
                   key={tool.id}
                   onClick={() => selectTool(tool.id)}
-                  className="w-full text-left p-3.5 bg-black/30 hover:bg-black/50 border border-slate-200 dark:border-slate-800 hover:border-gray-600 rounded-lg transition-all group"
+                  className="w-full text-left p-3.5 bg-zinc-50/70 hover:bg-zinc-100/80 dark:bg-[#070709] dark:hover:bg-[#0c0c0f] border border-black/[0.08] hover:border-black/20 dark:border-white/[0.09] dark:hover:border-white/25 rounded-xl transition-all group"
                 >
                   <div className="flex items-start gap-3">
-                    <span className="text-xl mt-0.5 shrink-0">{tool.icon}</span>
+                    <span className="text-lg mt-0.5 shrink-0">{tool.icon}</span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-bold text-slate-800 dark:text-slate-200 group-hover:text-white">{tool.label}</span>
-                        <span className={`text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${COLOR[tool.color] || COLOR.cyan}`}>
+                        <span className="text-xs font-semibold text-zinc-900 dark:text-white">{tool.label}</span>
+                        <span className={`text-[9px] font-mono font-medium px-1.5 py-0.5 rounded-md border ${COLOR[tool.color] || COLOR.cyan}`}>
                           {tool.id}
                         </span>
                       </div>
-                      <p className="text-[10px] text-gray-500 mt-1 leading-relaxed">{tool.desc}</p>
+                      <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-1 leading-relaxed">{tool.desc}</p>
                     </div>
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-gray-700 group-hover:text-white shrink-0 mt-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-zinc-400 group-hover:text-zinc-900 dark:text-zinc-600 dark:group-hover:text-white shrink-0 mt-1 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                     </svg>
                   </div>
                 </button>
               ))}
               {filteredTools.length === 0 && (
-                <div className="text-center py-8 text-gray-600 text-xs">No tools matching "{searchQuery}"</div>
+                <div className="text-center py-8 text-zinc-500 text-xs">No tools matching "{searchQuery}"</div>
               )}
             </div>
           </div>
@@ -462,33 +462,33 @@ const ToolExecutionPanel: React.FC<ToolExecutionPanelProps> = ({
         {view === 'form' && activeTool && (
           <div className="px-4 pb-6 pt-3 space-y-4">
             {/* Tool header */}
-            <div className="p-3.5 bg-black/30 border border-slate-200 dark:border-slate-800 rounded-lg">
-              <div className="flex items-center gap-2 mb-1">
+            <div className="p-3.5 bg-zinc-50/70 dark:bg-[#070709] border border-black/[0.08] dark:border-white/[0.09] rounded-xl">
+              <div className="flex items-center gap-2 mb-1 flex-wrap">
                 <span className="text-lg">{activeTool.icon}</span>
-                <span className="text-sm font-bold text-slate-900 dark:text-white">{activeTool.label}</span>
-                <span className={`text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${COLOR[activeTool.color] || COLOR.cyan}`}>
+                <span className="text-xs font-semibold text-zinc-900 dark:text-white">{activeTool.label}</span>
+                <span className={`text-[9px] font-mono font-medium px-1.5 py-0.5 rounded-md border ${COLOR[activeTool.color] || COLOR.cyan}`}>
                   {activeTool.id}
                 </span>
               </div>
-              <p className="text-[10px] text-gray-500 leading-relaxed">{activeTool.desc}</p>
+              <p className="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">{activeTool.desc}</p>
             </div>
 
             {/* Dynamic form fields */}
             {activeTool.fields.map(field => (
               <div key={field.key}>
-                <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1.5">
+                <label className="block text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                   {field.label}
-                  {field.required && <span className="text-red-400 ml-1">*</span>}
+                  {field.required && <span className="text-rose-500 ml-1">*</span>}
                 </label>
                 {field.helperText && (
-                  <p className="text-[9px] text-gray-600 mb-1.5">{field.helperText}</p>
+                  <p className="text-[10px] text-zinc-500 dark:text-zinc-400 mb-1.5">{field.helperText}</p>
                 )}
 
                 {field.type === 'select' && (
                   <select
                     value={values[field.key] ?? ''}
                     onChange={e => setValues(p => ({ ...p, [field.key]: e.target.value }))}
-                    className="w-full bg-slate-400 dark:bg-black/50 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs rounded-lg px-3 py-2 focus:border-gray-500 focus:outline-none"
+                    className="w-full bg-white dark:bg-[#070709] border border-black/[0.12] dark:border-white/[0.12] text-zinc-900 dark:text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-white/25"
                   >
                     {field.options?.map(o => <option key={o} value={o}>{o}</option>)}
                   </select>
@@ -500,7 +500,7 @@ const ToolExecutionPanel: React.FC<ToolExecutionPanelProps> = ({
                     placeholder={field.placeholder || ''}
                     value={values[field.key] ?? ''}
                     onChange={e => setValues(p => ({ ...p, [field.key]: e.target.value }))}
-                    className="w-full bg-slate-400 dark:bg-black/50 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs rounded-lg px-3 py-2 focus:border-gray-500 focus:outline-none"
+                    className="w-full bg-white dark:bg-[#070709] border border-black/[0.12] dark:border-white/[0.12] text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 text-xs rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-white/25"
                   />
                 )}
 
@@ -510,7 +510,7 @@ const ToolExecutionPanel: React.FC<ToolExecutionPanelProps> = ({
                     placeholder={field.placeholder || ''}
                     value={values[field.key] ?? ''}
                     onChange={e => setValues(p => ({ ...p, [field.key]: e.target.value }))}
-                    className="w-full bg-slate-400 dark:bg-black/50 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-mono rounded-lg px-3 py-2 focus:border-gray-500 focus:outline-none resize-y"
+                    className="w-full bg-white dark:bg-[#070709] border border-black/[0.12] dark:border-white/[0.12] text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 text-xs font-mono rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-white/25 resize-y"
                     style={{ minHeight: '80px' }}
                   />
                 )}
@@ -521,7 +521,7 @@ const ToolExecutionPanel: React.FC<ToolExecutionPanelProps> = ({
                     placeholder={field.placeholder || '{\n  "key": "value"\n}'}
                     value={values[field.key] ?? ''}
                     onChange={e => setValues(p => ({ ...p, [field.key]: e.target.value }))}
-                    className="w-full bg-slate-400 dark:bg-black/50 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-mono rounded-lg px-3 py-2 focus:border-gray-500 focus:outline-none resize-y"
+                    className="w-full bg-white dark:bg-[#070709] border border-black/[0.12] dark:border-white/[0.12] text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 text-xs font-mono rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-white/25 resize-y"
                     style={{ minHeight: '100px' }}
                   />
                 )}
@@ -535,19 +535,19 @@ const ToolExecutionPanel: React.FC<ToolExecutionPanelProps> = ({
                     placeholder={field.placeholder || ''}
                     value={values[field.key] ?? ''}
                     onChange={e => setValues(p => ({ ...p, [field.key]: e.target.value === '' ? '' : Number(e.target.value) }))}
-                    className="w-full bg-slate-400 dark:bg-black/50 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs rounded-lg px-3 py-2 focus:border-gray-500 focus:outline-none"
+                    className="w-full bg-white dark:bg-[#070709] border border-black/[0.12] dark:border-white/[0.12] text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 text-xs rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-white/25"
                   />
                 )}
 
                 {field.type === 'checkbox' && (
-                  <label className="flex items-center gap-2 cursor-pointer">
+                  <label className="flex items-center gap-2.5 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={!!values[field.key]}
                       onChange={e => setValues(p => ({ ...p, [field.key]: e.target.checked }))}
-                      className="w-4 h-4 rounded border-gray-600 bg-slate-400 dark:bg-black/50 text-cyan-500 focus:ring-0"
+                      className="w-4 h-4 rounded border-black/20 dark:border-white/20 bg-white dark:bg-black text-zinc-900 dark:text-white focus:ring-0"
                     />
-                    <span className="text-xs text-slate-500 dark:text-slate-400">{field.placeholder || 'Enable'}</span>
+                    <span className="text-xs text-zinc-600 dark:text-zinc-400">{field.placeholder || 'Enable'}</span>
                   </label>
                 )}
 
@@ -560,9 +560,9 @@ const ToolExecutionPanel: React.FC<ToolExecutionPanelProps> = ({
                       step={field.step || 1}
                       value={values[field.key] ?? field.default ?? 50}
                       onChange={e => setValues(p => ({ ...p, [field.key]: Number(e.target.value) }))}
-                      className="flex-1 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer"
+                      className="flex-1 h-1.5 bg-zinc-200 dark:bg-white/15 rounded-lg appearance-none cursor-pointer accent-zinc-900 dark:accent-white"
                     />
-                    <span className="text-xs text-slate-500 dark:text-slate-400 font-mono w-12 text-right">{values[field.key] ?? field.default ?? 50}</span>
+                    <span className="text-xs text-zinc-700 dark:text-zinc-300 font-mono w-12 text-right">{values[field.key] ?? field.default ?? 50}</span>
                   </div>
                 )}
               </div>
@@ -570,21 +570,21 @@ const ToolExecutionPanel: React.FC<ToolExecutionPanelProps> = ({
 
             {/* Confirmation dialog for dangerous tools */}
             {showConfirm && (
-              <div className="border border-red-500/40 bg-red-500/10 rounded-lg p-3 space-y-2">
-                <p className="text-xs text-red-400 font-bold">⚠️ Confirm Execution</p>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400">
-                  <span className="text-red-300 font-semibold">{activeTool.label}</span> is a destructive/sensitive operation. Are you sure?
+              <div className="border border-rose-500/35 bg-rose-500/[0.06] rounded-xl p-3.5 space-y-2.5">
+                <p className="text-xs text-rose-700 dark:text-rose-400 font-semibold">Confirm Execution</p>
+                <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
+                  <span className="text-rose-700 dark:text-rose-300 font-semibold">{activeTool.label}</span> is a destructive/sensitive operation. Are you sure?
                 </p>
                 <div className="flex gap-2">
                   <button
                     onClick={() => executeTool(true)}
-                    className="flex-1 py-2 bg-red-600 hover:bg-red-500 text-slate-900 dark:text-white text-[10px] font-bold rounded-lg uppercase tracking-wider"
+                    className="flex-1 py-2 bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-semibold rounded-lg"
                   >
                     Confirm & Execute
                   </button>
                   <button
                     onClick={() => setShowConfirm(false)}
-                    className="flex-1 py-2 bg-slate-200 dark:bg-slate-700 hover:bg-gray-600 text-slate-700 dark:text-slate-300 text-[10px] font-bold rounded-lg uppercase tracking-wider"
+                    className="flex-1 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 dark:bg-white/[0.08] dark:hover:bg-white/[0.14] dark:text-zinc-200 text-[11px] font-semibold rounded-lg"
                   >
                     Cancel
                   </button>
@@ -596,7 +596,7 @@ const ToolExecutionPanel: React.FC<ToolExecutionPanelProps> = ({
             <button
               onClick={() => executeTool()}
               disabled={isExecuting}
-              className={`w-full py-3 ${solidBg} disabled:opacity-40 disabled:cursor-not-allowed text-slate-900 dark:text-white text-xs font-bold rounded-lg uppercase tracking-widest transition-all shadow-lg flex items-center justify-center gap-2`}
+              className={`w-full py-2.5 ${solidBg} disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold rounded-xl transition-all shadow-sm flex items-center justify-center gap-2`}
             >
               {isExecuting ? (
                 <>
@@ -612,14 +612,14 @@ const ToolExecutionPanel: React.FC<ToolExecutionPanelProps> = ({
             </button>
 
             {/* Additional context for AI agent */}
-            <div className="border-t border-slate-200 dark:border-slate-800/50 pt-3">
-              <p className="text-[9px] text-gray-600 mb-2 uppercase tracking-wider font-bold">Additional Context (Optional)</p>
+            <div className="border-t border-black/[0.08] dark:border-white/[0.09] pt-3">
+              <p className="text-[10px] text-zinc-500 dark:text-zinc-400 mb-1.5 uppercase tracking-wider font-semibold">Additional Context (Optional)</p>
               <textarea
                 rows={2}
                 placeholder="Add extra instructions for the AI agent..."
                 value={values._additionalContext ?? ''}
                 onChange={e => setValues(p => ({ ...p, _additionalContext: e.target.value }))}
-                className="w-full bg-black/30 border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-[10px] rounded-lg px-3 py-2 focus:border-gray-600 focus:outline-none resize-none"
+                className="w-full bg-zinc-50 dark:bg-[#070709] border border-black/[0.1] dark:border-white/[0.1] text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 text-xs rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-white/25 resize-none"
               />
             </div>
           </div>
@@ -629,73 +629,48 @@ const ToolExecutionPanel: React.FC<ToolExecutionPanelProps> = ({
         {view === 'output' && currentResult && (
           <div className="px-4 pb-6 pt-3 space-y-3" ref={outputRef}>
             {/* Status bar */}
-            <div className={`flex items-center justify-between p-3 rounded-lg border ${
+            <div className={`flex items-center justify-between p-3 rounded-xl border ${
               currentResult.success
-                ? 'bg-emerald-500/10 border-emerald-500/30'
-                : 'bg-red-500/10 border-red-500/30'
+                ? 'bg-emerald-500/[0.06] border-emerald-500/30'
+                : 'bg-rose-500/[0.06] border-rose-500/30'
             }`}>
               <div className="flex items-center gap-2">
                 <span className="text-lg">{currentResult.toolIcon}</span>
                 <div>
-                  <span className={`text-xs font-bold ${currentResult.success ? 'text-emerald-400' : 'text-red-400'}`}>
-                    {currentResult.success ? '✓ Completed' : '✗ Failed'}
+                  <span className={`text-xs font-semibold ${currentResult.success ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
+                    {currentResult.success ? 'Completed' : 'Failed'}
                   </span>
-                  <span className="text-[10px] text-gray-500 ml-2">
+                  <span className="text-[10px] text-zinc-500 dark:text-zinc-400 ml-2 font-mono">
                     {currentResult.executionMs}ms
                   </span>
                 </div>
               </div>
-              <span className="text-[9px] text-gray-600 font-mono">
+              <span className="text-[10px] text-zinc-500 dark:text-zinc-500 font-mono">
                 {new Date(currentResult.timestamp).toLocaleTimeString()}
               </span>
             </div>
 
             {/* Action buttons */}
-            <div className="flex gap-2 flex-wrap">
-              <button
-                onClick={() => copyResult(currentResult.result)}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-300 dark:bg-black/40 border border-slate-300 dark:border-slate-700 hover:border-gray-500 text-[10px] text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-lg transition-all font-bold uppercase tracking-wider"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                </svg>
-                Copy
-              </button>
-              <button
-                onClick={() => downloadResult(currentResult.result, `${currentResult.tool}-${Date.now()}.json`)}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-300 dark:bg-black/40 border border-slate-300 dark:border-slate-700 hover:border-gray-500 text-[10px] text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-lg transition-all font-bold uppercase tracking-wider"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                </svg>
-                Download
-              </button>
-              <button
-                onClick={() => shareResult(currentResult)}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-300 dark:bg-black/40 border border-slate-300 dark:border-slate-700 hover:border-gray-500 text-[10px] text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-lg transition-all font-bold uppercase tracking-wider"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-                </svg>
-                Share
-              </button>
-              <button
-                onClick={() => rerunFromHistory(currentResult)}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-300 dark:bg-black/40 border border-slate-300 dark:border-slate-700 hover:border-gray-500 text-[10px] text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-lg transition-all font-bold uppercase tracking-wider"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-                Re-run
-              </button>
+            <div className="flex gap-1.5 flex-wrap">
+              {[
+                { label: 'Copy', onClick: () => copyResult(currentResult.result) },
+                { label: 'Download', onClick: () => downloadResult(currentResult.result, `${currentResult.tool}-${Date.now()}.json`) },
+                { label: 'Share', onClick: () => shareResult(currentResult) },
+                { label: 'Re-run', onClick: () => rerunFromHistory(currentResult) },
+              ].map(btn => (
+                <button
+                  key={btn.label}
+                  onClick={btn.onClick}
+                  className="px-2.5 py-1.5 bg-zinc-50 dark:bg-[#070709] border border-black/[0.1] dark:border-white/[0.1] hover:border-black/25 dark:hover:border-white/25 text-[11px] text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white rounded-lg transition-all font-medium"
+                >
+                  {btn.label}
+                </button>
+              ))}
               {typeof currentResult.result === 'string' && currentResult.result.includes('<') && (
                 <button
                   onClick={() => downloadResult(currentResult.result, `${currentResult.tool}-${Date.now()}.html`)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-300 dark:bg-black/40 border border-slate-300 dark:border-slate-700 hover:border-gray-500 text-[10px] text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-lg transition-all font-bold uppercase tracking-wider"
+                  className="px-2.5 py-1.5 bg-zinc-50 dark:bg-[#070709] border border-black/[0.1] dark:border-white/[0.1] hover:border-black/25 dark:hover:border-white/25 text-[11px] text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white rounded-lg transition-all font-medium"
                 >
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-                  </svg>
                   Export HTML
                 </button>
               )}
@@ -703,28 +678,28 @@ const ToolExecutionPanel: React.FC<ToolExecutionPanelProps> = ({
 
             {/* Input summary */}
             <details className="group">
-              <summary className="text-[10px] text-gray-500 font-bold uppercase tracking-wider cursor-pointer hover:text-slate-700 dark:text-slate-300 transition-colors flex items-center gap-1.5">
+              <summary className="text-[11px] text-zinc-600 dark:text-zinc-400 font-semibold cursor-pointer hover:text-zinc-900 dark:hover:text-white transition-colors flex items-center gap-1.5">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 transition-transform group-open:rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                 </svg>
                 Input Parameters
               </summary>
-              <div className="mt-2 p-3 bg-black/30 border border-slate-200 dark:border-slate-800 rounded-lg">
-                <pre className="text-[10px] text-slate-500 dark:text-slate-400 font-mono whitespace-pre-wrap break-all">
+              <div className="mt-2 p-3 bg-zinc-50 dark:bg-[#070709] border border-black/[0.08] dark:border-white/[0.09] rounded-xl">
+                <pre className="text-[11px] text-zinc-700 dark:text-zinc-300 font-mono whitespace-pre-wrap break-all">
                   {JSON.stringify(currentResult.input, null, 2)}
                 </pre>
               </div>
             </details>
 
             {/* Result output */}
-            <div className="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
-              <div className="bg-slate-300 dark:bg-black/40 px-3 py-2 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Output</span>
-                <span className="text-[9px] text-gray-600 font-mono">
+            <div className="border border-black/[0.08] dark:border-white/[0.09] rounded-xl overflow-hidden bg-white dark:bg-[#070709]">
+              <div className="bg-zinc-50 dark:bg-black px-3 py-2 border-b border-black/[0.08] dark:border-white/[0.09] flex items-center justify-between">
+                <span className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 uppercase tracking-wider">Output</span>
+                <span className="text-[10px] text-zinc-500 font-mono">
                   {typeof currentResult.result === 'string' ? `${currentResult.result.length} chars` : 'JSON'}
                 </span>
               </div>
-              <div className="p-3 max-h-[400px] overflow-y-auto">
+              <div className="p-3 max-h-[400px] overflow-y-auto custom-scrollbar">
                 {activeTool?.renderOutput ? (
                   activeTool.renderOutput(currentResult.result)
                 ) : (
@@ -735,9 +710,9 @@ const ToolExecutionPanel: React.FC<ToolExecutionPanelProps> = ({
 
             {/* Side effects */}
             {currentResult.sideEffects && (
-              <div className="p-3 bg-blue-500/10 border border-blue-500/30 rounded-lg">
-                <span className="text-[10px] font-bold text-blue-400 uppercase tracking-wider">Side Effects</span>
-                <pre className="text-[10px] text-slate-500 dark:text-slate-400 font-mono mt-1 whitespace-pre-wrap">
+              <div className="p-3 bg-sky-500/[0.06] border border-sky-500/25 rounded-xl">
+                <span className="text-[10px] font-semibold text-sky-700 dark:text-sky-400 uppercase tracking-wider">Side Effects</span>
+                <pre className="text-[11px] text-zinc-700 dark:text-zinc-300 font-mono mt-1 whitespace-pre-wrap">
                   {JSON.stringify(currentResult.sideEffects, null, 2)}
                 </pre>
               </div>
@@ -750,12 +725,12 @@ const ToolExecutionPanel: React.FC<ToolExecutionPanelProps> = ({
           <div className="px-4 pb-6 pt-3">
             {history.length > 0 && (
               <div className="flex items-center justify-between mb-3">
-                <span className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">
+                <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-semibold">
                   {history.length} execution{history.length !== 1 ? 's' : ''}
                 </span>
                 <button
                   onClick={clearHistory}
-                  className="text-[9px] text-red-400/70 hover:text-red-400 font-bold uppercase tracking-wider transition-colors"
+                  className="text-[11px] text-rose-600 dark:text-rose-400 hover:underline font-medium transition-colors"
                 >
                   Clear All
                 </button>
@@ -764,61 +739,52 @@ const ToolExecutionPanel: React.FC<ToolExecutionPanelProps> = ({
 
             <div className="space-y-2">
               {history.map(record => (
-                <div key={record.id} className="p-3 bg-black/30 border border-slate-200 dark:border-slate-800 rounded-lg hover:border-slate-300 dark:border-slate-700 transition-all group">
-                  <div className="flex items-start gap-3">
-                    <span className="text-lg shrink-0">{record.toolIcon}</span>
+                <div key={record.id} className="p-3 bg-zinc-50/70 dark:bg-[#070709] border border-black/[0.08] dark:border-white/[0.09] rounded-xl hover:border-black/20 dark:hover:border-white/25 transition-all group">
+                  <div className="flex items-start gap-2.5">
+                    <span className="text-base shrink-0">{record.toolIcon}</span>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="text-xs font-bold text-slate-800 dark:text-slate-200">{record.toolLabel}</span>
-                        <span className={`text-[8px] font-bold px-1.5 py-0.5 rounded ${
-                          record.success ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'
+                        <span className="text-xs font-semibold text-zinc-900 dark:text-white truncate">{record.toolLabel}</span>
+                        <span className={`text-[9px] font-semibold px-1.5 py-0.5 rounded-md ${
+                          record.success ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-700 dark:text-rose-400'
                         }`}>
                           {record.success ? 'OK' : 'FAIL'}
                         </span>
-                        <span className="text-[9px] text-gray-600">{record.executionMs}ms</span>
+                        <span className="text-[10px] text-zinc-500 font-mono">{record.executionMs}ms</span>
                       </div>
-                      <p className="text-[10px] text-gray-500 truncate">
+                      <p className="text-[11px] text-zinc-600 dark:text-zinc-400 truncate">
                         {typeof record.result === 'string'
                           ? record.result.slice(0, 120)
                           : JSON.stringify(record.result).slice(0, 120)
                         }
                       </p>
-                      <span className="text-[9px] text-gray-700 font-mono mt-1 block">
+                      <span className="text-[10px] text-zinc-400 dark:text-zinc-500 font-mono mt-1 block">
                         {new Date(record.timestamp).toLocaleString()}
                       </span>
                     </div>
                   </div>
 
                   {/* Action row */}
-                  <div className="flex gap-1.5 mt-2 pt-2 border-t border-slate-200 dark:border-slate-800/50 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="flex gap-2 mt-2 pt-2 border-t border-black/[0.06] dark:border-white/[0.07] opacity-80 group-hover:opacity-100 transition-opacity">
                     <button
                       onClick={() => { setCurrentResult(record); setActiveToolId(record.tool); setView('output'); }}
-                      className="text-[9px] text-indigo-600 dark:text-indigo-400/70 hover:text-indigo-600 dark:text-indigo-400 font-bold uppercase tracking-wider transition-colors"
+                      className="text-[10px] text-zinc-900 dark:text-white hover:underline font-semibold"
                     >View</button>
-                    <span className="text-gray-800">·</span>
                     <button
                       onClick={() => rerunFromHistory(record)}
-                      className="text-[9px] text-amber-400/70 hover:text-amber-400 font-bold uppercase tracking-wider transition-colors"
+                      className="text-[10px] text-amber-700 dark:text-amber-400 hover:underline font-semibold"
                     >Re-run</button>
-                    <span className="text-gray-800">·</span>
                     <button
                       onClick={() => copyResult(record.result)}
-                      className="text-[9px] text-slate-500 dark:text-slate-400/70 hover:text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider transition-colors"
+                      className="text-[10px] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium"
                     >Copy</button>
-                    <span className="text-gray-800">·</span>
                     <button
                       onClick={() => downloadResult(record.result, `${record.tool}-${record.id}.json`)}
-                      className="text-[9px] text-slate-500 dark:text-slate-400/70 hover:text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider transition-colors"
+                      className="text-[10px] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium"
                     >Download</button>
-                    <span className="text-gray-800">·</span>
-                    <button
-                      onClick={() => shareResult(record)}
-                      className="text-[9px] text-slate-500 dark:text-slate-400/70 hover:text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider transition-colors"
-                    >Share</button>
-                    <span className="text-gray-800">·</span>
                     <button
                       onClick={() => deleteHistoryEntry(record.id)}
-                      className="text-[9px] text-red-400/70 hover:text-red-400 font-bold uppercase tracking-wider transition-colors"
+                      className="text-[10px] text-rose-600 dark:text-rose-400 hover:underline font-medium ml-auto"
                     >Delete</button>
                   </div>
                 </div>
@@ -827,8 +793,8 @@ const ToolExecutionPanel: React.FC<ToolExecutionPanelProps> = ({
               {history.length === 0 && (
                 <div className="text-center py-12">
                   <div className="text-3xl mb-3 opacity-30">📋</div>
-                  <p className="text-xs text-gray-600">No execution history yet</p>
-                  <p className="text-[10px] text-gray-700 mt-1">Run a tool to see results here</p>
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400">No execution history yet</p>
+                  <p className="text-[11px] text-zinc-500 mt-1">Run a tool to see results here</p>
                 </div>
               )}
             </div>

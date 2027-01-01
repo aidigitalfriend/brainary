@@ -37,42 +37,42 @@ export const TermsPage: React.FC = () => {
     <SiteLayout>
       <article className="max-w-3xl mx-auto px-6 py-16 sm:py-20 w-full">
         {/* Document Header */}
-        <header className="pb-10 border-b border-white/10 space-y-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-400">
+        <header className="pb-10 border-b border-black/[0.08] dark:border-white/[0.1] space-y-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-400">
             Legal Documentation
           </p>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-950 dark:text-white">
             Terms of Service
           </h1>
           <div className="flex flex-wrap items-center gap-3 text-sm text-zinc-500">
             <span>Brainary (brainary.io)</span>
-            <span className="text-zinc-700">•</span>
+            <span className="text-zinc-300 dark:text-zinc-700">•</span>
             <span>Last updated: January 2027</span>
           </div>
         </header>
 
         {/* Document Body */}
-        <div className="mt-10 space-y-8 divide-y divide-white/10">
+        <div className="mt-10 space-y-8 divide-y divide-black/[0.08] dark:divide-white/[0.09]">
           {SECTIONS.map((section, idx) => (
             <section key={section.title} className={idx === 0 ? '' : 'pt-8'}>
-              <h2 className="text-lg font-semibold text-white tracking-tight mb-3">
+              <h2 className="text-lg font-semibold text-zinc-950 dark:text-white tracking-tight mb-3">
                 {section.title}
               </h2>
-              <p className="text-[15px] text-zinc-300 leading-relaxed">
+              <p className="text-[15px] text-zinc-700 dark:text-zinc-300 leading-relaxed">
                 {section.body}
               </p>
             </section>
           ))}
 
           <section className="pt-8">
-            <h2 className="text-lg font-semibold text-white tracking-tight mb-3">
+            <h2 className="text-lg font-semibold text-zinc-950 dark:text-white tracking-tight mb-3">
               8. Contact
             </h2>
-            <p className="text-[15px] text-zinc-300 leading-relaxed">
+            <p className="text-[15px] text-zinc-700 dark:text-zinc-300 leading-relaxed">
               Questions regarding these Terms of Service may be directed to{' '}
               <a
                 href="mailto:legal@brainary.io"
-                className="text-emerald-400 hover:text-emerald-300 underline underline-offset-4 transition-colors"
+                className="text-zinc-950 dark:text-white font-medium underline underline-offset-4 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
               >
                 legal@brainary.io
               </a>

@@ -20,9 +20,9 @@ const ProtectedRoute: React.FC<{ children: React.ReactElement }> = ({ children }
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#09090b] flex flex-col items-center justify-center text-zinc-400 gap-3 font-sans">
-        <div className="w-8 h-8 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin" />
-        <p className="text-sm font-medium text-zinc-400">Loading Brainary...</p>
+      <div className="min-h-screen bg-white dark:bg-black flex flex-col items-center justify-center text-zinc-600 dark:text-zinc-400 gap-3 font-sans">
+        <div className="w-8 h-8 border-2 border-zinc-900 dark:border-white border-t-transparent rounded-full animate-spin" />
+        <p className="text-sm font-medium text-zinc-600 dark:text-zinc-400">Loading Brainary...</p>
       </div>
     );
   }
