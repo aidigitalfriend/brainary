@@ -553,14 +553,17 @@ const App: React.FC = () => {
   // Loaded once into a ref to avoid extra renders; set to true after the animation finishes.
   const sidebarIntroSeenRef = useRef<boolean | null>(null);
 
-  // Load flag from DB on mount
+  // Load flag from DB on mount (only when authenticated)
   useEffect(() => {
+    if (!isAuthenticated) {
+      sidebarIntroSeenRef.current = true;
+      return;
+    }
     let cancelled = false;
     (async () => {
       try {
         const res = await fetchWithCredentials('/api/preferences', { credentials: 'include' });
         if (!res.ok) {
-          // Treat unauthenticated/guest as "already seen" to avoid showing animation to anonymous viewers
           if (!cancelled) sidebarIntroSeenRef.current = true;
           return;
         }
@@ -573,7 +576,7 @@ const App: React.FC = () => {
       }
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [isAuthenticated]);
 
   useEffect(() => {
     // Only run when overlay closes
@@ -640,26 +643,28 @@ const App: React.FC = () => {
   // Load history from DB (workspace projects) on mount, with memoryStorage fallback
   useEffect(() => {
     const loadProjects = async () => {
-      try {
-        const res = await fetchWithCredentials('/api/workspace/projects?limit=20&sourceApp=canvas', { credentials: 'include' });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.success && data.projects?.length > 0) {
-            const apps: GeneratedApp[] = data.projects.map((p: any) => ({
-              id: p.id,
-              name: p.name,
-              code: '',
-              prompt: p.description || '',
-              timestamp: new Date(p.updatedAt || p.createdAt).getTime(),
-              history: [],
-              slug: p.slug,
-            }));
-            setHistory(apps);
-            return;
+      if (isAuthenticated) {
+        try {
+          const res = await fetchWithCredentials('/api/workspace/projects?limit=20&sourceApp=canvas', { credentials: 'include' });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.success && data.projects?.length > 0) {
+              const apps: GeneratedApp[] = data.projects.map((p: any) => ({
+                id: p.id,
+                name: p.name,
+                code: '',
+                prompt: p.description || '',
+                timestamp: new Date(p.updatedAt || p.createdAt).getTime(),
+                history: [],
+                slug: p.slug,
+              }));
+              setHistory(apps);
+              return;
+            }
           }
+        } catch (e) {
+          console.warn('[Canvas Studio] Failed to load projects from DB, falling back to memoryStorage');
         }
-      } catch (e) {
-        console.warn('[Canvas Studio] Failed to load projects from DB, falling back to memoryStorage');
       }
       // Fallback: memoryStorage for non-authenticated users
       const saved = memoryStorage.getItem('gencraft_v4_history');
@@ -670,7 +675,7 @@ const App: React.FC = () => {
         } catch (e) { }
     };
     loadProjects();
-  }, []);
+  }, [isAuthenticated]);
 
   const saveHistory = (newHistory: GeneratedApp[]) => {
     const trimmed = newHistory.slice(0, 20); // Max 20 projects

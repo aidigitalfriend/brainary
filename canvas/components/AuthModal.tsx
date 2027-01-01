@@ -65,6 +65,9 @@ export const AuthModal: React.FC = () => {
       onClick={closeAuthModal}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={isRegister ? 'Create your account' : 'Sign in to Brainary'}
         className="w-full max-w-md rounded-2xl border border-white/10 bg-zinc-900/95 p-8 shadow-2xl text-zinc-100"
         onClick={(e) => e.stopPropagation()}
       >
@@ -103,7 +106,7 @@ export const AuthModal: React.FC = () => {
               setError(null);
               openAuthModal('login');
             }}
-            className={`py-2 text-sm font-medium rounded-lg transition-all ${
+            className={`py-2 px-3 text-sm font-medium rounded-lg whitespace-nowrap transition-all ${
               !isRegister
                 ? 'bg-zinc-800 text-white shadow-sm'
                 : 'text-zinc-400 hover:text-zinc-200'
@@ -117,7 +120,7 @@ export const AuthModal: React.FC = () => {
               setError(null);
               openAuthModal('register');
             }}
-            className={`py-2 text-sm font-medium rounded-lg transition-all ${
+            className={`py-2 px-3 text-sm font-medium rounded-lg whitespace-nowrap transition-all ${
               isRegister
                 ? 'bg-zinc-800 text-white shadow-sm'
                 : 'text-zinc-400 hover:text-zinc-200'

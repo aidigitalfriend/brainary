@@ -144,23 +144,21 @@ export const HomePage: React.FC = () => {
           </div>
 
           {/* AI Providers Strip */}
-          <div className="w-full max-w-4xl pt-12 mt-4 border-t border-white/10">
+          <div className="w-full max-w-5xl pt-12 mt-4 border-t border-white/10">
             <p className="text-xs font-medium uppercase tracking-[0.16em] text-zinc-500 mb-6">
               Multi-Provider AI Backbone
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div className="flex flex-wrap items-center justify-center gap-3">
               {PROVIDERS.map((provider) => (
                 <div
                   key={provider.name}
-                  className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-white/10 bg-zinc-900/60 hover:border-white/20 hover:bg-zinc-900/90 transition-colors"
+                  className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl border border-white/10 bg-zinc-900/70 hover:border-white/20 hover:bg-zinc-900 transition-colors whitespace-nowrap"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className={`w-2 h-2 rounded-full shrink-0 ${provider.dotClass}`} />
-                    <span className="text-sm font-medium text-zinc-100 truncate">
-                      {provider.name}
-                    </span>
-                  </div>
-                  <code className="text-[11px] font-mono text-zinc-400 bg-zinc-950/80 border border-white/10 px-2 py-0.5 rounded-md shrink-0">
+                  <span className={`w-2 h-2 rounded-full shrink-0 ${provider.dotClass}`} />
+                  <span className="text-sm font-medium text-zinc-100">
+                    {provider.name}
+                  </span>
+                  <code className="text-[11px] font-mono text-zinc-400 bg-zinc-950/90 border border-white/10 px-2 py-0.5 rounded-md">
                     {provider.model}
                   </code>
                 </div>
