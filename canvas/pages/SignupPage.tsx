@@ -54,7 +54,7 @@ export const SignupPage: React.FC = () => {
   return (
     <SiteLayout>
       <div className="min-h-[calc(100vh-72px)] flex items-center justify-center p-6">
-        <div className="relative max-w-md w-full p-8 rounded-2xl bg-white/90 dark:bg-[#070709]/92 backdrop-blur-xl border border-black/[0.1] dark:border-white/[0.12] shadow-2xl shadow-black/[0.06] dark:shadow-black/60">
+        <div className="relative max-w-md w-full p-8 rounded-2xl bg-white/95 dark:bg-[#070709]/95 backdrop-blur-xl border border-black/[0.1] dark:border-white/[0.12] shadow-2xl shadow-black/[0.06] dark:shadow-black/60">
           <div className="text-center mb-8">
             <div className="w-11 h-11 mx-auto rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-black flex items-center justify-center mb-4 shadow-sm">
               <Sparkles className="w-5 h-5 stroke-[2.2]" />

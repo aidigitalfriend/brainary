@@ -1,11 +1,15 @@
 /* Import highlight.js dark theme */
 @import 'highlight.js/styles/atom-one-dark.css';
 
-/* Override highlight.js colors to match the Cyberpunk theme */
+/* Theme-aware highlight.js colors */
 code.hljs {
     background: transparent !important;
     padding: 0 !important;
-    color: #d1d5db !important;
+    color: #27272a !important;
+}
+
+html.dark code.hljs {
+    color: #e4e4e7 !important;
 }
 
 .hljs-string {
@@ -108,12 +112,3 @@ code.hljs {
     color: #06b6d4 !important;
 }
 
-/* Inline code styling */
-code:not(.hljs) {
-    background: rgba(0, 0, 0, 0.4);
-    padding: 2px 6px;
-    border-radius: 3px;
-    color: #10b981;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.85em;
-}

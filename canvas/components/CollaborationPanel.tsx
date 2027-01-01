@@ -354,7 +354,7 @@ const CollaborationPanel: React.FC<Props> = ({ onClose, projectSlug, onPreviewCo
 
           {/* Share link banner */}
           {shareLink && (
-            <div className="mx-8 mt-4 p-3 bg-emerald-500/8 border border-emerald-500/20 rounded-lg flex items-center justify-between">
+            <div className="mx-8 mt-4 p-3 bg-emerald-500/[0.08] border border-emerald-500/20 rounded-lg flex items-center justify-between">
               <div className="min-w-0 flex-1">
                 <p className="text-[10px] text-emerald-400 font-bold uppercase tracking-wider mb-0.5">Share Link</p>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate font-mono">{shareLink}</p>

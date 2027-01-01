@@ -2249,7 +2249,7 @@ const App: React.FC = () => {
             {!isFullscreenPanel && (
             <div className="flex-1 relative overflow-hidden flex flex-col bg-white/80 dark:bg-[#050507]/85 backdrop-blur-sm border-black/[0.08] dark:border-white/[0.09] m-2 rounded-xl border shadow-sm dark:shadow-none" style={{ minHeight: 0 }}>
               {genState.isGenerating && (
-                <div className="absolute inset-0 z-40 bg-white/92 dark:bg-black/92 backdrop-blur-md flex flex-col items-center justify-center animate-fade-in">
+                <div className="absolute inset-0 z-40 bg-white/95 dark:bg-black/95 backdrop-blur-md flex flex-col items-center justify-center animate-fade-in">
                   <div className="relative mb-8">
                     <div className="w-16 h-16 border-2 border-black/15 dark:border-white/15 border-t-zinc-950 dark:border-t-white rounded-full animate-spin" />
                     <div className="absolute inset-0 flex items-center justify-center">

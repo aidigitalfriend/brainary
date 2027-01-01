@@ -45,6 +45,19 @@
   samp {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
+
+  code:not(.hljs) {
+    background-color: #f4f4f5;
+    color: #18181b;
+    padding: 0.125rem 0.375rem;
+    border-radius: 0.375rem;
+    font-size: 0.85em;
+  }
+
+  html.dark code:not(.hljs) {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #34d399;
+  }
 }
 
 /* Pure obsidian studio canvas in dark mode, crisp white in daylight */

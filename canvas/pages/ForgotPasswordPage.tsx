@@ -40,7 +40,7 @@ export const ForgotPasswordPage: React.FC = () => {
   return (
     <SiteLayout>
       <div className="min-h-[calc(100vh-72px)] flex items-center justify-center p-6">
-        <div className="relative max-w-md w-full p-8 rounded-2xl bg-white/90 dark:bg-[#070709]/92 backdrop-blur-xl border border-black/[0.1] dark:border-white/[0.12] shadow-2xl shadow-black/[0.06] dark:shadow-black/60">
+        <div className="relative max-w-md w-full p-8 rounded-2xl bg-white/95 dark:bg-[#070709]/95 backdrop-blur-xl border border-black/[0.1] dark:border-white/[0.12] shadow-2xl shadow-black/[0.06] dark:shadow-black/60">
           <div className="text-center mb-8">
             <div className="w-11 h-11 mx-auto rounded-xl border border-black/[0.1] dark:border-white/[0.12] bg-zinc-50 dark:bg-black flex items-center justify-center text-zinc-900 dark:text-white mb-4">
               <KeyRound className="w-5 h-5" />
