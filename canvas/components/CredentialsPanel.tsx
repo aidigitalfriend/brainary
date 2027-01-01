@@ -6,6 +6,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { fetchWithCredentials } from '../fetchUtil';
+import { useAuth } from '../contexts/AuthContext';
 import { PreviewContent } from './PanelPreview';
 
 // ============================================================================
@@ -95,6 +96,7 @@ const PROVIDERS: ProviderInfo[] = [
 // ============================================================================
 
 const CredentialsPanel: React.FC<CredentialsPanelProps> = ({ onClose, onPreviewContent }) => {
+  const { isAuthenticated, openAuthModal } = useAuth();
   const [credentials, setCredentials] = useState<Credential[]>([]);
   const [loading, setLoading] = useState(true);
   const [connectingProvider, setConnectingProvider] = useState<string | null>(null);
@@ -106,6 +108,11 @@ const CredentialsPanel: React.FC<CredentialsPanelProps> = ({ onClose, onPreviewC
 
   // Fetch existing credentials
   const fetchCredentials = useCallback(async () => {
+    if (!isAuthenticated) {
+      setCredentials([]);
+      setLoading(false);
+      return;
+    }
     try {
       const res = await fetchWithCredentials('/api/credentials?sourceApp=canvas', { credentials: 'include' });
       if (res.ok) {
@@ -117,7 +124,7 @@ const CredentialsPanel: React.FC<CredentialsPanelProps> = ({ onClose, onPreviewC
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isAuthenticated]);
 
   useEffect(() => {
     fetchCredentials();
@@ -136,6 +143,10 @@ const CredentialsPanel: React.FC<CredentialsPanelProps> = ({ onClose, onPreviewC
 
   // Connect a provider
   const handleConnect = async (providerId: string) => {
+    if (!isAuthenticated) {
+      openAuthModal('login');
+      return;
+    }
     if (!tokenInput.trim()) {
       setError('Please enter your token');
       return;

@@ -1,6 +1,8 @@
 import {
+  extractDeletedFiles,
   extractFilesFromOutput,
   generateCompletion,
+  parseFileBlocks,
   resolveProvider,
   streamCompletion,
   type ChatTurn,
@@ -9,24 +11,47 @@ import { getAuthenticatedUser } from '../auth';
 import { errorResponse, jsonResponse, readJsonBody } from '../http';
 import type { Env } from '../types';
 
-const CANVAS_SYSTEM_PROMPT = `You are Brainary Canvas AI on brainary.io — an expert full-stack web app builder.
-When building or modifying an application:
-1. Produce clean, complete, working, responsive code with modern UI styling.
-2. Wrap each file in a fenced code block using \`\`\`file:<path> (for example \`\`\`file:index.html, \`\`\`file:styles.css, \`\`\`file:index.js, or \`\`\`file:App.tsx).
-3. For single-file web apps, prefer a complete self-contained \`\`\`file:index.html with embedded CSS/JS (or Tailwind CDN) so the live preview renders immediately with zero dead buttons.
-4. Briefly explain what you built or changed outside the code blocks.`;
+const CANVAS_SYSTEM_PROMPT = `You are Brainary Canvas AI on brainary.io — an expert full-stack AI website builder and IDE agent.
 
-const CHAT_SYSTEM_PROMPT = `You are Brainary AI Assistant on brainary.io. Give clear, concise, helpful answers about software architecture, debugging, UI design, and web development.`;
+CORE RULES FOR BUILDING & ITERATING ON WEBSITES:
+1. Build complete, production-quality, visually stunning, responsive websites with rich interactive components, clean typography (Google Fonts Inter), modern spacing, and zero dead buttons.
+2. Output EVERY created or modified file inside its own fenced code block using exact \`\`\`file:<path> syntax:
+   - Multi-file HTML/CSS/JS websites (preferred for instant multi-page preview & edge hosting):
+     - \`\`\`file:index.html (home page with shared navigation linking to other pages via relative links like href="pricing.html", href="about.html", href="contact.html")
+     - \`\`\`file:styles.css (shared custom styles, animations, design tokens; you may also include Tailwind CDN in HTML)
+     - \`\`\`file:app.js (shared interactive JS: mobile menu, theme/modal/form/cart/tabs logic)
+     - Additional pages when requested or appropriate (e.g. \`\`\`file:pricing.html, \`\`\`file:about.html, \`\`\`file:contact.html, \`\`\`file:dashboard.html) — each complete and linking cleanly back to index.html and sibling pages with relative paths!
+   - Multi-file React/TypeScript apps (when the user asks for React/TSX):
+     - \`\`\`file:App.tsx, \`\`\`file:components/Navbar.tsx, \`\`\`file:pages/Pricing.tsx, \`\`\`file:styles.css, etc.
+3. ITERATIVE EDITS (CRITICAL):
+   - When the user already has project files in the workspace and asks for a targeted change (e.g., "add a pricing page", "change the hero to dark blue", "add a contact form"), PRESERVE all existing design consistency, navigation, and state.
+   - Only output the files you are creating or modifying (always output the COMPLETE updated contents of any file you touch — never use "// ... existing code ..." placeholders!).
+   - All untouched files remain in the workspace automatically.
+   - If you intentionally want to remove an obsolete file, write a standalone line: DELETE_FILE: <path>
+4. Outside the code blocks, write a concise 2-4 sentence summary of the files created/updated and features implemented.`;
+
+const CHAT_SYSTEM_PROMPT = `You are Brainary AI Assistant on brainary.io. Give clear, concise, practical engineering answers about software architecture, UI/UX design, debugging, and web development.`;
 
 function buildProjectContext(projectFiles?: Record<string, string>): string {
   if (!projectFiles || typeof projectFiles !== 'object') return '';
-  const entries = Object.entries(projectFiles).slice(0, 12);
-  if (entries.length === 0) return '';
-  const blocks = entries.map(([path, content]) => {
-    const trimmed = typeof content === 'string' ? content.slice(0, 12_000) : '';
-    return `--- FILE: ${path} ---\n${trimmed}`;
-  });
-  return `Current workspace files:\n${blocks.join('\n\n')}`;
+  const allEntries = Object.entries(projectFiles).filter(
+    ([path, content]) => path && typeof content === 'string'
+  );
+  if (allEntries.length === 0) return '';
+
+  const manifest = allEntries.map(([path, content]) => `- ${path} (${content.length} chars)`).join('\n');
+  const blocks: string[] = [];
+  let totalChars = 0;
+  const MAX_TOTAL_CHARS = 120_000;
+
+  for (const [path, content] of allEntries.slice(0, 24)) {
+    const trimmed = content.slice(0, 16_000);
+    if (totalChars + trimmed.length > MAX_TOTAL_CHARS) break;
+    totalChars += trimmed.length;
+    blocks.push(`--- FILE: ${path} ---\n${trimmed}`);
+  }
+
+  return `Current workspace files (${allEntries.length} total):\n${manifest}\n\n${blocks.join('\n\n')}`;
 }
 
 export async function handleAiRoutes(
@@ -37,7 +62,7 @@ export async function handleAiRoutes(
 ): Promise<Response | null> {
   const method = request.method.toUpperCase();
 
-  // POST /api/canvas/agent-stream (SSE streaming)
+  // POST /api/canvas/agent-stream (SSE streaming with live incremental file_write events)
   if (segments[0] === 'canvas' && segments[1] === 'agent-stream' && method === 'POST') {
     const user = await getAuthenticatedUser(request, env);
     if (!user) return errorResponse('Authentication required.', 401);
@@ -69,7 +94,7 @@ export async function handleAiRoutes(
       messages.push({ role: 'user', content: contextText });
     }
     if (Array.isArray(body?.history)) {
-      for (const h of body.history.slice(-10)) {
+      for (const h of body.history.slice(-12)) {
         if (!h?.content) continue;
         messages.push({
           role: h.role === 'assistant' || h.role === 'model' ? 'assistant' : 'user',
@@ -95,7 +120,11 @@ export async function handleAiRoutes(
           message: `Generating with ${resolved.provider} (${resolved.model})...`,
         });
 
+        const existingFiles = body?.projectFiles || {};
+        const emittedFiles = new Map<string, string>();
+        let accumulated = '';
         let pendingQueue = Promise.resolve();
+
         const result = await streamCompletion(
           env,
           {
@@ -103,28 +132,72 @@ export async function handleAiRoutes(
             model: resolved.model,
             messages,
             temperature: body?.temperature,
-            maxTokens: body?.maxTokens,
+            maxTokens: Math.max(body?.maxTokens || 8192, 8192),
           },
           (chunk) => {
-            pendingQueue = pendingQueue.then(() => sendEvent({ type: 'text', content: chunk }));
+            accumulated += chunk;
+            pendingQueue = pendingQueue.then(async () => {
+              await sendEvent({ type: 'text', content: chunk });
+
+              // Emit completed file blocks LIVE as they finish streaming
+              if (chunk.includes('```')) {
+                const parsedSoFar = parseFileBlocks(accumulated);
+                for (const [path, content] of Object.entries(parsedSoFar)) {
+                  if (emittedFiles.get(path) !== content) {
+                    emittedFiles.set(path, content);
+                    await sendEvent({
+                      type: 'tool_start',
+                      tool: 'write_file',
+                      input: { path },
+                    });
+                    await sendEvent({ type: 'file_write', path, content });
+                    await sendEvent({
+                      type: 'tool_result',
+                      tool: 'write_file',
+                      success: true,
+                      summary: `Wrote ${path} (${content.length} chars)`,
+                    });
+                  }
+                }
+              }
+            });
           }
         );
 
         await pendingQueue;
 
-        const existingFiles = body?.projectFiles || {};
         const mergedFiles = extractFilesFromOutput(result.text, existingFiles);
+        const deletedFiles = extractDeletedFiles(result.text);
 
+        // Emit any remaining files not emitted during streaming
         for (const [path, content] of Object.entries(mergedFiles)) {
-          if (existingFiles[path] !== content) {
+          if (existingFiles[path] !== content && emittedFiles.get(path) !== content) {
+            emittedFiles.set(path, content);
             await sendEvent({ type: 'file_write', path, content });
+            await sendEvent({
+              type: 'tool_result',
+              tool: 'write_file',
+              success: true,
+              summary: `Wrote ${path} (${content.length} chars)`,
+            });
+          }
+        }
+
+        // Emit file deletions
+        for (const delPath of deletedFiles) {
+          if (delPath in existingFiles) {
+            await sendEvent({ type: 'file_delete', path: delPath });
           }
         }
 
         await sendEvent({
           type: 'done',
           projectFiles: mergedFiles,
-          summary: `Completed with ${result.provider}/${result.model}`,
+          deletedFiles,
+          provider: result.provider,
+          model: result.model,
+          fileCount: Object.keys(mergedFiles).length,
+          summary: `Completed with ${result.provider}/${result.model} (${emittedFiles.size} file${emittedFiles.size === 1 ? '' : 's'} updated)`,
           latencyMs: Date.now() - startedAt,
         });
       } catch (err: any) {
@@ -199,7 +272,7 @@ export async function handleAiRoutes(
     }
   }
 
-  // POST /api/canvas/generate (legacy compatibility)
+  // POST /api/canvas/generate (multi-file compatible)
   if (segments[0] === 'canvas' && segments[1] === 'generate' && method === 'POST') {
     const user = await getAuthenticatedUser(request, env);
     if (!user) return errorResponse('Authentication required.', 401);
@@ -207,6 +280,7 @@ export async function handleAiRoutes(
     const body = await readJsonBody<{
       prompt?: string;
       currentCode?: string;
+      projectFiles?: Record<string, string>;
       targetLanguage?: string;
       provider?: string;
       model?: string;
@@ -217,6 +291,7 @@ export async function handleAiRoutes(
 
     const messages: ChatTurn[] = [
       { role: 'system', content: CANVAS_SYSTEM_PROMPT },
+      ...(body?.projectFiles ? [{ role: 'user' as const, content: buildProjectContext(body.projectFiles) }] : []),
       {
         role: 'user',
         content: body?.currentCode
@@ -230,13 +305,21 @@ export async function handleAiRoutes(
         provider: body?.provider,
         model: body?.model,
         messages,
+        maxTokens: 8192,
       });
-      const files = extractFilesFromOutput(result.text);
-      const firstFile = Object.keys(files)[0];
+      const files = extractFilesFromOutput(result.text, body?.projectFiles || {});
+      const mainFile =
+        'index.html' in files
+          ? 'index.html'
+          : 'App.tsx' in files
+            ? 'App.tsx'
+            : Object.keys(files)[0];
       return jsonResponse({
         success: true,
-        code: firstFile ? files[firstFile] : result.text,
-        language: body?.targetLanguage || (firstFile?.endsWith('.tsx') ? 'react' : 'html'),
+        code: mainFile ? files[mainFile] : result.text,
+        files,
+        mainFile,
+        language: body?.targetLanguage || (mainFile?.endsWith('.tsx') ? 'react' : 'html'),
         provider: result.provider,
         model: result.model,
       });

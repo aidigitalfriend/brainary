@@ -12,6 +12,12 @@ import {
   CheckCircle2,
   AlertCircle,
   ExternalLink,
+  Copy,
+  Pencil,
+  Globe,
+  Rocket,
+  Check,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { fetchWithCredentials } from '../fetchUtil';
@@ -23,7 +29,21 @@ interface SavedProject {
   name: string;
   description?: string;
   language?: string;
+  fileCount?: number;
+  deployedUrl?: string | null;
+  deployedSlug?: string | null;
   createdAt?: string;
+  updatedAt?: string;
+}
+
+interface HostedSite {
+  id: string;
+  slug: string;
+  name: string;
+  url: string;
+  language?: string;
+  fileCount?: number;
+  viewCount?: number;
   updatedAt?: string;
 }
 
@@ -42,29 +62,42 @@ export const DashboardPage: React.FC = () => {
   const billingStatusParam = searchParams.get('billing');
 
   const [projects, setProjects] = useState<SavedProject[]>([]);
+  const [hostedSites, setHostedSites] = useState<HostedSite[]>([]);
   const [loadingProjects, setLoadingProjects] = useState(true);
-  const [deletingSlug, setDeletingSlug] = useState<string | null>(null);
+  const [busySlug, setBusySlug] = useState<string | null>(null);
+  const [renamingSlug, setRenamingSlug] = useState<string | null>(null);
+  const [renameValue, setRenameValue] = useState('');
+  const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
+  const [actionNotice, setActionNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [portalLoading, setPortalLoading] = useState(false);
   const [billingError, setBillingError] = useState<string | null>(null);
 
-  const loadProjects = useCallback(async () => {
+  const loadWorkspaceData = useCallback(async () => {
     setLoadingProjects(true);
     try {
-      const res = await fetchWithCredentials('/api/workspace/projects?limit=50&sourceApp=canvas');
-      if (res.ok) {
-        const data = await res.json();
+      const [projRes, sitesRes] = await Promise.all([
+        fetchWithCredentials('/api/workspace/projects?limit=50&sourceApp=canvas'),
+        fetchWithCredentials('/api/hosting/my-apps?sourceApp=canvas'),
+      ]);
+      if (projRes.ok) {
+        const data = await projRes.json();
         setProjects(Array.isArray(data?.projects) ? data.projects : []);
+      }
+      if (sitesRes.ok) {
+        const sData = await sitesRes.json();
+        setHostedSites(Array.isArray(sData?.apps) ? sData.apps : []);
       }
     } catch {
       setProjects([]);
+      setHostedSites([]);
     } finally {
       setLoadingProjects(false);
     }
   }, []);
 
   useEffect(() => {
-    loadProjects();
-  }, [loadProjects]);
+    loadWorkspaceData();
+  }, [loadWorkspaceData]);
 
   useEffect(() => {
     if (billingStatusParam === 'success') {
@@ -72,19 +105,112 @@ export const DashboardPage: React.FC = () => {
     }
   }, [billingStatusParam, refreshAuth]);
 
+  const flashNotice = (type: 'success' | 'error', text: string) => {
+    setActionNotice({ type, text });
+    setTimeout(() => setActionNotice(null), 4000);
+  };
+
+  const handleRenameSubmit = async (slug: string) => {
+    const trimmed = renameValue.trim();
+    if (!trimmed) return;
+    setBusySlug(slug);
+    try {
+      const res = await fetchWithCredentials(`/api/workspace/projects/${encodeURIComponent(slug)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: trimmed }),
+      });
+      if (res.ok) {
+        setProjects((prev) => prev.map((p) => (p.slug === slug ? { ...p, name: trimmed } : p)));
+        setRenamingSlug(null);
+        flashNotice('success', `Renamed project to "${trimmed}".`);
+      } else {
+        flashNotice('error', 'Failed to rename project.');
+      }
+    } finally {
+      setBusySlug(null);
+    }
+  };
+
+  const handleDuplicateProject = async (slug: string) => {
+    setBusySlug(slug);
+    try {
+      const res = await fetchWithCredentials(
+        `/api/workspace/projects/${encodeURIComponent(slug)}/duplicate`,
+        { method: 'POST' }
+      );
+      if (res.ok) {
+        await loadWorkspaceData();
+        flashNotice('success', 'Project duplicated cleanly.');
+      } else {
+        flashNotice('error', 'Could not duplicate project.');
+      }
+    } finally {
+      setBusySlug(null);
+    }
+  };
+
+  const handleDeployProject = async (project: SavedProject) => {
+    setBusySlug(project.slug);
+    try {
+      const res = await fetchWithCredentials('/api/hosting/deploy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          projectSlug: project.slug,
+          name: project.name,
+          language: project.language || 'html',
+          sourceApp: 'canvas',
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success && data.url) {
+        await loadWorkspaceData();
+        flashNotice('success', `Deployed live to ${data.url}`);
+      } else {
+        flashNotice('error', data.error || 'Could not deploy project. Make sure it contains files.');
+      }
+    } finally {
+      setBusySlug(null);
+    }
+  };
+
   const handleDeleteProject = async (slug: string, name: string) => {
     if (!confirm(`Delete project "${name}"? This cannot be undone.`)) return;
-    setDeletingSlug(slug);
+    setBusySlug(slug);
     try {
       const res = await fetchWithCredentials(`/api/workspace/projects/${encodeURIComponent(slug)}`, {
         method: 'DELETE',
       });
       if (res.ok) {
         setProjects((prev) => prev.filter((p) => p.slug !== slug));
+        flashNotice('success', `Deleted "${name}".`);
       }
     } finally {
-      setDeletingSlug(null);
+      setBusySlug(null);
     }
+  };
+
+  const handleDeleteHostedSite = async (slug: string) => {
+    if (!confirm(`Unpublish live site "${slug}"?`)) return;
+    setBusySlug(slug);
+    try {
+      const res = await fetchWithCredentials(`/api/hosting/apps/${encodeURIComponent(slug)}`, {
+        method: 'DELETE',
+      });
+      if (res.ok) {
+        await loadWorkspaceData();
+        flashNotice('success', `Unpublished /sites/${slug}/`);
+      }
+    } finally {
+      setBusySlug(null);
+    }
+  };
+
+  const handleCopyUrl = (url: string) => {
+    navigator.clipboard.writeText(url);
+    setCopiedUrl(url);
+    setTimeout(() => setCopiedUrl(null), 2000);
   };
 
   const handleManageBilling = async () => {
@@ -135,6 +261,23 @@ export const DashboardPage: React.FC = () => {
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Refresh Status</span>
             </button>
+          </div>
+        )}
+
+        {actionNotice && (
+          <div
+            className={`rounded-2xl border px-5 py-3.5 text-sm flex items-center gap-2.5 ${
+              actionNotice.type === 'success'
+                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
+                : 'border-rose-500/30 bg-rose-500/10 text-rose-200'
+            }`}
+          >
+            {actionNotice.type === 'success' ? (
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+            ) : (
+              <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+            )}
+            <span className="break-all">{actionNotice.text}</span>
           </div>
         )}
 
@@ -202,100 +345,277 @@ export const DashboardPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Main Grid: Saved Projects + Billing & Security */}
+        {/* Main Grid: Saved Projects + Hosted Sites | Billing & Security */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Saved Projects (2 cols) */}
-          <div className="lg:col-span-2 rounded-2xl border border-white/10 bg-zinc-900/60 p-8">
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-              <div>
-                <h2 className="text-lg font-semibold text-white tracking-tight">
-                  Saved Projects
-                </h2>
-                <p className="text-sm text-zinc-400 mt-1">
-                  Projects persisted in Cloudflare D1 — click any project to open it in Canvas Studio.
-                </p>
-              </div>
-              <Link
-                to="/app"
-                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-white/[0.08] border border-white/10 text-white text-sm font-medium hover:bg-white/[0.14] transition-colors shrink-0"
-              >
-                <Plus className="w-4 h-4" />
-                <span>New Project</span>
-              </Link>
-            </div>
-
-            {loadingProjects ? (
-              <div className="py-16 flex items-center justify-center">
-                <div className="w-7 h-7 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin" />
-              </div>
-            ) : projects.length === 0 ? (
-              <div className="py-14 text-center rounded-2xl border border-dashed border-white/10 bg-zinc-950/50 px-6">
-                <div className="w-12 h-12 mx-auto rounded-xl border border-white/10 bg-zinc-900 flex items-center justify-center text-zinc-400 mb-4">
-                  <FolderCode className="w-6 h-6" />
+          <div className="lg:col-span-2 space-y-6">
+            {/* Saved Projects */}
+            <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-8">
+              <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <div>
+                  <h2 className="text-lg font-semibold text-white tracking-tight">
+                    Saved Projects ({projects.length})
+                  </h2>
+                  <p className="text-sm text-zinc-400 mt-1">
+                    Full workspaces persisted in Cloudflare D1 — open, deploy live, rename, duplicate, or delete.
+                  </p>
                 </div>
-                <p className="text-base font-semibold text-white">No saved projects yet</p>
-                <p className="text-sm text-zinc-400 mt-1.5 mb-6 max-w-sm mx-auto">
-                  Launch Canvas Studio and generate your first AI web application.
-                </p>
                 <Link
                   to="/app"
-                  className="inline-flex items-center gap-2 h-10 px-5 rounded-xl bg-white text-zinc-950 font-semibold text-sm hover:bg-zinc-200 transition-colors"
+                  className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-white/[0.08] border border-white/10 text-white text-sm font-medium hover:bg-white/[0.14] transition-colors shrink-0"
                 >
-                  <span>Open Canvas Studio</span>
-                  <ArrowUpRight className="w-4 h-4" />
+                  <Plus className="w-4 h-4" />
+                  <span>New Project</span>
                 </Link>
               </div>
-            ) : (
-              <div className="space-y-3">
-                {projects.map((p) => (
-                  <div
-                    key={p.id || p.slug}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl border border-white/10 bg-zinc-950/60 hover:border-white/20 transition-colors"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2.5">
-                        <Link
-                          to={`/app?project=${encodeURIComponent(p.slug)}`}
-                          className="text-sm font-semibold text-white hover:text-emerald-300 truncate transition-colors"
-                        >
-                          {p.name || 'Untitled Project'}
-                        </Link>
-                        {p.language && (
-                          <code className="px-2 py-0.5 rounded-md bg-zinc-900 border border-white/10 text-[11px] font-mono uppercase text-zinc-300 shrink-0">
-                            {p.language}
-                          </code>
-                        )}
-                      </div>
-                      {p.description && (
-                        <p className="text-xs text-zinc-400 truncate mt-1">{p.description}</p>
-                      )}
-                      <p className="text-xs text-zinc-500 mt-1.5">
-                        Updated {p.updatedAt ? new Date(p.updatedAt).toLocaleString() : 'recently'}
-                      </p>
-                    </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
-                      <Link
-                        to={`/app?project=${encodeURIComponent(p.slug)}`}
-                        className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white/[0.08] border border-white/10 text-white text-xs font-semibold hover:bg-white/[0.15] transition-colors"
-                      >
-                        <span>Open</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </Link>
-                      <button
-                        type="button"
-                        disabled={deletingSlug === p.slug}
-                        onClick={() => handleDeleteProject(p.slug, p.name)}
-                        title="Delete project"
-                        className="inline-flex items-center justify-center h-9 w-9 rounded-lg border border-white/10 text-zinc-400 hover:text-rose-400 hover:border-rose-500/30 hover:bg-rose-500/10 transition-colors disabled:opacity-50"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
+              {loadingProjects ? (
+                <div className="py-16 flex items-center justify-center">
+                  <div className="w-7 h-7 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin" />
+                </div>
+              ) : projects.length === 0 ? (
+                <div className="py-14 text-center rounded-2xl border border-dashed border-white/10 bg-zinc-950/50 px-6">
+                  <div className="w-12 h-12 mx-auto rounded-xl border border-white/10 bg-zinc-900 flex items-center justify-center text-zinc-400 mb-4">
+                    <FolderCode className="w-6 h-6" />
                   </div>
-                ))}
+                  <p className="text-base font-semibold text-white">No saved projects yet</p>
+                  <p className="text-sm text-zinc-400 mt-1.5 mb-6 max-w-sm mx-auto">
+                    Launch Canvas Studio and prompt the AI to build a multi-file website — it saves here automatically.
+                  </p>
+                  <Link
+                    to="/app"
+                    className="inline-flex items-center gap-2 h-10 px-5 rounded-xl bg-white text-zinc-950 font-semibold text-sm hover:bg-zinc-200 transition-colors"
+                  >
+                    <span>Open Canvas Studio</span>
+                    <ArrowUpRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {projects.map((p) => {
+                    const isBusy = busySlug === p.slug;
+                    const isRenaming = renamingSlug === p.slug;
+
+                    return (
+                      <div
+                        key={p.id || p.slug}
+                        className="p-4 rounded-xl border border-white/10 bg-zinc-950/60 hover:border-white/20 transition-colors space-y-3"
+                      >
+                        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                          <div className="min-w-0 flex-1">
+                            {isRenaming ? (
+                              <form
+                                onSubmit={(e) => {
+                                  e.preventDefault();
+                                  handleRenameSubmit(p.slug);
+                                }}
+                                className="flex items-center gap-2"
+                              >
+                                <input
+                                  type="text"
+                                  value={renameValue}
+                                  onChange={(e) => setRenameValue(e.target.value)}
+                                  autoFocus
+                                  className="flex-1 h-9 px-3 rounded-lg border border-emerald-400/50 bg-zinc-900 text-sm text-white outline-none"
+                                />
+                                <button
+                                  type="submit"
+                                  disabled={isBusy}
+                                  className="inline-flex items-center justify-center h-9 w-9 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30"
+                                  title="Save name"
+                                >
+                                  <Check className="w-4 h-4" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setRenamingSlug(null)}
+                                  className="inline-flex items-center justify-center h-9 w-9 rounded-lg border border-white/10 text-zinc-400 hover:text-white"
+                                  title="Cancel"
+                                >
+                                  <X className="w-4 h-4" />
+                                </button>
+                              </form>
+                            ) : (
+                              <div className="flex flex-wrap items-center gap-2">
+                                <Link
+                                  to={`/app?project=${encodeURIComponent(p.slug)}`}
+                                  className="text-sm font-semibold text-white hover:text-emerald-300 truncate transition-colors"
+                                >
+                                  {p.name || 'Untitled Project'}
+                                </Link>
+                                {p.language && (
+                                  <code className="px-2 py-0.5 rounded-md bg-zinc-900 border border-white/10 text-[11px] font-mono uppercase text-zinc-300 shrink-0">
+                                    {p.language}
+                                  </code>
+                                )}
+                                {typeof p.fileCount === 'number' && (
+                                  <span className="px-2 py-0.5 rounded-md bg-white/[0.05] text-[11px] text-zinc-400 shrink-0">
+                                    {p.fileCount} {p.fileCount === 1 ? 'file' : 'files'}
+                                  </span>
+                                )}
+                              </div>
+                            )}
+
+                            {p.description && (
+                              <p className="text-xs text-zinc-400 truncate mt-1">{p.description}</p>
+                            )}
+                            <p className="text-xs text-zinc-500 mt-1">
+                              Updated {p.updatedAt ? new Date(p.updatedAt).toLocaleString() : 'recently'}
+                            </p>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2 shrink-0">
+                            <Link
+                              to={`/app?project=${encodeURIComponent(p.slug)}`}
+                              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-zinc-950 text-xs font-semibold hover:bg-zinc-200 transition-colors"
+                            >
+                              <span>Open Studio</span>
+                              <ArrowUpRight className="w-3.5 h-3.5" />
+                            </Link>
+
+                            {p.deployedUrl ? (
+                              <a
+                                href={p.deployedUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/25 transition-colors"
+                              >
+                                <Globe className="w-3.5 h-3.5" />
+                                <span>Live Site</span>
+                              </a>
+                            ) : (
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => handleDeployProject(p)}
+                                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-white/[0.07] border border-white/10 text-zinc-200 text-xs font-semibold hover:bg-white/[0.14] transition-colors disabled:opacity-50"
+                                title="Deploy live to brainary.io/sites/"
+                              >
+                                <Rocket className="w-3.5 h-3.5" />
+                                <span>Deploy</span>
+                              </button>
+                            )}
+
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => {
+                                setRenamingSlug(p.slug);
+                                setRenameValue(p.name || '');
+                              }}
+                              title="Rename project"
+                              className="inline-flex items-center justify-center h-9 w-9 rounded-lg border border-white/10 text-zinc-400 hover:text-white hover:border-white/20 transition-colors disabled:opacity-50"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
+
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => handleDuplicateProject(p.slug)}
+                              title="Duplicate project"
+                              className="inline-flex items-center justify-center h-9 w-9 rounded-lg border border-white/10 text-zinc-400 hover:text-white hover:border-white/20 transition-colors disabled:opacity-50"
+                            >
+                              <Copy className="w-3.5 h-3.5" />
+                            </button>
+
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => handleDeleteProject(p.slug, p.name)}
+                              title="Delete project"
+                              className="inline-flex items-center justify-center h-9 w-9 rounded-lg border border-white/10 text-zinc-400 hover:text-rose-400 hover:border-rose-500/30 hover:bg-rose-500/10 transition-colors disabled:opacity-50"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Live Hosted Sites */}
+            <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-8">
+              <div className="flex items-center justify-between gap-4 mb-5">
+                <div>
+                  <h2 className="text-lg font-semibold text-white tracking-tight">
+                    Live Hosted Sites ({hostedSites.length})
+                  </h2>
+                  <p className="text-sm text-zinc-400 mt-1">
+                    Websites published directly from Brainary Canvas and served live on the Cloudflare edge.
+                  </p>
+                </div>
               </div>
-            )}
+
+              {hostedSites.length === 0 ? (
+                <div className="py-10 text-center rounded-xl border border-dashed border-white/10 bg-zinc-950/40 px-4">
+                  <p className="text-sm text-zinc-400">
+                    No live deployments yet. Click <strong className="text-zinc-200">Deploy</strong> on any project above or inside Canvas Studio.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {hostedSites.map((site) => (
+                    <div
+                      key={site.id || site.slug}
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-white/10 bg-zinc-950/60"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-sm font-semibold text-white truncate">{site.name}</span>
+                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                            Live
+                          </span>
+                          <span className="text-xs text-zinc-500">
+                            {site.viewCount || 0} views · {site.fileCount || 1} file(s)
+                          </span>
+                        </div>
+                        <a
+                          href={site.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block text-xs font-mono text-emerald-400 hover:underline truncate mt-1"
+                        >
+                          {site.url}
+                        </a>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleCopyUrl(site.url)}
+                          className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-white/10 text-xs font-medium text-zinc-300 hover:text-white hover:border-white/20 transition-colors"
+                        >
+                          {copiedUrl === site.url ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                          <span>{copiedUrl === site.url ? 'Copied' : 'Copy'}</span>
+                        </button>
+                        <a
+                          href={site.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white/[0.08] border border-white/10 text-white text-xs font-semibold hover:bg-white/[0.15] transition-colors"
+                        >
+                          <span>Visit</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                        <button
+                          type="button"
+                          disabled={busySlug === site.slug}
+                          onClick={() => handleDeleteHostedSite(site.slug)}
+                          title="Unpublish site"
+                          className="inline-flex items-center justify-center h-9 w-9 rounded-lg border border-white/10 text-zinc-400 hover:text-rose-400 hover:border-rose-500/30 hover:bg-rose-500/10 transition-colors disabled:opacity-50"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Right Column: Billing + Security */}

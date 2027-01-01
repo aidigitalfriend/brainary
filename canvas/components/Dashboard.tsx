@@ -86,28 +86,32 @@ const Dashboard: React.FC<DashboardProps> = ({ isDarkMode, onClose }) => {
   const apiCallCount = usageHistory.filter(u => u.type === 'api_call').length;
   const pct = (v: number, t: number) => t > 0 ? (v / t) * 100 : 0;
 
-  const providerBreakdown = Object.entries(
-    usageHistory.reduce((acc, u) => {
-      const key = (u.provider || 'unknown').toLowerCase();
-      if (!acc[key]) acc[key] = 0;
-      acc[key]++;
-      return acc;
-    }, {} as Record<string, number>)
-  ).map(([provider, requests]) => ({
-    provider, requests,
-    ...(PROVIDER_COLORS[provider] || { icon: '?', color: '#6b7280' }),
-  })).sort((a, b) => b.requests - a.requests);
+  const providerCounts = usageHistory.reduce<Record<string, number>>((acc, u) => {
+    const key = (u.provider || 'unknown').toLowerCase();
+    acc[key] = (acc[key] || 0) + 1;
+    return acc;
+  }, {});
+  const providerBreakdown = (Object.entries(providerCounts) as Array<[string, number]>)
+    .map(([provider, requests]) => ({
+      provider,
+      requests,
+      ...(PROVIDER_COLORS[provider] || { icon: '?', color: '#6b7280' }),
+    }))
+    .sort((a, b) => b.requests - a.requests);
 
-  const modelBreakdown = Object.entries(
-    usageHistory.reduce((acc, u) => {
-      if (!acc[u.model]) acc[u.model] = { requests: 0, provider: u.provider };
-      acc[u.model].requests++;
-      return acc;
-    }, {} as Record<string, { requests: number; provider: string }>)
-  ).map(([model, data]) => ({
-    model, provider: data.provider, requests: data.requests,
-    color: PROVIDER_COLORS[(data.provider || '').toLowerCase()]?.color || '#6b7280',
-  })).sort((a, b) => b.requests - a.requests);
+  const modelCounts = usageHistory.reduce<Record<string, { requests: number; provider: string }>>((acc, u) => {
+    if (!acc[u.model]) acc[u.model] = { requests: 0, provider: u.provider };
+    acc[u.model].requests++;
+    return acc;
+  }, {});
+  const modelBreakdown = (Object.entries(modelCounts) as Array<[string, { requests: number; provider: string }]>)
+    .map(([model, data]) => ({
+      model,
+      provider: data.provider,
+      requests: data.requests,
+      color: PROVIDER_COLORS[(data.provider || '').toLowerCase()]?.color || '#6b7280',
+    }))
+    .sort((a, b) => b.requests - a.requests);
 
   const typeIcon = (type: string) => {
     const m: Record<string, string> = { generation: '\U0001f680', edit: '\u270f\ufe0f', api_call: '\u26a1', chat: '\U0001f4ac' };

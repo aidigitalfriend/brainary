@@ -55,7 +55,6 @@ export interface SSEEvent {
   metadata?: Record<string, any>;
   // Archive result fields
   archiveUrl?: string;
-  s3Key?: string;
   entryCount?: number;
   size?: number;
   sizeFormatted?: string;
@@ -94,6 +93,10 @@ export interface SSEEvent {
   // project_created / switch_file fields
   files?: Record<string, string>;
   mainFile?: string;
+  agent?: string;
+  name?: string;
+  interactionId?: string;
+  deletedFiles?: string[];
 }
 
 export interface ToolEvent {
@@ -104,6 +107,9 @@ export interface ToolEvent {
   summary?: string;
   path?: string;
   content?: string;
+  agent?: string;
+  agentName?: string;
+  taskId?: string;
   imageUrl?: string;
   dataUrl?: string;
   imageUrls?: string[];

@@ -140,7 +140,7 @@ const App: React.FC = () => {
 
   // 🎛️ AI Controls State
   const [temperature, setTemperature] = useState(0.7);
-  const [maxTokens, setMaxTokens] = useState(4096);
+  const [maxTokens, setMaxTokens] = useState(8192);
   const [chatFontSize, setChatFontSize] = useState(12);
   const [focusMode, setFocusMode] = useState(false);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -332,31 +332,34 @@ const App: React.FC = () => {
     }
   }, [currentApp?.code, projectFiles]);
 
-  // Sync currentApp.code to editorBridge when it changes
+  // Sync currentApp.code to editorBridge when it changes (without clobbering multi-file index.html projects)
   useEffect(() => {
-    if (currentApp?.code) {
-      const ext = currentApp.language === 'react' ? 'tsx' :
-        currentApp.language === 'python' ? 'py' :
-          currentApp.language === 'typescript' ? 'ts' :
-            currentApp.language === 'javascript' ? 'js' : 'html';
-      const filename = `App.${ext}`;
+    if (!currentApp?.code) return;
+    const existingFiles = [...editorBridge.fileList];
 
-      console.log('[Canvas] Language detected:', currentApp.language, '→ Extension:', ext, '→ Filename:', filename);
+    // If multi-file HTML project already has index.html, keep index.html as main entry
+    if (currentApp.language === 'html' && existingFiles.includes('index.html')) {
+      if (editorBridge.files.get('index.html') !== currentApp.code) {
+        editorBridge.setFile('index.html', currentApp.code);
+      }
+      return;
+    }
 
-      // Clear ALL old App.* files to prevent duplicates (App.html, App.tsx, etc.)
-      const existingFiles = [...editorBridge.fileList]; // Copy to avoid mutation during iteration
-      console.log('[Canvas] Existing files before clear:', existingFiles);
-      existingFiles.forEach(file => {
-        if (file.startsWith('App.') && file !== filename) {
-          console.log('[Canvas] Deleting old file:', file);
-          editorBridge.deleteFile(file);
-        }
-      });
+    const ext = currentApp.language === 'react' ? 'tsx' :
+      currentApp.language === 'python' ? 'py' :
+        currentApp.language === 'typescript' ? 'ts' :
+          currentApp.language === 'javascript' ? 'js' : 'html';
+    const filename = ext === 'html' ? 'index.html' : `App.${ext}`;
 
-      // Set the new file with correct extension
+    existingFiles.forEach(file => {
+      if (file.startsWith('App.') && file !== filename) {
+        editorBridge.deleteFile(file);
+      }
+    });
+
+    if (editorBridge.files.get(filename) !== currentApp.code) {
       editorBridge.setFile(filename, currentApp.code);
       editorBridge.setActiveFile(filename);
-      console.log('[Canvas] Set active file:', filename);
     }
   }, [currentApp?.code, currentApp?.language]);
 
@@ -692,32 +695,39 @@ const App: React.FC = () => {
     } catch { /* quota exceeded */ }
   };
 
-  // Save/update project to DB (fire-and-forget)
-  const saveProjectToDB = async (app: GeneratedApp, files: { path: string; content: string }[]) => {
-    if (!isAuthenticated) return;
+  // Save/update project to D1 (returns saved slug and keeps URL + autoSave in sync)
+  const saveProjectToDB = async (app: GeneratedApp, files: { path: string; content: string }[]): Promise<string | null> => {
+    if (!isAuthenticated) return null;
     try {
-      if (app.slug) {
-        // Update existing project
-        await fetchWithCredentials(`/api/workspace/projects/${app.slug}/save`, {
+      const targetSlug = app.slug || projectSlug;
+      const mainFile =
+        files.find(f => f.path === 'index.html')?.path ||
+        files.find(f => f.path.endsWith('.html'))?.path ||
+        files.find(f => f.path === 'App.tsx' || f.path.startsWith('App.'))?.path ||
+        files[0]?.path ||
+        'index.html';
+
+      if (targetSlug) {
+        await fetchWithCredentials(`/api/workspace/projects/${encodeURIComponent(targetSlug)}/save`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
           body: JSON.stringify({
             files,
             editorState: { history: app.history, conversationHistory: app.history },
-            mainFile: files.find(f => f.path.includes('index.html') || f.path.includes('App.'))?.path || files[0]?.path || 'index.html',
+            mainFile,
+            name: app.name,
             sourceApp: 'canvas',
           }),
         });
-        await fetchWithCredentials(`/api/workspace/projects/${app.slug}`, {
+        await fetchWithCredentials(`/api/workspace/projects/${encodeURIComponent(targetSlug)}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
           body: JSON.stringify({ name: app.name, description: app.prompt }),
         });
+        return targetSlug;
       } else {
-        // Create new project
-        const mainFile = files.find(f => f.path.includes('index.html') || f.path.includes('App.'))?.path || files[0]?.path || 'index.html';
         const res = await fetchWithCredentials('/api/workspace/projects', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -736,16 +746,25 @@ const App: React.FC = () => {
         });
         if (res.ok) {
           const data = await res.json();
-          if (data.success && data.project?.slug) {
-            app.id = data.project.id;
-            app.slug = data.project.slug;
-            setHistory(prev => prev.map(h => h.id === app.id ? { ...app } : h));
+          const createdSlug = data.project?.slug || data.slug;
+          if (data.success && createdSlug) {
+            app.id = data.project?.id || data.id || app.id;
+            app.slug = createdSlug;
+            setProjectSlug(createdSlug);
+            setProjectName(app.name);
+            autoSave.setSlug(createdSlug);
+            setCurrentApp(prev => (prev ? { ...prev, id: app.id, slug: createdSlug } : prev));
+            setHistory(prev => prev.map(h => (h.id === app.id ? { ...app } : h)));
+            const newUrl = `${window.location.pathname}?project=${encodeURIComponent(createdSlug)}`;
+            window.history.replaceState({}, '', newUrl);
+            return createdSlug;
           }
         }
       }
     } catch (e) {
       console.warn('[Canvas Studio] Failed to save project to DB:', e);
     }
+    return null;
   };
 
   // Build live preview HTML from tool events + streaming text for tool panels
@@ -1159,22 +1178,32 @@ const App: React.FC = () => {
                 break;
               }
               case 'done': {
-                // Apply final project files
-                if (event.projectFiles) {
+                // Build non-stale merged files map from existing files + streamed final files
+                const finalFilesMap: Record<string, string> = { ...filesMap };
+                if (event.projectFiles && typeof event.projectFiles === 'object') {
                   Object.entries(event.projectFiles).forEach(([path, content]) => {
-                    editorBridge.setFile(path, content as string);
+                    if (typeof content === 'string') {
+                      finalFilesMap[path] = content;
+                      editorBridge.setFile(path, content);
+                    }
+                  });
+                }
+                if (Array.isArray((event as any).deletedFiles)) {
+                  (event as any).deletedFiles.forEach((delPath: string) => {
+                    delete finalFilesMap[delPath];
+                    editorBridge.deleteFile(delPath);
                   });
                 }
 
-                // Find main file
-                const allFiles = editorBridge.fileList;
-                const mainFile = allFiles.find(f => f === 'index.html') ||
+                const allFiles = Object.keys(finalFilesMap);
+                const mainFile =
+                  allFiles.find(f => f === 'index.html') ||
                   allFiles.find(f => f.endsWith('.html')) ||
                   allFiles.find(f => f === 'App.tsx') ||
-                  allFiles[0] || 'index.html';
-                const mainCode = editorBridge.files.get(mainFile) || '';
+                  allFiles[0] ||
+                  'index.html';
+                const mainCode = finalFilesMap[mainFile] || '';
 
-                // Detect language from main file extension
                 const ext = mainFile.split('.').pop()?.toLowerCase() || 'html';
                 const langMap: Record<string, string> = {
                   html: 'html', htm: 'html', tsx: 'react', jsx: 'react',
@@ -1185,52 +1214,51 @@ const App: React.FC = () => {
                 };
                 const detectedLang = langMap[ext] || 'html';
 
-                // Build assistant message
                 const assistantMsg: ChatMessage = {
                   role: 'model',
-                  text: fullText || 'Done! Your code has been generated.',
+                  text: fullText || 'Done! Your files have been generated.',
                   timestamp: Date.now(),
                   toolEvents: toolEventsCollected.length > 0 ? [...toolEventsCollected] : undefined,
                 };
                 persistMessage('assistant', assistantMsg.text);
 
-                // Update state
                 const appId = currentApp?.id || Date.now().toString();
                 const updatedApp: GeneratedApp = {
                   id: appId,
-                  name: currentApp?.name || userPrompt.slice(0, 40),
+                  name: currentApp?.name || userPrompt.slice(0, 48),
                   code: mainCode,
                   language: detectedLang,
                   prompt: userPrompt,
                   timestamp: Date.now(),
                   history: [...conversationHistory, userMsg, assistantMsg],
-                  slug: currentApp?.slug,
+                  slug: currentApp?.slug || projectSlug || undefined,
                 };
 
                 setCurrentApp(updatedApp);
                 setConversationHistory(prev => [...prev, assistantMsg]);
                 editorBridge.setActiveFile(mainFile);
 
-                // Save to history
-                saveHistory([updatedApp, ...history]);
+                saveHistory([updatedApp, ...history.filter(h => h.id !== updatedApp.id)]);
 
-                // Save to DB
-                const dbFiles = editorBridge.fileList.map((fp: string) => ({
+                // Reliably persist ALL generated/edited files + chat history to Cloudflare D1
+                const dbFiles = Object.entries(finalFilesMap).map(([fp, content]) => ({
                   path: fp,
-                  content: editorBridge.files.get(fp) || '',
+                  content,
                 }));
-                saveProjectToDB(updatedApp, dbFiles);
-
-                // Switch to preview if files were written
-                if (allFiles.length > 0) setViewMode(ViewMode.PREVIEW);
-
-                // Push final response to preview for tool panels
-                if (activePanelRef.current && FULLSCREEN_PANELS.includes(activePanelRef.current)) {
-                  setPreviewContent({ type: 'html', title: 'Complete', icon: '✅', html: buildToolPreviewHtml(toolEventsCollected, fullText, true) });
+                if (dbFiles.length > 0) {
+                  await saveProjectToDB(updatedApp, dbFiles);
                 }
 
-                // Create project if needed
-                createProjectIfNeeded();
+                if (allFiles.length > 0) setViewMode(ViewMode.PREVIEW);
+
+                if (activePanelRef.current && FULLSCREEN_PANELS.includes(activePanelRef.current)) {
+                  setPreviewContent({
+                    type: 'html',
+                    title: 'Complete',
+                    icon: '✅',
+                    html: buildToolPreviewHtml(toolEventsCollected, fullText, true),
+                  });
+                }
                 break;
               }
               case 'error':
@@ -1670,13 +1698,18 @@ const App: React.FC = () => {
     }
   };
 
-  // 🚀 Deploy app to get shareable URL
+  // 🚀 Deploy full multi-file app to real Brainary Edge Hosting (/sites/<slug>/)
   const deployApp = async () => {
     if (!isAuthenticated) {
       openAuthModal('login');
       return;
     }
-    if (!currentApp?.code) {
+    const workspaceFilesMap: Record<string, string> = {};
+    for (const fp of editorBridge.fileList) {
+      const content = editorBridge.files.get(fp);
+      if (typeof content === 'string') workspaceFilesMap[fp] = content;
+    }
+    if (Object.keys(workspaceFilesMap).length === 0 && !currentApp?.code) {
       alert('No app to deploy. Generate something first!');
       return;
     }
@@ -1690,26 +1723,27 @@ const App: React.FC = () => {
         headers: {
           'Content-Type': 'application/json',
         },
-        credentials: 'include', // Send cookies for auth
+        credentials: 'include',
         body: JSON.stringify({
-          code: currentApp.code,
-          name: currentApp.name || 'Untitled App',
-          description: currentApp.prompt,
-          language: currentApp.language || 'html',
+          code: currentApp?.code || '',
+          files: workspaceFilesMap,
+          projectSlug: projectSlug || currentApp?.slug || undefined,
+          name: currentApp?.name || projectName || 'Untitled App',
+          description: currentApp?.prompt,
+          language: currentApp?.language || 'html',
           isPublic: true,
-          originalPrompt: currentApp.prompt,
+          originalPrompt: currentApp?.prompt,
           sourceApp: 'canvas',
         }),
       });
 
+      const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error('Failed to deploy');
+        throw new Error(data.error || 'Failed to deploy');
       }
 
-      const data = await response.json();
-
-      if (data.success && data.app?.url) {
-        setDeployedUrl(data.app.url);
+      if (data.success && (data.app?.url || data.url)) {
+        setDeployedUrl(data.app?.url || data.url);
       } else {
         throw new Error(data.error || 'Deployment failed');
       }
@@ -3354,8 +3388,10 @@ const App: React.FC = () => {
                 {activePanel === 'deploy' && (
                   <DeployPanel
                     code={currentApp?.code || ''}
+                    files={Object.fromEntries(editorBridge.fileList.map((fp) => [fp, editorBridge.files.get(fp) || '']))}
+                    projectSlug={projectSlug || currentApp?.slug || null}
                     language={currentApp?.language || 'html'}
-                    appName={currentApp?.name || 'My App'}
+                    appName={currentApp?.name || projectName || 'My App'}
                     originalPrompt={currentApp?.prompt}
                     onDeploySuccess={(app) => {
                       setDeployedUrl(app.url);
@@ -3393,6 +3429,12 @@ const App: React.FC = () => {
                 {/* Project Management Panel */}
                 {activePanel === 'project' && (
                   <ProjectPanel
+                    currentProjectSlug={projectSlug || currentApp?.slug || null}
+                    onLoadProject={(slug) => {
+                      loadProject(slug);
+                      window.history.replaceState({}, '', `/app?project=${encodeURIComponent(slug)}`);
+                      setActivePanel('assistant');
+                    }}
                     onClose={() => setActivePanel(null)}
                     onPreviewContent={setPreviewContent}
                   />
@@ -3400,7 +3442,11 @@ const App: React.FC = () => {
 
                 {/* Build Panel */}
                 {activePanel === 'build' && (
-                  <BuildPanel onClose={() => setActivePanel(null)} onPreviewContent={setPreviewContent} />
+                  <BuildPanel
+                    files={Object.fromEntries(editorBridge.fileList.map((fp) => [fp, editorBridge.files.get(fp) || '']))}
+                    onClose={() => setActivePanel(null)}
+                    onPreviewContent={setPreviewContent}
+                  />
                 )}
 
                 {/* Database Panel */}

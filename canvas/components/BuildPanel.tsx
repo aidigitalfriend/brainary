@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { fetchWithCredentials } from '../fetchUtil';
 import { PreviewContent } from './PanelPreview';
 
 interface BuildLog {
@@ -7,110 +8,202 @@ interface BuildLog {
   message: string;
 }
 
+interface BuildFileStat {
+  path: string;
+  rawBytes: number;
+  outputBytes: number;
+  type: string;
+}
+
+interface BuildStats {
+  fileCount: number;
+  htmlPages: string[];
+  totalBytes: number;
+  outputBytes: number;
+  savingsBytes: number;
+  savingsPercent: number;
+  errorCount: number;
+  warningCount: number;
+  files: BuildFileStat[];
+}
+
 interface BuildPanelProps {
+  files?: Record<string, string>;
   onClose?: () => void;
   onPreviewContent?: (content: PreviewContent) => void;
 }
 
-const BuildPanel: React.FC<BuildPanelProps> = ({ onClose, onPreviewContent }) => {
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+const BuildPanel: React.FC<BuildPanelProps> = ({ files = {}, onClose, onPreviewContent }) => {
   const [status, setStatus] = useState<'idle' | 'building' | 'success' | 'failed'>('idle');
   const [progress, setProgress] = useState(0);
   const [logs, setLogs] = useState<BuildLog[]>([]);
+  const [stats, setStats] = useState<BuildStats | null>(null);
   const [minify, setMinify] = useState(true);
   const [sourceMaps, setSourceMaps] = useState(true);
-  const [analyzeBundle, setAnalyzeBundle] = useState(false);
+  const [analyzeBundle, setAnalyzeBundle] = useState(true);
 
-  const buildLog = (type: BuildLog['type'], message: string, current: BuildLog[]): BuildLog[] =>
-    [...current.slice(-100), { timestamp: new Date().toLocaleTimeString(), type, message }];
-
-  const pushPreview = (currentLogs: BuildLog[], currentStatus: string, currentProgress: number) => {
+  const pushPreview = (
+    currentLogs: BuildLog[],
+    currentStatus: string,
+    currentProgress: number,
+    currentStats: BuildStats | null
+  ) => {
     if (!onPreviewContent) return;
     const statusColor =
-      currentStatus === 'success' ? '#10b981' :
-      currentStatus === 'failed'  ? '#ef4444' :
-      currentStatus === 'building'? '#f59e0b' : '#6b7280';
+      currentStatus === 'success'
+        ? '#10b981'
+        : currentStatus === 'failed'
+          ? '#ef4444'
+          : currentStatus === 'building'
+            ? '#f59e0b'
+            : '#6b7280';
+
+    const filesTable = currentStats?.files?.length
+      ? `<div class="section-title">Bundle Breakdown (${currentStats.fileCount} files · ${(currentStats.outputBytes / 1024).toFixed(2)} KB)</div>
+         <table class="tbl"><thead><tr><th>File</th><th>Raw</th><th>Built</th></tr></thead><tbody>
+         ${currentStats.files
+           .map(
+             (f) =>
+               `<tr><td>${escapeHtml(f.path)}</td><td>${(f.rawBytes / 1024).toFixed(2)} KB</td><td>${(f.outputBytes / 1024).toFixed(2)} KB</td></tr>`
+           )
+           .join('')}
+         </tbody></table>`
+      : '';
+
     const html = `<!DOCTYPE html>
 <html><head><meta charset="UTF-8">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#0a0a0a;color:#e5e7eb;font-family:'SF Mono','Fira Code',monospace;padding:24px}
+body{background:#09090b;color:#e4e4e7;font-family:'JetBrains Mono',monospace;padding:24px}
 .header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
-h2{font-size:13px;font-weight:700;color:#818cf8;text-transform:uppercase;letter-spacing:.1em}
-.badge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;color:${statusColor};border:1px solid ${statusColor}40;background:${statusColor}10}
-.pw{height:6px;background:#1f2937;border-radius:4px;overflow:hidden;margin:0 0 16px}
-.pb{height:100%;width:${currentProgress}%;background:${currentStatus === 'failed' ? '#ef4444' : '#6366f1'};border-radius:4px}
-.log-box{background:#0d0d0d;border:1px solid #1f2937;border-radius:10px;padding:16px}
-.line{font-size:11px;line-height:1.7}
-.s{color:#10b981}.e{color:#ef4444}.w{color:#f59e0b}.i{color:#6b7280}.ts{color:#374151}
+h2{font-size:13px;font-weight:700;color:#34d399;text-transform:uppercase;letter-spacing:.08em}
+.badge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;color:${statusColor};border:1px solid ${statusColor}40;background:${statusColor}15}
+.pw{height:6px;background:#27272a;border-radius:4px;overflow:hidden;margin:0 0 16px}
+.pb{height:100%;width:${currentProgress}%;background:${statusColor};border-radius:4px;transition:width .2s}
+.log-box{background:#18181b;border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:16px;margin-bottom:16px}
+.line{font-size:11px;line-height:1.75}
+.s{color:#34d399}.e{color:#fb7185}.w{color:#fbbf24}.i{color:#a1a1aa}.ts{color:#52525b}
+.section-title{font-size:11px;font-weight:700;color:#a1a1aa;text-transform:uppercase;letter-spacing:.08em;margin:16px 0 8px}
+.tbl{width:100%;border-collapse:collapse;background:#18181b;border:1px solid rgba(255,255,255,0.1);border-radius:10px;overflow:hidden;font-size:11px}
+.tbl th,.tbl td{padding:8px 12px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.06)}
+.tbl th{color:#71717a;font-weight:600;text-transform:uppercase;font-size:10px}
 </style>
 </head><body>
-<div class="header"><h2>🔨 Build Output</h2><span class="badge">${currentStatus.toUpperCase()}${currentProgress > 0 ? ' · ' + currentProgress + '%' : ''}</span></div>
+<div class="header"><h2>Build &amp; Validation Report</h2><span class="badge">${currentStatus.toUpperCase()}${currentProgress > 0 ? ' · ' + currentProgress + '%' : ''}</span></div>
 ${currentProgress > 0 ? '<div class="pw"><div class="pb"></div></div>' : ''}
 <div class="log-box">
-${currentLogs.length === 0
-  ? '<div class="line i" style="font-style:italic">Waiting for build to start...</div>'
-  : currentLogs.map(l => {
-      const cls = l.type === 'success' ? 's' : l.type === 'error' ? 'e' : l.type === 'warning' ? 'w' : 'i';
-      const icon = l.type === 'success' ? '✅' : l.type === 'error' ? '❌' : l.type === 'warning' ? '⚠️' : 'ℹ️';
-      return '<div class="line ' + cls + '"><span class="ts">[' + l.timestamp + ']</span> ' + icon + ' ' + l.message + '</div>';
-    }).join('')}
+${
+  currentLogs.length === 0
+    ? '<div class="line i">Click Start Build to validate and bundle your workspace files.</div>'
+    : currentLogs
+        .map((l) => {
+          const cls = l.type === 'success' ? 's' : l.type === 'error' ? 'e' : l.type === 'warning' ? 'w' : 'i';
+          const icon = l.type === 'success' ? '✅' : l.type === 'error' ? '❌' : l.type === 'warning' ? '⚠️' : 'ℹ️';
+          return `<div class="line ${cls}"><span class="ts">[${l.timestamp}]</span> ${icon} ${escapeHtml(l.message)}</div>`;
+        })
+        .join('')
+}
 </div>
+${filesTable}
 </body></html>`;
     onPreviewContent({ type: 'html', title: 'BUILD_OUTPUT', icon: '🔨', html });
   };
 
   const startBuild = async () => {
-    setStatus('building');
-    setProgress(0);
-    setLogs([]);
+    const fileCount = Object.keys(files).length;
+    const now = () => new Date().toLocaleTimeString();
 
-    const steps = [
-      { progress: 10, msg: '📦 Installing dependencies...' },
-      { progress: 30, msg: '🔍 Type checking...' },
-      { progress: 50, msg: '📝 Compiling TypeScript...' },
-      { progress: 70, msg: '🎨 Processing CSS...' },
-      { progress: 85, msg: '📦 Bundling assets...' },
-      { progress: 95, msg: minify ? '🗜️ Minifying output...' : '📋 Copying assets...' },
-      { progress: 100, msg: '✅ Build complete!' },
-    ];
-    if (analyzeBundle) steps.splice(6, 0, { progress: 97, msg: '📊 Analyzing bundle size...' });
-
-    let curLogs = buildLog('info', '🚀 Starting build process...', []);
-    setLogs(curLogs);
-    pushPreview(curLogs, 'building', 0);
-
-    for (const step of steps) {
-      await new Promise(r => setTimeout(r, 500));
-      const type = step.progress === 100 ? 'success' : 'info';
-      curLogs = buildLog(type, step.msg, curLogs);
-      setLogs(curLogs);
-      setProgress(step.progress);
-      pushPreview(curLogs, step.progress === 100 ? 'success' : 'building', step.progress);
+    if (fileCount === 0) {
+      const errLogs: BuildLog[] = [
+        { timestamp: now(), type: 'error', message: 'No workspace files found. Generate or open a project first.' },
+      ];
+      setStatus('failed');
+      setProgress(0);
+      setLogs(errLogs);
+      setStats(null);
+      pushPreview(errLogs, 'failed', 0, null);
+      return;
     }
-    setStatus('success');
-  };
 
-  const cancelBuild = () => {
-    setStatus('idle');
-    setProgress(0);
-    const updated = buildLog('warning', '⚠️ Build cancelled by user', logs);
-    setLogs(updated);
-    pushPreview(updated, 'idle', progress);
+    setStatus('building');
+    setProgress(25);
+    setStats(null);
+    const startLogs: BuildLog[] = [
+      { timestamp: now(), type: 'info', message: `Submitting ${fileCount} workspace file(s) to Brainary Edge Builder...` },
+    ];
+    setLogs(startLogs);
+    pushPreview(startLogs, 'building', 25, null);
+
+    try {
+      const res = await fetchWithCredentials('/api/canvas/build', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ files, minify, sourceMaps, analyzeBundle }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      const serverLogs: BuildLog[] = Array.isArray(data.logs)
+        ? data.logs.map((l: any) => ({
+            timestamp: now(),
+            type: l.type || 'info',
+            message: String(l.message || ''),
+          }))
+        : [
+            {
+              timestamp: now(),
+              type: res.ok && data.success ? 'success' : 'error',
+              message: data.error || (res.ok ? 'Build completed.' : `Build failed (HTTP ${res.status}).`),
+            },
+          ];
+
+      const mergedLogs = [...startLogs, ...serverLogs];
+      const nextStatus = res.ok && data.success ? 'success' : 'failed';
+      const nextStats: BuildStats | null = data.stats || null;
+
+      setLogs(mergedLogs);
+      setStats(nextStats);
+      setProgress(100);
+      setStatus(nextStatus);
+      pushPreview(mergedLogs, nextStatus, 100, nextStats);
+    } catch (err: any) {
+      const errLogs: BuildLog[] = [
+        ...startLogs,
+        { timestamp: now(), type: 'error', message: `Network error: ${err?.message || 'Build request failed'}` },
+      ];
+      setLogs(errLogs);
+      setProgress(100);
+      setStatus('failed');
+      pushPreview(errLogs, 'failed', 100, null);
+    }
   };
 
   const getLogColor = (type: BuildLog['type']) => {
     switch (type) {
-      case 'error': return 'text-red-400';
-      case 'success': return 'text-emerald-400';
-      case 'warning': return 'text-yellow-400';
-      default: return 'text-gray-500';
+      case 'error':
+        return 'text-red-400';
+      case 'success':
+        return 'text-emerald-400';
+      case 'warning':
+        return 'text-yellow-400';
+      default:
+        return 'text-gray-400';
     }
   };
+
+  const workspaceCount = Object.keys(files).length;
 
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden bg-white dark:bg-[#111]/95">
       <div className="px-6 py-4 flex items-center justify-between shrink-0">
-        <h3 className="text-xs font-bold text-indigo-400/80 uppercase tracking-widest">Build & Orchestration</h3>
+        <div>
+          <h3 className="text-xs font-bold text-indigo-400/80 uppercase tracking-widest">Build &amp; Validation</h3>
+          <p className="text-[10px] text-gray-500 mt-0.5">{workspaceCount} workspace file(s) ready</p>
+        </div>
         {onClose && (
           <button onClick={onClose} className="text-gray-600 hover:text-indigo-400 transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -124,56 +217,97 @@ ${currentLogs.length === 0
         <div className="p-4 bg-black/30 border border-slate-200 dark:border-slate-800 rounded-lg">
           <div className="flex justify-between items-center mb-2">
             <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Status</p>
-            <span className={`text-[10px] font-bold uppercase tracking-wider ${
-              status === 'building' ? 'text-yellow-400' :
-              status === 'success' ? 'text-emerald-400' :
-              status === 'failed'  ? 'text-red-400' :
-              'text-gray-600'
-            }`}>{status}</span>
+            <span
+              className={`text-[10px] font-bold uppercase tracking-wider ${
+                status === 'building'
+                  ? 'text-yellow-400'
+                  : status === 'success'
+                    ? 'text-emerald-400'
+                    : status === 'failed'
+                      ? 'text-red-400'
+                      : 'text-gray-600'
+              }`}
+            >
+              {status}
+            </span>
           </div>
           <div className="w-full h-1.5 bg-white dark:bg-slate-800 rounded-full overflow-hidden">
             <div
               className={`h-full transition-all duration-300 rounded-full ${
-                status === 'success' ? 'bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.4)]' :
-                status === 'failed'  ? 'bg-red-500' :
-                'bg-indigo-500 shadow-[0_0_6px_rgba(99,102,241,0.4)]'
+                status === 'success'
+                  ? 'bg-emerald-500'
+                  : status === 'failed'
+                    ? 'bg-red-500'
+                    : 'bg-indigo-500'
               }`}
               style={{ width: `${progress}%` }}
             />
           </div>
-          {progress > 0 && <p className="text-[10px] text-gray-600 mt-1">{progress}% complete</p>}
+          {stats && (
+            <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-800 text-center">
+              <div>
+                <p className="text-[9px] text-gray-500 uppercase">Files</p>
+                <p className="text-xs font-bold text-white">{stats.fileCount}</p>
+              </div>
+              <div>
+                <p className="text-[9px] text-gray-500 uppercase">Built Size</p>
+                <p className="text-xs font-bold text-emerald-400">{(stats.outputBytes / 1024).toFixed(1)} KB</p>
+              </div>
+              <div>
+                <p className="text-[9px] text-gray-500 uppercase">Warnings</p>
+                <p className={`text-xs font-bold ${stats.warningCount > 0 ? 'text-amber-400' : 'text-gray-400'}`}>
+                  {stats.warningCount}
+                </p>
+              </div>
+            </div>
+          )}
         </div>
 
-        {status === 'building' ? (
-          <button onClick={cancelBuild} className="w-full py-2.5 bg-red-500/20 text-red-400 hover:bg-red-500/30 text-[10px] font-bold rounded-lg uppercase tracking-widest transition-colors">
-            ⏹ Cancel Build
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            onClick={startBuild}
+            disabled={status === 'building'}
+            className="py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:from-indigo-500 hover:to-purple-500 disabled:opacity-50 text-[10px] font-bold rounded-lg uppercase tracking-widest transition-all"
+          >
+            {status === 'building' ? '⏳ Building...' : '▶ Run Build'}
           </button>
-        ) : (
-          <div className="grid grid-cols-2 gap-2">
-            <button onClick={startBuild} className="py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-slate-900 dark:text-white hover:from-indigo-500 hover:to-purple-500 text-[10px] font-bold rounded-lg uppercase tracking-widest transition-all">
-              ▶ Start Build
-            </button>
-            <button
-              onClick={() => { setLogs([]); if (onPreviewContent) onPreviewContent({ type: 'empty' }); }}
-              className="py-2.5 bg-black/30 border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:border-gray-600 text-[10px] font-bold rounded-lg uppercase tracking-widest transition-colors"
-            >
-              Clear
-            </button>
-          </div>
-        )}
+          <button
+            onClick={() => {
+              setLogs([]);
+              setStats(null);
+              setProgress(0);
+              setStatus('idle');
+              if (onPreviewContent) onPreviewContent({ type: 'empty' });
+            }}
+            className="py-2.5 bg-black/30 border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:border-gray-600 text-[10px] font-bold rounded-lg uppercase tracking-widest transition-colors"
+          >
+            Clear
+          </button>
+        </div>
 
         <div className="p-4 bg-black/30 border border-slate-200 dark:border-slate-800 rounded-lg">
-          <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-3">Options</p>
+          <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-3">Build Options</p>
           <div className="space-y-2.5">
             {[
-              { label: 'Minify Output', checked: minify, toggle: () => setMinify(v => !v) },
-              { label: 'Source Maps', checked: sourceMaps, toggle: () => setSourceMaps(v => !v) },
-              { label: 'Analyze Bundle', checked: analyzeBundle, toggle: () => setAnalyzeBundle(v => !v) },
-            ].map(opt => (
+              { label: 'Minify HTML / CSS / JS', checked: minify, toggle: () => setMinify((v) => !v) },
+              { label: 'Validate Links & Syntax', checked: sourceMaps, toggle: () => setSourceMaps((v) => !v) },
+              { label: 'Bundle Size Analysis', checked: analyzeBundle, toggle: () => setAnalyzeBundle((v) => !v) },
+            ].map((opt) => (
               <label key={opt.label} className="flex items-center justify-between cursor-pointer group">
-                <span className="text-xs text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:text-slate-200 transition-colors">{opt.label}</span>
-                <div onClick={opt.toggle} className={`w-8 h-4 rounded-full transition-colors cursor-pointer flex items-center ${opt.checked ? 'bg-indigo-600' : 'bg-slate-200 dark:bg-slate-700'}`}>
-                  <div className={`w-3 h-3 rounded-full bg-white transition-transform mx-0.5 ${opt.checked ? 'translate-x-4' : 'translate-x-0'}`} />
+                <span className="text-xs text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200 transition-colors">
+                  {opt.label}
+                </span>
+                <div
+                  onClick={opt.toggle}
+                  className={`w-8 h-4 rounded-full transition-colors cursor-pointer flex items-center ${
+                    opt.checked ? 'bg-indigo-600' : 'bg-slate-200 dark:bg-slate-700'
+                  }`}
+                >
+                  <div
+                    className={`w-3 h-3 rounded-full bg-white transition-transform mx-0.5 ${
+                      opt.checked ? 'translate-x-4' : 'translate-x-0'
+                    }`}
+                  />
                 </div>
               </label>
             ))}
@@ -181,15 +315,15 @@ ${currentLogs.length === 0
         </div>
 
         <div className="p-4 bg-black/30 border border-slate-200 dark:border-slate-800 rounded-lg">
-          <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">Recent Logs</p>
-          <div className="bg-slate-400 dark:bg-black/50 rounded-lg p-3 min-h-[80px] max-h-[140px] overflow-auto font-mono">
+          <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">Build Logs</p>
+          <div className="bg-slate-400 dark:bg-black/50 rounded-lg p-3 min-h-[90px] max-h-[180px] overflow-auto font-mono">
             {logs.length === 0 ? (
-              <p className="text-[10px] text-gray-700 italic">Logs stream to preview window →</p>
+              <p className="text-[10px] text-gray-500 italic">Click Run Build to validate your actual workspace files.</p>
             ) : (
               <div className="space-y-1">
-                {logs.slice(-8).map((log, i) => (
+                {logs.map((log, i) => (
                   <div key={i} className={`text-[10px] ${getLogColor(log.type)}`}>
-                    <span className="text-gray-700">[{log.timestamp}]</span> {log.message}
+                    <span className="text-gray-600">[{log.timestamp}]</span> {log.message}
                   </div>
                 ))}
               </div>

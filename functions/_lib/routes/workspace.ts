@@ -19,8 +19,12 @@ interface ProjectRow {
   updated_at: string;
 }
 
-function serializeProject(row: ProjectRow, includeFiles = true) {
-  const files = includeFiles ? safeJsonParse<any[]>(row.files_json, []) : undefined;
+function serializeProject(
+  row: ProjectRow,
+  includeFiles = true,
+  extra?: { deployedUrl?: string | null; deployedSlug?: string | null }
+) {
+  const parsedFiles = safeJsonParse<any[]>(row.files_json, []);
   const editorState = includeFiles ? safeJsonParse<Record<string, unknown>>(row.editor_state_json, {}) : undefined;
   return {
     id: row.id,
@@ -31,7 +35,9 @@ function serializeProject(row: ProjectRow, includeFiles = true) {
     projectType: row.project_type,
     mainFile: row.main_file,
     originalPrompt: row.original_prompt,
-    ...(includeFiles ? { files, editorState } : {}),
+    fileCount: Array.isArray(parsedFiles) ? parsedFiles.length : 0,
+    ...(extra?.deployedUrl ? { deployedUrl: extra.deployedUrl, deployedSlug: extra.deployedSlug } : {}),
+    ...(includeFiles ? { files: parsedFiles, editorState } : {}),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -141,9 +147,31 @@ export async function handleWorkspaceRoutes(
         .bind(user.id, limit)
         .all<ProjectRow>();
 
+      // Fetch user's hosted sites to attach live deployed URLs to matching projects
+      const origin = env.APP_URL?.trim().replace(/\/+$/, '') || url.origin;
+      const sitesRes = await env.DB.prepare(
+        `SELECT project_id, slug FROM hosted_sites WHERE user_id = ? AND status = 'ACTIVE'`
+      )
+        .bind(user.id)
+        .all<{ project_id: string | null; slug: string }>()
+        .catch(() => ({ results: [] as Array<{ project_id: string | null; slug: string }> }));
+
+      const byProjectId = new Map<string, string>();
+      const bySlug = new Map<string, string>();
+      for (const s of sitesRes.results || []) {
+        if (s.project_id) byProjectId.set(s.project_id, s.slug);
+        bySlug.set(s.slug, s.slug);
+      }
+
       return jsonResponse({
         success: true,
-        projects: (result.results || []).map((r) => serializeProject(r, false)),
+        projects: (result.results || []).map((r) => {
+          const siteSlug = byProjectId.get(r.id) || bySlug.get(r.slug) || null;
+          return serializeProject(r, false, {
+            deployedSlug: siteSlug,
+            deployedUrl: siteSlug ? `${origin}/sites/${encodeURIComponent(siteSlug)}/` : null,
+          });
+        }),
       });
     }
 
@@ -226,8 +254,8 @@ export async function handleWorkspaceRoutes(
         return jsonResponse({ success: true, project: serializeProject(row, true) });
       }
 
-      // PUT /api/workspace/projects/:slug
-      if (!sub && method === 'PUT') {
+      // PUT or PATCH /api/workspace/projects/:slug (rename / update description)
+      if (!sub && (method === 'PUT' || method === 'PATCH')) {
         const body = await readJsonBody<{ name?: string; description?: string }>(request);
         const existing = await env.DB.prepare(
           'SELECT id, name, description FROM projects WHERE slug = ? AND user_id = ? LIMIT 1'
@@ -236,17 +264,64 @@ export async function handleWorkspaceRoutes(
           .first<{ id: string; name: string; description: string }>();
         if (!existing) return errorResponse('Project not found.', 404);
 
+        const nextName = (body?.name !== undefined ? body.name.trim() : existing.name).slice(0, 120) || existing.name;
+        const nextDesc = body?.description !== undefined ? body.description : existing.description;
+
         await env.DB.prepare(
           `UPDATE projects SET name = ?, description = ?, updated_at = datetime('now') WHERE id = ?`
         )
+          .bind(nextName, nextDesc, existing.id)
+          .run();
+
+        return jsonResponse({ success: true, slug, name: nextName, description: nextDesc });
+      }
+
+      // POST /api/workspace/projects/:slug/duplicate
+      if (sub === 'duplicate' && method === 'POST') {
+        const existing = await env.DB.prepare(
+          'SELECT * FROM projects WHERE slug = ? AND user_id = ? LIMIT 1'
+        )
+          .bind(slug, user.id)
+          .first<ProjectRow>();
+        if (!existing) return errorResponse('Project not found.', 404);
+
+        const newId = crypto.randomUUID();
+        const newName = `${existing.name} (Copy)`.slice(0, 120);
+        const newSlug = generateSlug(newName);
+
+        await env.DB.prepare(
+          `INSERT INTO projects (
+            id, user_id, slug, name, description, language, project_type,
+            main_file, original_prompt, files_json, editor_state_json, source_app
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        )
           .bind(
-            (body?.name ?? existing.name).slice(0, 120),
-            body?.description ?? existing.description,
-            existing.id
+            newId,
+            user.id,
+            newSlug,
+            newName,
+            existing.description,
+            existing.language,
+            existing.project_type,
+            existing.main_file,
+            existing.original_prompt,
+            existing.files_json,
+            existing.editor_state_json,
+            existing.source_app
           )
           .run();
 
-        return jsonResponse({ success: true, slug });
+        const created = await env.DB.prepare('SELECT * FROM projects WHERE id = ? LIMIT 1')
+          .bind(newId)
+          .first<ProjectRow>();
+
+        return jsonResponse(
+          {
+            success: true,
+            project: created ? serializeProject(created, false) : { id: newId, slug: newSlug, name: newName },
+          },
+          201
+        );
       }
 
       // DELETE /api/workspace/projects/:slug

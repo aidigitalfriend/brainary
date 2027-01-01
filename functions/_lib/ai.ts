@@ -79,6 +79,11 @@ export function resolveProvider(
   return null;
 }
 
+function clampMaxTokens(requested?: number, fallback = 8192): number {
+  if (typeof requested !== 'number' || !Number.isFinite(requested)) return fallback;
+  return Math.min(Math.max(Math.round(requested), 512), 16384);
+}
+
 export async function generateCompletion(
   env: Env,
   opts: AIRequestOptions
@@ -91,7 +96,7 @@ export async function generateCompletion(
   }
 
   const temperature = typeof opts.temperature === 'number' ? opts.temperature : 0.7;
-  const maxTokens = typeof opts.maxTokens === 'number' ? opts.maxTokens : 4096;
+  const maxTokens = clampMaxTokens(opts.maxTokens, 8192);
 
   if (resolved.provider === 'gemini') {
     const systemMsg = opts.messages.find((m) => m.role === 'system')?.content;
@@ -130,7 +135,6 @@ export async function generateCompletion(
     return { text, provider: resolved.provider, model: resolved.model };
   }
 
-  // OpenAI / Mistral / xAI share OpenAI-compatible chat completions format
   const endpoint = OPENAI_COMPAT_ENDPOINTS[resolved.provider];
   const res = await fetch(endpoint, {
     method: 'POST',
@@ -170,7 +174,7 @@ export async function streamCompletion(
   }
 
   const temperature = typeof opts.temperature === 'number' ? opts.temperature : 0.7;
-  const maxTokens = typeof opts.maxTokens === 'number' ? opts.maxTokens : 4096;
+  const maxTokens = clampMaxTokens(opts.maxTokens, 8192);
   let fullText = '';
 
   if (resolved.provider === 'gemini') {
@@ -235,7 +239,6 @@ export async function streamCompletion(
     return { text: fullText, provider: resolved.provider, model: resolved.model };
   }
 
-  // OpenAI / Mistral / xAI SSE streaming
   const endpoint = OPENAI_COMPAT_ENDPOINTS[resolved.provider];
   const res = await fetch(endpoint, {
     method: 'POST',
@@ -287,52 +290,120 @@ export async function streamCompletion(
   return { text: fullText, provider: resolved.provider, model: resolved.model };
 }
 
+function sanitizeRelativePath(raw: string): string | null {
+  const cleaned = raw
+    .trim()
+    .replace(/^['"`]+|['"`]+$/g, '')
+    .replace(/\\/g, '/')
+    .replace(/^(\.\/|\/)+/, '');
+  if (!cleaned || cleaned.includes('..') || cleaned.length > 200) return null;
+  return cleaned;
+}
+
 /**
- * Extract code files from AI markdown output.
+ * Extract all completed fenced file blocks from markdown output.
  * Supports:
  *   ```file:index.html
- *   ```html filename="index.html"
- *   ```html / ```tsx / ```jsx / ```css / ```js / ```py
+ *   ```file:pages/pricing.html
+ *   ```html:pricing.html
+ *   ```html filename="pricing.html"
+ *   ```tsx file="components/Hero.tsx"
+ *   First-line comment markers: <!-- file: about.html -->, /* file: styles.css * /, // file: app.js
+ *   Language-tagged fallback (index.html, styles.css, app.js, App.tsx, main.py, etc.)
  */
-export function extractFilesFromOutput(
-  text: string,
-  existingFiles: Record<string, string> = {}
-): Record<string, string> {
+export function parseFileBlocks(text: string): Record<string, string> {
   const extracted: Record<string, string> = {};
   const fenceRegex = /```([^\n`]*)\n([\s\S]*?)```/g;
   let match: RegExpExecArray | null;
 
   while ((match = fenceRegex.exec(text)) !== null) {
     const header = (match[1] || '').trim();
-    const content = (match[2] || '').trim();
-    if (!content) continue;
+    const rawContent = (match[2] || '').trim();
+    if (!rawContent) continue;
 
-    // 1. Explicit file:path syntax
-    const filePrefix = header.match(/^file:([^\s]+)$/i) || header.match(/file(?:name)?=["']?([^\s"']+)["']?/i);
-    if (filePrefix && filePrefix[1]) {
-      extracted[filePrefix[1].replace(/^\/+/, '')] = content;
-      continue;
+    // 1. Explicit file:path or lang:path or filename="path" syntax
+    const explicitMatch =
+      header.match(/^file:([^\s]+)$/i) ||
+      header.match(/^[a-z0-9_+-]+:([^\s]+)$/i) ||
+      header.match(/(?:file|filename|path)=["']?([^\s"']+)["']?/i) ||
+      header.match(/^[a-z0-9_+-]+\s+([^\s]+\.[a-z0-9]{1,8})$/i);
+
+    if (explicitMatch && explicitMatch[1]) {
+      const safePath = sanitizeRelativePath(explicitMatch[1]);
+      if (safePath) {
+        extracted[safePath] = rawContent;
+        continue;
+      }
     }
 
-    // 2. Language-tagged fallback
+    // 2. First-line comment header inside code block (<!-- file: ... -->, // file: ..., /* file: ... */)
+    const firstLine = rawContent.split('\n')[0] || '';
+    const commentMatch = firstLine.match(
+      /^(?:<!--\s*file:\s*([^\s>]+)\s*-->|\/\/\s*file:\s*([^\s]+)|\/\*\s*file:\s*([^\s*]+)\s*\*\/)/i
+    );
+    const commentPath = commentMatch?.[1] || commentMatch?.[2] || commentMatch?.[3];
+    if (commentPath) {
+      const safePath = sanitizeRelativePath(commentPath);
+      if (safePath) {
+        extracted[safePath] = rawContent;
+        continue;
+      }
+    }
+
+    // 3. Direct path as fence header (e.g. ```pricing.html or ```css/styles.css)
+    if (/^[a-zA-Z0-9._/-]+\.[a-zA-Z0-9]{1,8}$/.test(header)) {
+      const safePath = sanitizeRelativePath(header);
+      if (safePath) {
+        extracted[safePath] = rawContent;
+        continue;
+      }
+    }
+
+    // 4. Language-tagged fallback
     const lang = header.split(/\s+/)[0]?.toLowerCase() || '';
     if (lang === 'html' || lang === 'htm') {
-      extracted['index.html'] = content;
+      extracted['index.html'] = rawContent;
     } else if (lang === 'tsx' || lang === 'jsx') {
-      extracted['App.tsx'] = content;
+      extracted['App.tsx'] = rawContent;
     } else if (lang === 'css') {
-      extracted['styles.css'] = content;
+      extracted['styles.css'] = rawContent;
     } else if (lang === 'javascript' || lang === 'js') {
-      extracted['index.js'] = content;
+      extracted['app.js'] = rawContent;
     } else if (lang === 'typescript' || lang === 'ts') {
-      extracted['index.ts'] = content;
+      extracted['index.ts'] = rawContent;
     } else if (lang === 'python' || lang === 'py') {
-      extracted['main.py'] = content;
+      extracted['main.py'] = rawContent;
+    } else if (lang === 'json') {
+      extracted['data.json'] = rawContent;
     }
   }
 
-  if (Object.keys(extracted).length === 0) {
-    return { ...existingFiles };
+  return extracted;
+}
+
+/**
+ * Extract any explicit DELETE_FILE: <path> directives from AI output.
+ */
+export function extractDeletedFiles(text: string): string[] {
+  const deleted: string[] = [];
+  const regex = /^DELETE_FILE:\s*([^\s]+)\s*$/gim;
+  let match: RegExpExecArray | null;
+  while ((match = regex.exec(text)) !== null) {
+    const safePath = sanitizeRelativePath(match[1]);
+    if (safePath) deleted.push(safePath);
   }
-  return { ...existingFiles, ...extracted };
+  return deleted;
+}
+
+export function extractFilesFromOutput(
+  text: string,
+  existingFiles: Record<string, string> = {}
+): Record<string, string> {
+  const extracted = parseFileBlocks(text);
+  const deleted = extractDeletedFiles(text);
+  const merged: Record<string, string> = { ...existingFiles, ...extracted };
+  for (const path of deleted) {
+    delete merged[path];
+  }
+  return merged;
 }

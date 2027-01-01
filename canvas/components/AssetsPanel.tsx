@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { fetchWithCredentials } from '../fetchUtil';
+import { useAuth } from '../contexts/AuthContext';
 import { PreviewContent } from './PanelPreview';
 
 interface Asset {
@@ -15,15 +16,22 @@ interface Asset {
 const FILTERS = ['all', 'image', 'video', 'audio', 'font', 'document'] as const;
 
 const AssetsPanel: React.FC<{ onClose?: () => void; onPreviewContent?: (c: PreviewContent) => void }> = ({ onClose, onPreviewContent }) => {
+  const { isAuthenticated, openAuthModal } = useAuth();
   const [assets, setAssets] = useState<Asset[]>([]);
   const [filter, setFilter] = useState<typeof FILTERS[number]>('all');
   const [selected, setSelected] = useState<Asset | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const fileRef = useRef<HTMLInputElement>(null);
 
   // Load assets from DB on mount
   useEffect(() => {
+    if (!isAuthenticated) {
+      setAssets([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     fetchWithCredentials('/api/assets?sourceApp=canvas', { credentials: 'include' })
       .then(r => r.ok ? r.json() : null)
@@ -42,7 +50,7 @@ const AssetsPanel: React.FC<{ onClose?: () => void; onPreviewContent?: (c: Previ
       })
       .catch(() => { })
       .finally(() => setLoading(false));
-  }, []);
+  }, [isAuthenticated]);
 
   const formatSize = (bytes: number) => {
     if (bytes < 1024) return `${bytes} B`;
@@ -62,6 +70,11 @@ const AssetsPanel: React.FC<{ onClose?: () => void; onPreviewContent?: (c: Previ
 
   const handleUpload = async (files: FileList) => {
     if (!files.length) return;
+    if (!isAuthenticated) {
+      openAuthModal('login');
+      return;
+    }
+    setUploadError(null);
     setUploading(true);
     try {
       const formData = new FormData();
@@ -73,9 +86,14 @@ const AssetsPanel: React.FC<{ onClose?: () => void; onPreviewContent?: (c: Previ
         credentials: 'include',
         body: formData,
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
-      if (data.success && data.assets) {
+      if (!res.ok || !data.success) {
+        setUploadError(data.error || `Upload failed (HTTP ${res.status})`);
+        return;
+      }
+
+      if (data.assets) {
         const newAssets: Asset[] = data.assets.map((a: any) => ({
           id: a.id,
           name: a.name,
@@ -86,7 +104,7 @@ const AssetsPanel: React.FC<{ onClose?: () => void; onPreviewContent?: (c: Previ
           createdAt: a.createdAt,
         }));
         setAssets(prev => [...newAssets, ...prev]);
-      } else if (data.success && data.asset) {
+      } else if (data.asset) {
         setAssets(prev => [{
           id: data.asset.id,
           name: data.asset.name,
@@ -97,8 +115,8 @@ const AssetsPanel: React.FC<{ onClose?: () => void; onPreviewContent?: (c: Previ
           createdAt: data.asset.createdAt,
         }, ...prev]);
       }
-    } catch (err) {
-      console.error('Upload failed:', err);
+    } catch (err: any) {
+      setUploadError(err?.message || 'Upload failed');
     } finally {
       setUploading(false);
     }
@@ -130,6 +148,11 @@ const AssetsPanel: React.FC<{ onClose?: () => void; onPreviewContent?: (c: Previ
 
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto custom-scrollbar px-6 pb-6 space-y-4">
+        {uploadError && (
+          <div className="p-3 rounded-lg border border-red-500/30 bg-red-500/10 text-[11px] text-red-300">
+            {uploadError}
+          </div>
+        )}
         {/* Upload Area */}
         <div
           className="p-6 bg-black/30 border-2 border-dashed border-slate-200 dark:border-slate-800 hover:border-indigo-500/40 rounded-lg text-center cursor-pointer transition-colors"

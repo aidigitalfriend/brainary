@@ -11,6 +11,7 @@
  */
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { fetchWithCredentials } from '../fetchUtil';
+import { useAuth } from '../contexts/AuthContext';
 
 // ============================================================================
 // TYPES
@@ -134,6 +135,7 @@ const ToolExecutionPanel: React.FC<ToolExecutionPanelProps> = ({
   onPreviewContent,
   onRunTool,
 }) => {
+  const { isAuthenticated, openAuthModal } = useAuth();
   // State
   const [view, setView] = useState<PanelView>('tools');
   const [activeToolId, setActiveToolId] = useState<string | null>(null);
@@ -197,6 +199,10 @@ const ToolExecutionPanel: React.FC<ToolExecutionPanelProps> = ({
   // Execute tool
   const executeTool = useCallback(async (confirmed = false) => {
     if (!activeTool || isExecuting) return;
+    if (!isAuthenticated) {
+      openAuthModal('login');
+      return;
+    }
 
     // Client-side confirmation gate for dangerous tools
     if (activeTool.dangerous && !confirmed && !showConfirm) {

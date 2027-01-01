@@ -155,11 +155,21 @@ export interface DeployedApp {
   sslEnabled: boolean;
 }
 
+interface DeploymentResult {
+  success: boolean;
+  url?: string;
+  previewUrl?: string;
+  deploymentId?: string;
+  error?: string;
+  logs?: string[];
+}
+
 interface DeployPanelProps {
   code: string;
   language: string;
   appName: string;
   files?: Record<string, string>;
+  projectSlug?: string | null;
   originalPrompt?: string;
   onDeploySuccess?: (app: DeployedApp) => void;
   onClose?: () => void;
@@ -177,14 +187,16 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
   language,
   appName,
   files,
+  projectSlug,
   originalPrompt,
   onDeploySuccess,
   onClose,
   onPreviewContent,
 }) => {
   const { isAuthenticated, openAuthModal } = useAuth();
-  // Provider selection
-  const [selectedProvider, setSelectedProvider] = useState<CloudProvider | null>(null);
+  // Provider selection (default to Brainary Built-in Hosting for 1-click live URLs)
+  const [selectedProvider, setSelectedProvider] = useState<CloudProvider | null>('brainary');
+  const [taskRunning, setTaskRunning] = useState<string | null>(null);
   const [providerCategory, setProviderCategory] = useState<'all' | 'builtin' | 'frontend' | 'fullstack' | 'cloud'>('all');
 
   // Server-side credential status (replaces client-side tokens)
@@ -235,9 +247,117 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
     }
   }, []);
 
+  const fetchMyApps = useCallback(async () => {
+    if (!isAuthenticated) {
+      setMyApps([]);
+      return;
+    }
+    setLoadingApps(true);
+    try {
+      const res = await fetchWithCredentials('/api/hosting/my-apps?sourceApp=canvas', {
+        credentials: 'include',
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setMyApps(Array.isArray(data.apps) ? data.apps : []);
+      }
+    } catch (err) {
+      console.error('[DeployPanel] Hosting history fetch error:', err);
+    } finally {
+      setLoadingApps(false);
+    }
+  }, [isAuthenticated]);
+
   useEffect(() => {
     fetchCredentials();
-  }, [fetchCredentials]);
+    fetchMyApps();
+  }, [fetchCredentials, fetchMyApps]);
+
+  const handleDeleteApp = async (slug: string) => {
+    if (!confirm(`Unpublish and delete live site "${slug}"?`)) return;
+    const res = await fetchWithCredentials(`/api/hosting/apps/${encodeURIComponent(slug)}`, {
+      method: 'DELETE',
+      credentials: 'include',
+    });
+    if (res.ok) {
+      setMyApps((prev) => prev.filter((a) => a.slug !== slug));
+    }
+  };
+
+  const runDeployTask = async (taskId: 'build' | 'test' | 'lint') => {
+    if (!isAuthenticated) {
+      openAuthModal('login');
+      return;
+    }
+    const deployFiles: Record<string, string> =
+      files && Object.keys(files).length > 0
+        ? files
+        : code.trim()
+          ? { [language === 'react' ? 'App.tsx' : 'index.html']: code }
+          : {};
+
+    if (Object.keys(deployFiles).length === 0) {
+      addLog('❌ No workspace files to run task against.');
+      setActiveTab('logs');
+      return;
+    }
+
+    setTaskRunning(taskId);
+    setActiveTab('logs');
+    addLog(`⚡ Running task: ${taskId}...`);
+    try {
+      if (taskId === 'build') {
+        const res = await fetchWithCredentials('/api/canvas/build', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ files: deployFiles, minify: true, analyzeBundle: true }),
+        });
+        const data = await res.json();
+        (data.logs || []).forEach((l: any) => addLog(l.message));
+      } else if (taskId === 'test') {
+        const entryCode = deployFiles['index.html'] || deployFiles['App.tsx'] || Object.values(deployFiles)[0];
+        const res = await fetchWithCredentials('/api/ai/generate-tests', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ code: entryCode.slice(0, 12000), language }),
+        });
+        const data = await res.json();
+        if (res.ok && data.tests) {
+          addLog(`✅ Generated test suite (${data.tests.length} chars) via ${data.provider}/${data.model}`);
+          onPreviewContent?.({
+            type: 'html',
+            title: 'GENERATED_TESTS',
+            icon: '🧪',
+            html: `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{background:#09090b;color:#e4e4e7;font-family:monospace;padding:24px;white-space:pre-wrap;font-size:12px;line-height:1.6}</style></head><body>${data.tests.replace(/</g, '&lt;')}</body></html>`,
+          });
+        } else {
+          addLog(`❌ ${data.error || 'Test generation failed'}`);
+        }
+      } else {
+        const entryCode = deployFiles['index.html'] || deployFiles['App.tsx'] || Object.values(deployFiles)[0];
+        const res = await fetchWithCredentials('/api/ai/analyze-refactoring', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ code: entryCode.slice(0, 12000) }),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          const suggestions: string[] = Array.isArray(data.suggestions) ? data.suggestions : [];
+          addLog(`✅ Code audit complete (${suggestions.length} suggestion(s))`);
+          suggestions.forEach((s) => addLog(`• ${s}`));
+        } else {
+          addLog(`❌ ${data.error || 'Code audit failed'}`);
+        }
+      }
+    } catch (err: any) {
+      addLog(`❌ Task failed: ${err?.message}`);
+    } finally {
+      setTaskRunning(null);
+    }
+  };
 
   // Check if a cloud provider has a valid credential
   const hasCredential = (provider: CloudProvider): boolean => {
@@ -286,40 +406,68 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
         return acc;
       }, {} as Record<string, string>);
 
-      // For Brainary built-in hosting
+      // For Brainary built-in hosting (real Cloudflare D1 edge hosting at /sites/<slug>/)
       if (selectedProvider === 'brainary') {
-        const result = await deployToProvider(code, files || null, language, {
-          provider: selectedProvider,
-          projectName,
-          buildCommand,
-          outputDir,
-          envVars: envVarsObj,
+        const deployFiles: Record<string, string> = {};
+        if (files && Object.keys(files).length > 0) {
+          Object.entries(files).forEach(([path, content]) => {
+            deployFiles[path.replace(/^\//, '')] = String(content ?? '');
+          });
+        } else if (code.trim()) {
+          const isHtml = code.includes('<!DOCTYPE') || code.includes('<html');
+          deployFiles[isHtml ? 'index.html' : 'App.tsx'] = code;
+        }
+
+        addLog(`📦 Packaging ${Object.keys(deployFiles).length} file(s) for Brainary Edge Hosting...`);
+
+        const res = await fetchWithCredentials('/api/hosting/deploy', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            name: projectName || appName || 'Brainary Site',
+            slug: projectName || undefined,
+            projectSlug: projectSlug || undefined,
+            code,
+            files: deployFiles,
+            language,
+            originalPrompt,
+            envVars: envVarsObj,
+            sourceApp: 'canvas',
+          }),
         });
-        if (result.logs) result.logs.forEach(log => addLog(log));
-        if (result.success) {
+
+        const result = await res.json().catch(() => ({}));
+        if (Array.isArray(result.logs)) result.logs.forEach((log: string) => addLog(log));
+
+        if (res.ok && result.success && result.url) {
           addLog(`✅ Deployment successful!`);
-          addLog(`🌐 URL: ${result.url}`);
-          setDeployResult(result);
-          if (onPreviewContent && result.url) {
-            onPreviewContent({ type: 'url', src: result.url, title: 'Deployed App', icon: '🚀' });
+          addLog(`🌐 Live URL: ${result.url}`);
+          setDeployResult({ success: true, url: result.url, previewUrl: result.url, deploymentId: result.deploymentId });
+          fetchMyApps();
+          if (onPreviewContent) {
+            onPreviewContent({ type: 'url', src: result.url, title: 'Live Hosted Site', icon: '🚀' });
           }
-          if (onDeploySuccess && result.url) {
-            onDeploySuccess({
-              id: result.deploymentId || Date.now().toString(),
-              slug: projectName,
-              name: projectName,
-              url: result.url,
-              previewUrl: result.previewUrl,
-              status: 'ACTIVE',
-              language,
-              viewCount: 0,
-              createdAt: new Date().toISOString(),
-              sslEnabled: true,
-            });
+          if (onDeploySuccess) {
+            onDeploySuccess(
+              result.app || {
+                id: result.deploymentId || Date.now().toString(),
+                slug: result.slug || projectName,
+                name: projectName,
+                url: result.url,
+                previewUrl: result.url,
+                status: 'ACTIVE',
+                language,
+                viewCount: 0,
+                createdAt: new Date().toISOString(),
+                sslEnabled: true,
+              }
+            );
           }
         } else {
-          addLog(`❌ Deployment failed: ${result.error}`);
-          setDeployResult(result);
+          const errMsg = result.error || `Deployment failed (HTTP ${res.status})`;
+          addLog(`❌ Deployment failed: ${errMsg}`);
+          setDeployResult({ success: false, error: errMsg });
         }
       } else {
         // Use server-side credentials for external providers
@@ -334,7 +482,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
         const deployFiles: Record<string, string> = {};
         if (files && Object.keys(files).length > 0) {
           Object.entries(files).forEach(([path, content]) => {
-            deployFiles[path.replace(/^\//, '')] = content;
+            deployFiles[path.replace(/^\//, '')] = String(content ?? '');
           });
         } else {
           const isHtml = code.includes('<!DOCTYPE') || code.includes('<html');
@@ -830,35 +978,112 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
           </div>
         )}
 
-        {/* History Tab */}
+        {/* History Tab — Real D1 Hosted Sites */}
         {activeTab === 'history' && (
-          <div className="p-4 rounded-lg border border-[#1c1c1c] bg-slate-50 dark:bg-[#0d0d0d]">
-            <p className="text-xs text-gray-500 text-center py-8">
-              Deployment history will appear here after your first deployment.
-            </p>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-300">
+                Live Deployed Sites ({myApps.length})
+              </span>
+              <button
+                onClick={fetchMyApps}
+                className="p-1.5 rounded hover:bg-[#2a2a2a] text-slate-400 hover:text-white transition-colors"
+                title="Refresh"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            {loadingApps ? (
+              <div className="py-10 flex justify-center">
+                <Loader2 className="w-5 h-5 animate-spin text-cyan-400" />
+              </div>
+            ) : myApps.length === 0 ? (
+              <div className="p-4 rounded-lg border border-[#1c1c1c] bg-slate-50 dark:bg-[#0d0d0d]">
+                <p className="text-xs text-gray-500 text-center py-6">
+                  No live sites deployed yet. Click Deploy to publish your project to a live brainary.io URL.
+                </p>
+              </div>
+            ) : (
+              myApps.map((app) => (
+                <div
+                  key={app.id || app.slug}
+                  className="p-3.5 rounded-lg border border-[#1c1c1c] bg-slate-50 dark:bg-[#0d0d0d] space-y-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-white truncate">{app.name}</p>
+                      <p className="text-[10px] text-gray-500 font-mono truncate">{app.slug}</p>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
+                      LIVE · {app.viewCount || 0} views
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <a
+                      href={app.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 text-[11px] font-mono text-cyan-400 hover:underline truncate"
+                    >
+                      {app.url}
+                    </a>
+                    <button
+                      onClick={() => copyToClipboard(app.url)}
+                      className="p-1.5 rounded bg-[#1a1a1a] hover:bg-[#2a2a2a] text-slate-300"
+                      title="Copy URL"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                    </button>
+                    <a
+                      href={app.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-1.5 rounded bg-[#1a1a1a] hover:bg-[#2a2a2a] text-emerald-400"
+                      title="Open live site"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                    <button
+                      onClick={() => handleDeleteApp(app.slug)}
+                      className="p-1.5 rounded bg-[#1a1a1a] hover:bg-red-500/20 text-slate-400 hover:text-red-400"
+                      title="Delete deployment"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         )}
 
-        {/* Tasks Tab */}
+        {/* Tasks Tab — Real Backend Tasks */}
         {activeTab === 'tasks' && (
           <div className="space-y-3">
             {[
-              { id: 'build', label: 'Build', command: buildCommand, icon: '🔨' },
-              { id: 'test', label: 'Run Tests', command: 'npm test', icon: '🧪' },
-              { id: 'lint', label: 'Lint', command: 'npm run lint', icon: '📋' },
-            ].map(task => (
+              { id: 'build' as const, label: 'Validate & Minify Build', command: 'POST /api/canvas/build', icon: '🔨' },
+              { id: 'test' as const, label: 'Generate Unit Tests (AI)', command: 'POST /api/ai/generate-tests', icon: '🧪' },
+              { id: 'lint' as const, label: 'Run Code Audit (AI)', command: 'POST /api/ai/analyze-refactoring', icon: '📋' },
+            ].map((task) => (
               <button
                 key={task.id}
-                className="w-full flex items-center gap-3 p-4 rounded-lg border border-[#1c1c1c] bg-slate-50 dark:bg-[#0d0d0d] hover:border-indigo-500/50 transition-all text-left group"
+                disabled={taskRunning !== null}
+                onClick={() => runDeployTask(task.id)}
+                className="w-full flex items-center gap-3 p-4 rounded-lg border border-[#1c1c1c] bg-slate-50 dark:bg-[#0d0d0d] hover:border-indigo-500/50 disabled:opacity-50 transition-all text-left group"
               >
                 <span className="text-xl">{task.icon}</span>
                 <div className="flex-1">
                   <h4 className="text-sm font-medium text-slate-900 dark:text-white group-hover:text-indigo-600 dark:text-indigo-400 transition-colors">
-                    {task.label}
+                    {taskRunning === task.id ? `Running ${task.label}...` : task.label}
                   </h4>
                   <p className="text-xs text-gray-500 font-mono">{task.command}</p>
                 </div>
-                <Zap className="w-4 h-4 text-gray-500 group-hover:text-indigo-600 dark:text-indigo-400 transition-colors" />
+                {taskRunning === task.id ? (
+                  <Loader2 className="w-4 h-4 animate-spin text-cyan-400" />
+                ) : (
+                  <Zap className="w-4 h-4 text-gray-500 group-hover:text-indigo-600 dark:text-indigo-400 transition-colors" />
+                )}
               </button>
             ))}
           </div>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { fetchWithCredentials } from '../fetchUtil';
 import { useAuth } from '../contexts/AuthContext';
 import { PreviewContent } from './PanelPreview';
@@ -6,9 +6,16 @@ import { PreviewContent } from './PanelPreview';
 interface ProjectPanelProps {
   onClose?: () => void;
   onPreviewContent?: (content: PreviewContent) => void;
+  onLoadProject?: (slug: string) => void;
+  currentProjectSlug?: string | null;
 }
 
-const ProjectPanel: React.FC<ProjectPanelProps> = ({ onClose, onPreviewContent }) => {
+const ProjectPanel: React.FC<ProjectPanelProps> = ({
+  onClose,
+  onPreviewContent,
+  onLoadProject,
+  currentProjectSlug,
+}) => {
   const { isAuthenticated, openAuthModal } = useAuth();
   const [projects, setProjects] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -17,22 +24,50 @@ const ProjectPanel: React.FC<ProjectPanelProps> = ({ onClose, onPreviewContent }
   const [newName, setNewName] = useState('');
   const [newDesc, setNewDesc] = useState('');
 
-  useEffect(() => {
-    loadProjects();
-  }, []);
-
-  const loadProjects = async () => {
+  const loadProjects = useCallback(async () => {
+    if (!isAuthenticated) {
+      setProjects([]);
+      return;
+    }
     setLoading(true);
     try {
-      const res = await fetchWithCredentials('/api/project/list?sourceApp=canvas', { credentials: 'include' });
+      const res = await fetchWithCredentials('/api/workspace/projects?limit=50&sourceApp=canvas', {
+        credentials: 'include',
+      });
       if (res.ok) {
         const data = await res.json();
         setProjects(data.projects || []);
       }
     } catch (err) {
       console.error('Failed to load projects:', err);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    loadProjects();
+  }, [loadProjects]);
+
+  const handleDelete = async (slug: string, name: string) => {
+    if (!confirm(`Delete project "${name}"?`)) return;
+    const res = await fetchWithCredentials(`/api/workspace/projects/${encodeURIComponent(slug)}`, {
+      method: 'DELETE',
+      credentials: 'include',
+    });
+    if (res.ok) {
+      setProjects((prev) => prev.filter((p) => p.slug !== slug));
+    }
+  };
+
+  const handleDuplicate = async (slug: string) => {
+    const res = await fetchWithCredentials(`/api/workspace/projects/${encodeURIComponent(slug)}/duplicate`, {
+      method: 'POST',
+      credentials: 'include',
+    });
+    if (res.ok) {
+      loadProjects();
+    }
   };
 
   const selectProject = (p: any) => {
@@ -41,13 +76,12 @@ const ProjectPanel: React.FC<ProjectPanelProps> = ({ onClose, onPreviewContent }
 
     const lastUpdated = p.updatedAt
       ? new Date(p.updatedAt).toLocaleString()
-      : p.createdAt ? new Date(p.createdAt).toLocaleString() : 'Unknown';
-    const deployedUrl = p.deployedUrl || p.url || null;
-    const language = p.language || p.framework || 'html';
-    const fileCount = p.fileCount ?? p.files?.length ?? '—';
-    const status = p.status || 'active';
-
-    const statusColor = status === 'active' ? '#10b981' : status === 'building' ? '#f59e0b' : '#6b7280';
+      : p.createdAt
+        ? new Date(p.createdAt).toLocaleString()
+        : 'Unknown';
+    const deployedUrl = p.deployedUrl || null;
+    const language = p.language || 'html';
+    const fileCount = p.fileCount ?? '—';
 
     const html = `<!DOCTYPE html>
 <html>
@@ -55,57 +89,28 @@ const ProjectPanel: React.FC<ProjectPanelProps> = ({ onClose, onPreviewContent }
 <meta charset="UTF-8">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #0a0a0a; color: #e5e7eb; font-family: system-ui, sans-serif; padding: 32px; }
-  .card { background: #111; border: 1px solid #1f2937; border-radius: 16px; padding: 28px; max-width: 600px; margin: 0 auto; }
-  .header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
-  .icon { width: 56px; height: 56px; border-radius: 12px; background: linear-gradient(135deg, #0e7490, #7c3aed); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
-  h1 { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 4px; }
-  .desc { font-size: 13px; color: #6b7280; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
-  .stat { background: #0d0d0d; border: 1px solid #1f2937; border-radius: 10px; padding: 14px; }
-  .stat-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #4b5563; margin-bottom: 6px; }
-  .stat-value { font-size: 16px; font-weight: 700; color: #e5e7eb; }
-  .stat-value.lang { color: #22d3ee; }
-  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
-  .actions { display: flex; gap: 10px; }
-  .btn { flex: 1; padding: 12px; border-radius: 10px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; border: none; cursor: pointer; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px; }
-  .btn-primary { background: linear-gradient(135deg, #0e7490, #7c3aed); color: #fff; }
-  .btn-secondary { background: #1f2937; color: #9ca3af; }
-  .btn:hover { opacity: 0.85; }
-  .url-box { background: #0d0d0d; border: 1px solid #1f2937; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 12px; color: #22d3ee; font-family: monospace; word-break: break-all; }
+  body { background: #09090b; color: #e4e4e7; font-family: Inter, system-ui, sans-serif; padding: 32px; }
+  .card { background: #18181b; border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 28px; max-width: 580px; margin: 0 auto; }
+  h1 { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .desc { font-size: 13px; color: #a1a1aa; margin-bottom: 20px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .stat { background: #09090b; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 14px; }
+  .stat-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #71717a; margin-bottom: 6px; }
+  .stat-value { font-size: 14px; font-weight: 600; color: #f4f4f5; }
+  .url-box { background: #09090b; border: 1px solid rgba(52,211,153,0.3); border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; font-size: 12px; color: #34d399; font-family: monospace; word-break: break-all; }
+  .url-box a { color: #34d399; text-decoration: none; }
 </style>
 </head>
 <body>
 <div class="card">
-  <div class="header">
-    <div class="icon">📁</div>
-    <div>
-      <h1>${p.name || 'Untitled Project'}</h1>
-      <div class="desc">${p.description || 'No description provided'}</div>
-    </div>
-  </div>
-  ${deployedUrl ? `<div class="url-box">🌐 ${deployedUrl}</div>` : ''}
+  <h1>${String(p.name || 'Untitled Project').replace(/</g, '&lt;')}</h1>
+  <div class="desc">${String(p.description || 'Saved Brainary D1 workspace project').replace(/</g, '&lt;')}</div>
+  ${deployedUrl ? `<div class="url-box">🌐 Live Site: <a href="${deployedUrl}" target="_blank">${deployedUrl}</a></div>` : ''}
   <div class="grid">
-    <div class="stat">
-      <div class="stat-label">Language</div>
-      <div class="stat-value lang">${language}</div>
-    </div>
-    <div class="stat">
-      <div class="stat-label">Status</div>
-      <div class="stat-value"><span style="color:${statusColor}">⬤</span> ${status}</div>
-    </div>
-    <div class="stat">
-      <div class="stat-label">Files</div>
-      <div class="stat-value">${fileCount}</div>
-    </div>
-    <div class="stat">
-      <div class="stat-label">Last Updated</div>
-      <div class="stat-value" style="font-size:12px">${lastUpdated}</div>
-    </div>
-  </div>
-  <div class="actions">
-    ${deployedUrl ? `<a href="${deployedUrl}" target="_blank" class="btn btn-primary">🚀 Open Live App</a>` : ''}
-    <div class="btn btn-secondary">📂 Load into Editor</div>
+    <div class="stat"><div class="stat-label">Language</div><div class="stat-value">${language}</div></div>
+    <div class="stat"><div class="stat-label">Files</div><div class="stat-value">${fileCount}</div></div>
+    <div class="stat"><div class="stat-label">Slug</div><div class="stat-value">${p.slug}</div></div>
+    <div class="stat"><div class="stat-label">Last Updated</div><div class="stat-value" style="font-size:12px">${lastUpdated}</div></div>
   </div>
 </div>
 </body>
@@ -125,8 +130,8 @@ const ProjectPanel: React.FC<ProjectPanelProps> = ({ onClose, onPreviewContent }
       {/* Header */}
       <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800/50 flex items-center justify-between shrink-0">
         <div>
-          <h3 className="text-xs font-bold text-teal-400/80 uppercase tracking-widest">Project Manager</h3>
-          <p className="text-[10px] text-gray-600 mt-0.5">Click a project to preview</p>
+          <h3 className="text-xs font-bold text-teal-400/80 uppercase tracking-widest">Saved Projects</h3>
+          <p className="text-[10px] text-gray-500 mt-0.5">Cloudflare D1 workspace persistence</p>
         </div>
         <div className="flex items-center gap-1">
           <button
@@ -152,17 +157,23 @@ const ProjectPanel: React.FC<ProjectPanelProps> = ({ onClose, onPreviewContent }
       <div className="px-4 pt-3 pb-2 shrink-0">
         {!creating ? (
           <button
-            onClick={() => setCreating(true)}
+            onClick={() => {
+              if (!isAuthenticated) {
+                openAuthModal('login');
+                return;
+              }
+              setCreating(true);
+            }}
             className="w-full py-2 bg-teal-600/20 border border-teal-500/30 text-teal-400 hover:bg-teal-600/30 text-[10px] font-bold rounded-lg uppercase tracking-widest transition-all"
           >
-            + New Project
+            + New Cloud Project
           </button>
         ) : (
           <div className="space-y-2 p-3 bg-black/30 border border-teal-500/30 rounded-lg">
             <input
               type="text"
               value={newName}
-              onChange={e => setNewName(e.target.value)}
+              onChange={(e) => setNewName(e.target.value)}
               placeholder="Project name"
               className="w-full bg-slate-400 dark:bg-black/50 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs rounded-lg px-3 py-2 focus:border-teal-500/50 focus:outline-none"
               autoFocus
@@ -170,7 +181,7 @@ const ProjectPanel: React.FC<ProjectPanelProps> = ({ onClose, onPreviewContent }
             <input
               type="text"
               value={newDesc}
-              onChange={e => setNewDesc(e.target.value)}
+              onChange={(e) => setNewDesc(e.target.value)}
               placeholder="Description (optional)"
               className="w-full bg-slate-400 dark:bg-black/50 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs rounded-lg px-3 py-2 focus:border-teal-500/50 focus:outline-none"
             />
@@ -183,21 +194,41 @@ const ProjectPanel: React.FC<ProjectPanelProps> = ({ onClose, onPreviewContent }
                     return;
                   }
                   try {
-                    await fetchWithCredentials('/api/project/create', {
-                      method: 'POST', credentials: 'include',
+                    const res = await fetchWithCredentials('/api/workspace/projects', {
+                      method: 'POST',
+                      credentials: 'include',
                       headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ name: newName.trim(), description: newDesc.trim(), sourceApp: 'canvas' }),
+                      body: JSON.stringify({
+                        name: newName.trim(),
+                        description: newDesc.trim(),
+                        sourceApp: 'canvas',
+                      }),
                     });
-                    setNewName(''); setNewDesc(''); setCreating(false);
-                    loadProjects();
-                  } catch { /* ignore */ }
+                    const data = await res.json().catch(() => ({}));
+                    setNewName('');
+                    setNewDesc('');
+                    setCreating(false);
+                    await loadProjects();
+                    if (data?.slug && onLoadProject) {
+                      onLoadProject(data.slug);
+                    }
+                  } catch {
+                    /* ignore */
+                  }
                 }}
                 disabled={!newName.trim()}
-                className="flex-1 py-1.5 bg-teal-600 disabled:opacity-40 text-slate-900 dark:text-white text-[10px] font-bold rounded uppercase tracking-wider"
+                className="flex-1 py-1.5 bg-teal-600 disabled:opacity-40 text-white text-[10px] font-bold rounded uppercase tracking-wider"
               >
                 Create
               </button>
-              <button onClick={() => { setCreating(false); setNewName(''); setNewDesc(''); }} className="px-3 py-1.5 bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[10px] font-bold rounded uppercase tracking-wider">
+              <button
+                onClick={() => {
+                  setCreating(false);
+                  setNewName('');
+                  setNewDesc('');
+                }}
+                className="px-3 py-1.5 bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[10px] font-bold rounded uppercase tracking-wider"
+              >
                 Cancel
               </button>
             </div>
@@ -207,41 +238,96 @@ const ProjectPanel: React.FC<ProjectPanelProps> = ({ onClose, onPreviewContent }
 
       {/* Project list */}
       <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-2">
-        {loading ? (
+        {!isAuthenticated ? (
+          <div className="text-center py-10 px-3">
+            <p className="text-2xl mb-2">🔐</p>
+            <p className="text-xs text-slate-400 mb-3">Sign in to access your saved Cloudflare D1 projects.</p>
+            <button
+              onClick={() => openAuthModal('login')}
+              className="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-[11px] font-bold"
+            >
+              Sign In
+            </button>
+          </div>
+        ) : loading ? (
           <div className="flex items-center justify-center py-10">
             <div className="w-5 h-5 border-2 border-teal-400 border-t-transparent rounded-full animate-spin" />
           </div>
         ) : projects.length === 0 ? (
           <div className="text-center py-10">
             <p className="text-2xl mb-2">📁</p>
-            <p className="text-[10px] text-gray-600 uppercase tracking-widest">No projects yet</p>
+            <p className="text-[10px] text-gray-500 uppercase tracking-widest">No saved projects yet</p>
           </div>
         ) : (
-          projects.map((p: any) => (
-            <button
-              key={p.id}
-              onClick={() => selectProject(p)}
-              className={`w-full text-left p-3 rounded-lg border transition-all ${
-                selectedId === p.id
-                  ? 'bg-teal-500/10 border-teal-500/40'
-                  : 'bg-black/30 border-slate-200 dark:border-slate-800 hover:border-gray-600'
-              }`}
-            >
-              <div className="flex items-start gap-2">
-                <span className="text-base mt-0.5">📁</span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{p.name}</p>
-                  <p className="text-[10px] text-gray-600 mt-0.5 truncate">{p.description || p.language || 'No description'}</p>
-                  {p.deployedUrl && (
-                    <p className="text-[10px] text-teal-400/70 mt-0.5 truncate">🌐 {p.deployedUrl}</p>
+          projects.map((p: any) => {
+            const isActive = currentProjectSlug === p.slug || selectedId === p.id;
+            return (
+              <div
+                key={p.id}
+                className={`p-3 rounded-lg border transition-all ${
+                  isActive
+                    ? 'bg-teal-500/10 border-teal-500/40'
+                    : 'bg-black/30 border-slate-200 dark:border-slate-800 hover:border-gray-600'
+                }`}
+              >
+                <button
+                  onClick={() => selectProject(p)}
+                  className="w-full text-left flex items-start gap-2"
+                >
+                  <span className="text-base mt-0.5">📁</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <p className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{p.name}</p>
+                      {typeof p.fileCount === 'number' && (
+                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-mono shrink-0">
+                          {p.fileCount}f
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[10px] text-gray-500 mt-0.5 truncate">
+                      {p.description || p.language || 'No description'}
+                    </p>
+                    {p.deployedUrl && (
+                      <a
+                        href={p.deployedUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-block text-[10px] text-emerald-400 hover:underline mt-0.5 truncate max-w-full"
+                      >
+                        🌐 {p.deployedUrl}
+                      </a>
+                    )}
+                  </div>
+                </button>
+
+                <div className="flex items-center gap-1.5 mt-2.5 pt-2 border-t border-slate-800/60">
+                  {onLoadProject && (
+                    <button
+                      onClick={() => onLoadProject(p.slug)}
+                      className="flex-1 py-1 rounded bg-teal-600/20 hover:bg-teal-600/30 border border-teal-500/30 text-teal-300 text-[10px] font-bold"
+                    >
+                      Load Editor
+                    </button>
                   )}
+                  <button
+                    onClick={() => handleDuplicate(p.slug)}
+                    className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold"
+                    title="Duplicate"
+                  >
+                    Copy
+                  </button>
+                  <button
+                    onClick={() => handleDelete(p.slug, p.name)}
+                    className="px-2 py-1 rounded bg-red-500/10 hover:bg-red-500/20 text-red-400 text-[10px] font-semibold"
+                    title="Delete"
+                  >
+                    Del
+                  </button>
                 </div>
-                {selectedId === p.id && (
-                  <span className="text-teal-400 text-xs shrink-0">●</span>
-                )}
               </div>
-            </button>
-          ))
+            );
+          })
         )}
       </div>
     </div>

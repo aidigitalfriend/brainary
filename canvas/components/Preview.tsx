@@ -7,6 +7,7 @@ import {
 } from '@codesandbox/sandpack-react';
 import LZString from 'lz-string';
 import { ConsoleLine } from '../types';
+import { fetchWithCredentials } from '../fetchUtil';
 
 interface ProjectFile {
   name: string;
@@ -378,12 +379,23 @@ const Preview: React.FC<PreviewProps> = ({ code, language = 'html', onCodeChange
   const [showEditor, setShowEditor] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [debouncedCode, setDebouncedCode] = useState(code);
+  const [activeHtmlPage, setActiveHtmlPage] = useState<string>('/index.html');
   const lastFilesRef = useRef<string>('');
   const [consoleLines, setConsoleLines] = useState<ConsoleLine[]>([]);
   const [showConsole, setShowConsole] = useState(false);
   const [hasError, setHasError] = useState(false);
 
-  const projectType = useMemo(() => detectProjectType(code, language), [code, language]);
+  const projectType = useMemo(() => {
+    // If the project has an index.html and no React entry files, treat as multi-file HTML website
+    if (projectFiles && projectFiles.length > 0) {
+      const flat = buildSandpackFiles(projectFiles);
+      const keys = Object.keys(flat);
+      const hasHtml = keys.some((k) => k.endsWith('.html'));
+      const hasReact = keys.some((k) => k.endsWith('.tsx') || k.endsWith('.jsx'));
+      if (hasHtml && !hasReact) return 'html';
+    }
+    return detectProjectType(code, language);
+  }, [code, language, projectFiles]);
 
   // Console message listener (captures from Sandpack iframe postMessage)
   useEffect(() => {
@@ -473,7 +485,6 @@ const Preview: React.FC<PreviewProps> = ({ code, language = 'html', onCodeChange
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import './index.css';
-import { fetchWithCredentials } from '../fetchUtil';
 
 const root = createRoot(document.getElementById('root')!);
 root.render(
@@ -780,22 +791,43 @@ body {
     );
   }
 
-  // HTML - Use Sandpack static template for secure sandboxed preview
+  // HTML - Multi-file & multi-page static website preview in Sandpack
   if (projectType === 'html') {
-    // Show loading state while debouncing
     if (isLoading) {
       return <BuildingCommentary title="Preparing Preview" />;
     }
 
+    const builtProjectFiles = projectFiles && projectFiles.length > 0
+      ? buildSandpackFiles(projectFiles)
+      : {};
+
     const files: Record<string, string> = {
-      '/index.html': debouncedCode,
+      ...builtProjectFiles,
     };
 
-    // Open in CodeSandbox using POST request
+    // Ensure /index.html exists and stays in sync when debouncedCode is HTML
+    const trimmedCode = debouncedCode.trim().toLowerCase();
+    const looksLikeHtml = trimmedCode.startsWith('<!doctype') || trimmedCode.startsWith('<html') || trimmedCode.startsWith('<');
+    if (!files['/index.html'] || (looksLikeHtml && Object.keys(builtProjectFiles).length <= 1)) {
+      files['/index.html'] = debouncedCode;
+    }
+
+    const htmlPages = Object.keys(files)
+      .filter((p) => p.toLowerCase().endsWith('.html') || p.toLowerCase().endsWith('.htm'))
+      .sort((a, b) => (a === '/index.html' ? -1 : b === '/index.html' ? 1 : a.localeCompare(b)));
+
+    const currentRoute = htmlPages.includes(activeHtmlPage)
+      ? activeHtmlPage
+      : (htmlPages[0] || '/index.html');
+
+    const totalFileCount = Object.keys(files).length;
+
+    // Open in CodeSandbox using POST request (exports ALL project files)
     const openInCodeSandbox = () => {
-      const sandboxFiles = {
-        'index.html': { content: debouncedCode },
-      };
+      const sandboxFiles: Record<string, { content: string }> = {};
+      Object.entries(files).forEach(([p, content]) => {
+        sandboxFiles[p.replace(/^\//, '')] = { content };
+      });
       const parameters = LZString.compressToBase64(JSON.stringify({ files: sandboxFiles }))
         .replace(/\+/g, '-')
         .replace(/\//g, '_')
@@ -830,18 +862,43 @@ body {
           .sp-code-editor { height: 100% !important; }
         `}</style>
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-2 bg-slate-400 dark:bg-black/60 border-b border-slate-200 dark:border-slate-800 flex-shrink-0">
-          <div className="flex items-center gap-2">
-            <div className="flex gap-1.5">
+        <div className="flex items-center justify-between gap-2 px-4 py-2 bg-slate-400 dark:bg-black/60 border-b border-slate-200 dark:border-slate-800 flex-shrink-0 flex-wrap">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="flex gap-1.5 shrink-0">
               <div className="w-2.5 h-2.5 rounded-full bg-red-500/80"></div>
               <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/80"></div>
               <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></div>
             </div>
-            <span className="text-[10px] text-indigo-600 dark:text-indigo-400 uppercase tracking-wider font-mono ml-2">
-              🌐 HTML Live Preview (Sandboxed)
+            <span className="text-[10px] text-indigo-600 dark:text-indigo-400 uppercase tracking-wider font-mono ml-2 truncate">
+              🌐 Live Preview ({totalFileCount} {totalFileCount === 1 ? 'file' : 'files'})
             </span>
           </div>
-          <div className="flex items-center gap-2">
+
+          {/* Multi-page switcher pills */}
+          {htmlPages.length > 1 && (
+            <div className="flex items-center gap-1 overflow-x-auto max-w-full">
+              {htmlPages.map((pagePath) => {
+                const label = pagePath.replace(/^\//, '');
+                const isActive = pagePath === currentRoute;
+                return (
+                  <button
+                    key={pagePath}
+                    type="button"
+                    onClick={() => setActiveHtmlPage(pagePath)}
+                    className={`px-2.5 py-1 text-[10px] rounded font-mono transition-all whitespace-nowrap ${
+                      isActive
+                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold'
+                        : 'bg-white/5 text-slate-400 hover:text-white border border-transparent hover:border-slate-700'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => setShowEditor(!showEditor)}
               className={`px-3 py-1 text-[10px] rounded transition-all uppercase tracking-wider font-medium ${showEditor
@@ -861,15 +918,18 @@ body {
           </div>
         </div>
 
-        {/* Sandpack for HTML */}
+        {/* Sandpack for Multi-File HTML */}
         <div className="flex-1" style={{ minHeight: 0, height: 'calc(100% - 44px)' }}>
           <SandpackProvider
+            key={currentRoute}
             template="static"
             files={files}
             theme="dark"
             options={{
+              startRoute: currentRoute,
+              activeFile: currentRoute,
               recompileMode: 'delayed',
-              recompileDelay: 500,
+              recompileDelay: 400,
               autorun: true,
               autoReload: false,
             }}
@@ -887,7 +947,7 @@ body {
               )}
               <div style={{ width: showEditor ? '50%' : '100%', height: '100%' }}>
                 <SandpackPreview
-                  showNavigator={false}
+                  showNavigator={htmlPages.length > 1}
                   showRefreshButton
                   showOpenInCodeSandbox
                   style={{ height: '100%' }}

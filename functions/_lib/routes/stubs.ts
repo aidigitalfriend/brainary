@@ -1,46 +1,25 @@
 import { errorResponse, jsonResponse } from '../http';
 
 /**
- * Clean, graceful Phase 2/3 stubs so panels never crash with HTML 404s.
+ * Honest responses for features that legitimately require external container runtimes
+ * or dedicated third-party media/database infrastructure (never returns fake success).
  */
 export function handlePhaseStubRoutes(request: Request, segments: string[]): Response | null {
   const method = request.method.toUpperCase();
   const root = segments[0];
 
-  // Hosting & Deploy (Phase 2)
-  if (root === 'hosting') {
-    if (segments[1] === 'my-apps' && method === 'GET') {
-      return jsonResponse({ success: true, apps: [] });
-    }
-    return errorResponse('Built-in app hosting is coming in Phase 2.', 501);
-  }
-  if (root === 'deploy') {
-    return errorResponse('Cloud deployment integrations are coming in Phase 2.', 501);
-  }
-
-  // Credentials (Phase 2)
-  if (root === 'credentials') {
-    if (segments.length === 1 && method === 'GET') {
-      return jsonResponse({ success: true, credentials: [] });
-    }
-    return errorResponse('Deployment credentials management is coming in Phase 2.', 501);
-  }
-
-  // Assets (Phase 2 - R2)
-  if (root === 'assets') {
-    if (segments.length === 1 && method === 'GET') {
-      return jsonResponse({ success: true, assets: [] });
-    }
-    return errorResponse('Asset storage (Cloudflare R2) is coming in Phase 2.', 501);
-  }
-
-  // Workspace databases & collaborators (Phase 2 / Phase 3)
+  // External workspace databases (requires dedicated user DB server)
   if (root === 'workspace' && segments[1] === 'databases') {
     if (segments.length === 2 && method === 'GET') {
       return jsonResponse({ success: true, databases: [] });
     }
-    return errorResponse('Workspace database tools are coming in Phase 2.', 501);
+    return errorResponse(
+      'Provisioning external SQLite/Postgres database instances requires a dedicated database runtime. Brainary projects, hosted sites, assets, and chat history are persisted in Cloudflare D1 automatically.',
+      501
+    );
   }
+
+  // Realtime multiplayer collaboration (requires Durable Objects WebSocket room)
   if (
     root === 'workspace' &&
     segments[1] === 'projects' &&
@@ -49,54 +28,37 @@ export function handlePhaseStubRoutes(request: Request, segments: string[]): Res
     if (segments[3] === 'collaborators' && method === 'GET') {
       return jsonResponse({ success: true, collaborators: [], invites: [] });
     }
-    return errorResponse('Realtime collaboration is coming in Phase 3.', 501);
+    return errorResponse(
+      'Realtime multiplayer rooms require Cloudflare Durable Objects WebSockets, which are not enabled on this project yet.',
+      501
+    );
   }
 
-  // Agent Tools & History (Phase 2)
-  if (root === 'agent') {
-    if (segments[1] === 'tools' && method === 'GET') {
-      return jsonResponse({ success: true, tools: [] });
-    }
-    if (segments[1] === 'tool-history') {
-      if (method === 'GET') return jsonResponse({ success: true, items: [] });
-      if (method === 'DELETE') return jsonResponse({ success: true });
-    }
-    if (segments[1] === 'run-tool') {
-      return errorResponse('Backend tool execution is coming in Phase 2.', 501);
-    }
-  }
-
-  // Video Generation (Phase 3)
+  // External video generation (requires Runway/Luma API key)
   if (root === 'video') {
     if (segments[1] === 'providers' && method === 'GET') {
-      return jsonResponse({ success: true, providers: [] });
+      return jsonResponse({
+        success: true,
+        providers: [],
+        notice: 'No external video generation API key (Runway / Luma / Replicate) is configured.',
+      });
     }
     if (segments[1] === 'history' && method === 'GET') {
       return jsonResponse({ success: true, videos: [] });
     }
-    return errorResponse('Video generation is coming in Phase 3.', 501);
+    return errorResponse(
+      'Video generation requires configuring an external video model API key (e.g. RUNWAY_API_KEY) on the server.',
+      501
+    );
   }
 
-  // Billing fallback (plans/usage/stripe handled by dedicated Pages Functions)
-  if (root === 'billing') {
-    if (segments[1] === 'usage' && method === 'GET') {
-      return jsonResponse({ success: true, usage: [] });
-    }
-    if (segments[1] === 'packages' && method === 'GET') {
-      return jsonResponse({ success: true, packages: [] });
-    }
-    if (segments[1] === 'credits' && method === 'GET') {
-      return jsonResponse({ success: true, credits: { balance: 0 } });
-    }
-  }
-
-  // Server-side Code Execution (Phase 2)
+  // Server-side non-JS language execution (Python/Go/Rust/C++ requires isolated container runner)
   if (root === 'canvas' && segments[1] === 'execute') {
     return jsonResponse(
       {
         stdout: '',
         stderr:
-          'Server-side code execution is coming in Phase 2. HTML, React, and JS apps run live in the browser preview.',
+          'Server-side container execution (Python, Go, Rust, C++, Java) requires an external sandbox container runtime. HTML, CSS, JavaScript, and React websites run live directly in the browser preview and deploy to brainary.io/sites/<slug>/.',
         exitCode: 1,
         executionTime: 0,
       },
@@ -104,14 +66,17 @@ export function handlePhaseStubRoutes(request: Request, segments: string[]): Res
     );
   }
 
-  // Speech Synthesis (Phase 2)
+  // Server-side TTS (frontend falls back automatically to Web Speech Synthesis)
   if (root === 'speech') {
-    return errorResponse('Server-side text-to-speech is coming in Phase 2.', 501);
+    return errorResponse('Using browser Web Speech Synthesis (server TTS not configured).', 501);
   }
 
-  // Cloud Sandbox Containers (Phase 3)
+  // Cloud Sandbox Containers (requires ECS/Docker container runner)
   if (root === 'sandbox') {
-    return errorResponse('Cloud sandbox containers are coming in Phase 3.', 501);
+    return errorResponse(
+      'Cloud Docker sandbox containers require an external container runtime. Use the live Browser Preview and Brainary Hosting for instant previews and live URLs.',
+      501
+    );
   }
 
   return null;
