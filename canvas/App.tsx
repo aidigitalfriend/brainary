@@ -481,17 +481,23 @@ const App: React.FC = () => {
     (async () => {
       const prefs = await preferencesService.load();
       if (prefs) {
-        setIsDarkMode(prefs.isDarkMode);
-        setTemperature(prefs.temperature);
-        setMaxTokens(prefs.maxTokens);
-        setChatFontSize(prefs.chatFontSize);
-        setFocusMode(prefs.focusMode);
-        setChatMode(prefs.chatMode as 'agent' | 'chat');
-        setSelectedLanguage(prefs.selectedLanguage);
-        setViewMode(prefs.viewMode as ViewMode);
-        setDeviceMode(prefs.deviceMode as DeviceMode);
-        setActivePanel(prefs.activePanel as ActivePanel);
-        setPreviewMode(prefs.previewMode as 'browser' | 'cloud');
+        if (typeof prefs.isDarkMode === 'boolean') setIsDarkMode(prefs.isDarkMode);
+        if (typeof prefs.temperature === 'number' && Number.isFinite(prefs.temperature)) setTemperature(prefs.temperature);
+        if (typeof prefs.maxTokens === 'number' && Number.isFinite(prefs.maxTokens)) setMaxTokens(prefs.maxTokens);
+        if (typeof prefs.chatFontSize === 'number' && Number.isFinite(prefs.chatFontSize)) setChatFontSize(prefs.chatFontSize);
+        if (typeof prefs.focusMode === 'boolean') setFocusMode(prefs.focusMode);
+        if (prefs.chatMode === 'agent' || prefs.chatMode === 'chat') setChatMode(prefs.chatMode);
+        if (typeof prefs.selectedLanguage === 'string' && prefs.selectedLanguage) setSelectedLanguage(prefs.selectedLanguage);
+        if (prefs.viewMode && Object.values(ViewMode).includes(prefs.viewMode as ViewMode)) {
+          setViewMode(prefs.viewMode as ViewMode);
+        }
+        if (prefs.deviceMode && prefs.deviceMode in DEVICE_SIZES) {
+          setDeviceMode(prefs.deviceMode as DeviceMode);
+        }
+        if (prefs.activePanel !== undefined) setActivePanel(prefs.activePanel as ActivePanel);
+        if (prefs.previewMode === 'browser' || prefs.previewMode === 'cloud') {
+          setPreviewMode(prefs.previewMode);
+        }
       }
     })();
   }, [isAuthenticated]);
@@ -2242,8 +2248,8 @@ const App: React.FC = () => {
               {/* Device Frame Preview */}
               <div className="h-full w-full flex items-center justify-center p-4" style={{ minHeight: 0 }}>
                 <div
-                  className={`${isDarkMode ? 'bg-slate-50 dark:bg-[#0d0d0d] border-slate-200 dark:border-slate-800/50' : 'bg-white border-gray-200'} rounded-lg shadow-2xl overflow-hidden transition-all duration-300 border flex flex-col ${deviceMode === 'desktop' ? 'w-full h-full' : ''}`}
-                  style={deviceMode !== 'desktop' ? { width: DEVICE_SIZES[deviceMode].width, height: DEVICE_SIZES[deviceMode].height } : { height: '100%', width: '100%' }}
+                  className={`${isDarkMode ? 'bg-slate-50 dark:bg-[#0d0d0d] border-slate-200 dark:border-slate-800/50' : 'bg-white border-gray-200'} rounded-lg shadow-2xl overflow-hidden transition-all duration-300 border flex flex-col ${deviceMode === 'desktop' || !DEVICE_SIZES[deviceMode] ? 'w-full h-full' : ''}`}
+                  style={deviceMode !== 'desktop' && DEVICE_SIZES[deviceMode] ? { width: DEVICE_SIZES[deviceMode].width, height: DEVICE_SIZES[deviceMode].height } : { height: '100%', width: '100%' }}
                 >
                   {/* Preview Mode Toggle */}
                   {(viewMode === ViewMode.PREVIEW || viewMode === ViewMode.SPLIT) && (
