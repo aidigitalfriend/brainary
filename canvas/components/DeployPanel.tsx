@@ -29,6 +29,7 @@ import {
   DeployResponse,
 } from '@shared/api';
 import { fetchWithCredentials } from '../fetchUtil';
+import { useAuth } from '../contexts/AuthContext';
 
 // ============================================================================
 // CLOUD PROVIDER TYPES AND CONFIG
@@ -181,6 +182,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
   onClose,
   onPreviewContent,
 }) => {
+  const { isAuthenticated, openAuthModal } = useAuth();
   // Provider selection
   const [selectedProvider, setSelectedProvider] = useState<CloudProvider | null>(null);
   const [providerCategory, setProviderCategory] = useState<'all' | 'builtin' | 'frontend' | 'fullstack' | 'cloud'>('all');
@@ -254,6 +256,10 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
   };
 
   const handleDeploy = async () => {
+    if (!isAuthenticated) {
+      openAuthModal('login');
+      return;
+    }
     if (!selectedProvider) return;
     if (!code.trim()) {
       setDeployResult({ success: false, error: 'No code to deploy' });

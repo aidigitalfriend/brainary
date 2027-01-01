@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { fetchWithCredentials } from '../fetchUtil';
+import { useAuth } from '../contexts/AuthContext';
 import { PreviewContent } from './PanelPreview';
 
 interface ProjectPanelProps {
@@ -8,6 +9,7 @@ interface ProjectPanelProps {
 }
 
 const ProjectPanel: React.FC<ProjectPanelProps> = ({ onClose, onPreviewContent }) => {
+  const { isAuthenticated, openAuthModal } = useAuth();
   const [projects, setProjects] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -176,6 +178,10 @@ const ProjectPanel: React.FC<ProjectPanelProps> = ({ onClose, onPreviewContent }
               <button
                 onClick={async () => {
                   if (!newName.trim()) return;
+                  if (!isAuthenticated) {
+                    openAuthModal('login');
+                    return;
+                  }
                   try {
                     await fetchWithCredentials('/api/project/create', {
                       method: 'POST', credentials: 'include',

@@ -1,46 +1,78 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import {
+  ArrowRight,
+  Cpu,
+  Database,
+  MonitorSmartphone,
+  PackageOpen,
+  ShieldCheck,
+  Sparkles,
+  Zap,
+} from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import SiteLayout from '../components/SiteLayout';
 
 const FEATURES = [
   {
-    icon: '⚡',
-    title: 'Real-Time AI App Generation',
-    desc: 'Describe your web app in plain English and watch multi-file HTML, React, TypeScript, and CSS stream live into your workspace.',
+    icon: Zap,
+    title: 'Real-Time AI Generation',
+    description:
+      'Describe your web application in plain English and watch clean React, TypeScript, HTML, and CSS stream directly into your workspace.',
   },
   {
-    icon: '🖥️',
+    icon: MonitorSmartphone,
     title: 'Instant Sandpack Preview',
-    desc: 'Test responsive Desktop, Tablet, and Mobile layouts immediately in the browser with hot reload and console inspection.',
+    description:
+      'Switch effortlessly between desktop, tablet, and mobile viewports with instant hot reload and built-in console inspection.',
   },
   {
-    icon: '🧠',
+    icon: Cpu,
     title: 'Multi-Provider AI Engine',
-    desc: 'Powered by Google Gemini, Mistral, xAI Grok, and OpenAI through edge-accelerated Cloudflare Pages Functions.',
+    description:
+      'Route prompts across Google Gemini, Mistral AI, xAI Grok, and OpenAI through low-latency Cloudflare Pages Functions.',
   },
   {
-    icon: '💾',
+    icon: Database,
     title: 'Cloudflare D1 Persistence',
-    desc: 'Auto-save your workspace projects, code edits, preferences, and chat sessions directly to your Brainary cloud account.',
+    description:
+      'Automatically sync projects, file edits, studio preferences, and chat history to your personal Brainary cloud workspace.',
   },
   {
-    icon: '🔐',
-    title: 'Secure Auth & 2FA',
-    desc: 'Protected by PBKDF2 password hashing, httpOnly session cookies, password reset flows, and authenticator app TOTP 2FA.',
+    icon: ShieldCheck,
+    title: 'Enterprise-Grade Security',
+    description:
+      'Protected by PBKDF2-SHA256 password hashing, httpOnly session cookies, password recovery, and authenticator TOTP 2FA.',
   },
   {
-    icon: '📦',
-    title: 'Export Anywhere',
-    desc: 'Download complete ZIP bundles, inspect every file in CodeMirror 6 with 21-language highlighting, or push to CodeSandbox.',
+    icon: PackageOpen,
+    title: 'Export & Own Your Code',
+    description:
+      'Edit every file in CodeMirror 6 with 21-language syntax highlighting, download full ZIP bundles, or ship straight to production.',
   },
 ];
 
 const PROVIDERS = [
-  { name: 'Google Gemini', tag: 'gemini-2.5-flash', accent: 'border-blue-500/30 text-blue-300 bg-blue-500/10' },
-  { name: 'Mistral AI', tag: 'mistral-large', accent: 'border-violet-500/30 text-violet-300 bg-violet-500/10' },
-  { name: 'xAI Grok', tag: 'grok-3-mini', accent: 'border-orange-500/30 text-orange-300 bg-orange-500/10' },
-  { name: 'OpenAI', tag: 'gpt-4.1-mini', accent: 'border-emerald-500/30 text-emerald-300 bg-emerald-500/10' },
+  {
+    name: 'Google Gemini',
+    model: 'gemini-2.5-flash',
+    dotClass: 'bg-sky-400',
+  },
+  {
+    name: 'Mistral AI',
+    model: 'mistral-large',
+    dotClass: 'bg-amber-400',
+  },
+  {
+    name: 'xAI Grok',
+    model: 'grok-3-mini',
+    dotClass: 'bg-zinc-200',
+  },
+  {
+    name: 'OpenAI',
+    model: 'gpt-4.1-mini',
+    dotClass: 'bg-emerald-400',
+  },
 ];
 
 export const HomePage: React.FC = () => {
@@ -48,82 +80,89 @@ export const HomePage: React.FC = () => {
 
   return (
     <SiteLayout>
-      {/* Hero */}
-      <section className="relative overflow-hidden border-b border-slate-800/70">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(6,182,212,0.14),transparent_60%)]" />
-        <div className="pointer-events-none absolute inset-0 opacity-[0.04] bg-[linear-gradient(rgba(34,211,238,0.4)_1px,transparent_1px),linear-gradient(90deg,rgba(34,211,238,0.4)_1px,transparent_1px)] bg-[length:44px_44px]" />
+      {/* Hero Section */}
+      <section className="relative overflow-hidden border-b border-white/10">
+        {/* Subtle ambient radial glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[900px] h-[520px] rounded-full bg-gradient-to-b from-emerald-500/[0.12] via-cyan-500/[0.06] to-transparent blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,#000_60%,transparent_100%)]"
+        />
 
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-24 text-center">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 text-xs font-mono mb-6">
+        <div className="relative max-w-5xl mx-auto px-6 py-24 sm:py-32 flex flex-col items-center text-center gap-8">
+          {/* Announcement Pill */}
+          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-white/10 bg-zinc-900/80 text-xs font-medium text-zinc-300 shadow-sm">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            brainary.io • AI App Builder on Cloudflare Edge
+            <span>Brainary Canvas Studio</span>
+            <span className="text-zinc-600">•</span>
+            <span className="text-emerald-300">Powered by Cloudflare Edge</span>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white max-w-4xl mx-auto leading-[1.08]">
-            Build working web apps at{' '}
-            <span className="bg-gradient-to-r from-cyan-400 via-emerald-400 to-cyan-300 bg-clip-text text-transparent">
-              thought speed
-            </span>
-          </h1>
+          {/* Headline + Subheadline */}
+          <div className="space-y-6 max-w-3xl">
+            <h1 className="text-4xl sm:text-6xl lg:text-[64px] font-bold tracking-tight text-white leading-[1.08]">
+              Build production web apps at{' '}
+              <span className="bg-gradient-to-r from-emerald-300 via-cyan-300 to-sky-300 bg-clip-text text-transparent">
+                thought speed
+              </span>
+            </h1>
 
-          <p className="mt-6 text-base sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
-            Brainary Canvas combines streaming multi-provider AI generation, a full CodeMirror 6 IDE,
-            live browser preview, and persistent cloud workspaces in one fast studio.
-          </p>
+            <p className="text-base sm:text-lg text-zinc-400 max-w-2xl mx-auto leading-relaxed font-normal">
+              Brainary unites streaming multi-model AI generation, a full CodeMirror 6 IDE,
+              live Sandpack browser previews, and Cloudflare D1 persistence in one cohesive workspace.
+            </p>
+          </div>
 
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-3.5">
-            {isAuthenticated ? (
-              <>
-                <Link
-                  to="/app"
-                  className="px-7 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-black font-bold text-sm hover:from-cyan-400 hover:to-emerald-400 transition-all shadow-xl shadow-cyan-500/25"
-                >
-                  Launch Canvas Studio →
-                </Link>
-                <Link
-                  to="/dashboard"
-                  className="px-6 py-3.5 rounded-xl border border-slate-700 bg-slate-900/70 text-slate-200 font-semibold text-sm hover:border-cyan-500/50 hover:text-white transition-all"
-                >
-                  Go to Dashboard
-                </Link>
-              </>
-            ) : (
-              <>
-                <Link
-                  to="/signup"
-                  className="px-7 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-black font-bold text-sm hover:from-cyan-400 hover:to-emerald-400 transition-all shadow-xl shadow-cyan-500/25"
-                >
-                  Create Free Account →
-                </Link>
-                <Link
-                  to="/login"
-                  className="px-6 py-3.5 rounded-xl border border-slate-700 bg-slate-900/70 text-slate-200 font-semibold text-sm hover:border-cyan-500/50 hover:text-white transition-all"
-                >
-                  Sign In
-                </Link>
-                <Link
-                  to="/pricing"
-                  className="px-6 py-3.5 rounded-xl border border-cyan-500/30 bg-cyan-500/5 text-cyan-300 font-semibold text-sm hover:bg-cyan-500/15 transition-all"
-                >
-                  View Pricing
-                </Link>
-              </>
+          {/* Primary & Secondary Action Buttons */}
+          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+            <Link
+              to="/app"
+              className="inline-flex items-center justify-center gap-2.5 h-12 px-7 rounded-xl bg-white text-zinc-950 font-semibold text-sm hover:bg-zinc-200 transition-all shadow-lg shadow-white/10"
+            >
+              <span>Open Canvas Studio</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+
+            <Link
+              to="/pricing"
+              className="inline-flex items-center justify-center gap-2 h-12 px-7 rounded-xl border border-white/15 bg-zinc-900/80 text-zinc-100 font-semibold text-sm hover:bg-zinc-800/80 hover:border-white/25 transition-all"
+            >
+              View Pricing
+            </Link>
+
+            {isAuthenticated && (
+              <Link
+                to="/dashboard"
+                className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-xl border border-white/10 text-zinc-300 font-medium text-sm hover:text-white hover:bg-white/[0.05] transition-all"
+              >
+                Dashboard
+              </Link>
             )}
           </div>
 
-          {/* Supported AI Providers Strip */}
-          <div className="mt-14 pt-8 border-t border-slate-800/70">
-            <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-slate-500 mb-4">
+          {/* AI Providers Strip */}
+          <div className="w-full max-w-4xl pt-12 mt-4 border-t border-white/10">
+            <p className="text-xs font-medium uppercase tracking-[0.16em] text-zinc-500 mb-6">
               Multi-Provider AI Backbone
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              {PROVIDERS.map((p) => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              {PROVIDERS.map((provider) => (
                 <div
-                  key={p.name}
-                  className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-semibold ${p.accent}`}
+                  key={provider.name}
+                  className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-white/10 bg-zinc-900/60 hover:border-white/20 hover:bg-zinc-900/90 transition-colors"
                 >
-                  <span>{p.name}</span>
-                  <span className="font-mono text-[10px] opacity-75">{p.tag}</span>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className={`w-2 h-2 rounded-full shrink-0 ${provider.dotClass}`} />
+                    <span className="text-sm font-medium text-zinc-100 truncate">
+                      {provider.name}
+                    </span>
+                  </div>
+                  <code className="text-[11px] font-mono text-zinc-400 bg-zinc-950/80 border border-white/10 px-2 py-0.5 rounded-md shrink-0">
+                    {provider.model}
+                  </code>
                 </div>
               ))}
             </div>
@@ -132,54 +171,77 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Features Grid */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-20 w-full">
-        <div className="text-center max-w-2xl mx-auto mb-14">
-          <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-            Everything you need to prompt, preview, and iterate
+      <section className="max-w-6xl mx-auto px-6 py-24 w-full">
+        <div className="text-center max-w-2xl mx-auto mb-16 space-y-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-400">
+            Built for Modern Engineering
+          </p>
+          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
+            Everything you need to prompt, preview, and ship
           </h2>
-          <p className="mt-3 text-sm text-slate-400">
-            Engineered on Cloudflare Pages & D1 for instant startup, secure sessions, and real-time streaming.
+          <p className="text-base text-zinc-400 leading-relaxed">
+            Engineered on Cloudflare Pages and D1 for zero-cold-start responsiveness, secure sessions, and seamless iteration.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {FEATURES.map((f) => (
-            <div
-              key={f.title}
-              className="rounded-2xl border border-slate-800/90 bg-[#0e0e13] p-6 hover:border-cyan-500/40 transition-colors"
-            >
-              <div className="w-11 h-11 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-xl mb-4">
-                {f.icon}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {FEATURES.map((feature) => {
+            const Icon = feature.icon;
+            return (
+              <div
+                key={feature.title}
+                className="group relative rounded-2xl border border-white/10 bg-zinc-900/50 p-8 transition-all duration-200 hover:border-emerald-400/30 hover:bg-zinc-900/80 hover:shadow-2xl hover:shadow-emerald-500/[0.06]"
+              >
+                <div className="w-11 h-11 rounded-xl border border-white/10 bg-zinc-950/80 flex items-center justify-center text-emerald-400 mb-6 group-hover:border-emerald-400/30 group-hover:bg-emerald-400/10 transition-colors">
+                  <Icon className="w-5 h-5" />
+                </div>
+                <h3 className="text-lg font-semibold text-white tracking-tight mb-3">
+                  {feature.title}
+                </h3>
+                <p className="text-sm text-zinc-400 leading-relaxed">
+                  {feature.description}
+                </p>
               </div>
-              <h3 className="text-base font-bold text-white mb-2">{f.title}</h3>
-              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">{f.desc}</p>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
       {/* Bottom CTA */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-20 w-full">
-        <div className="rounded-3xl border border-cyan-500/30 bg-gradient-to-br from-cyan-500/10 via-[#0e0e13] to-emerald-500/10 p-8 sm:p-12 text-center">
-          <h2 className="text-2xl sm:text-3xl font-bold text-white">
-            Ready to build on Brainary?
-          </h2>
-          <p className="mt-3 text-sm text-slate-400 max-w-xl mx-auto">
-            Sign up in seconds, enable optional 2FA security from your dashboard, and start generating working apps immediately.
-          </p>
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              to={isAuthenticated ? '/app' : '/signup'}
-              className="px-7 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-black font-bold text-sm hover:from-cyan-400 hover:to-emerald-400 transition-all shadow-lg shadow-cyan-500/20"
-            >
-              {isAuthenticated ? 'Open Canvas Studio' : 'Start Building Free'}
-            </Link>
-            <Link
-              to="/dashboard"
-              className="px-6 py-3.5 rounded-xl border border-slate-700 text-slate-200 font-semibold text-sm hover:border-cyan-500/40 hover:text-white transition-all"
-            >
-              View Dashboard
-            </Link>
+      <section className="max-w-6xl mx-auto px-6 pb-24 w-full">
+        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-zinc-900/90 to-zinc-950 p-10 sm:p-16 text-center">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[540px] h-[260px] rounded-full bg-emerald-500/10 blur-3xl"
+          />
+
+          <div className="relative max-w-2xl mx-auto space-y-6">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-emerald-400 to-cyan-400 flex items-center justify-center text-zinc-950 shadow-lg shadow-emerald-500/20">
+              <Sparkles className="w-6 h-6" />
+            </div>
+
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
+              Start building on Brainary today
+            </h2>
+            <p className="text-base text-zinc-400 leading-relaxed">
+              Explore the Canvas Studio immediately—no sign-up required to browse. Create a free account when you&apos;re ready to generate, save, and deploy.
+            </p>
+
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
+              <Link
+                to="/app"
+                className="inline-flex items-center justify-center gap-2 h-12 px-7 rounded-xl bg-white text-zinc-950 font-semibold text-sm hover:bg-zinc-200 transition-all shadow-lg shadow-white/10"
+              >
+                <span>Open Canvas Studio</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to={isAuthenticated ? '/dashboard' : '/signup'}
+                className="inline-flex items-center justify-center h-12 px-7 rounded-xl border border-white/15 bg-zinc-900/80 text-zinc-100 font-semibold text-sm hover:bg-zinc-800/80 hover:border-white/25 transition-all"
+              >
+                {isAuthenticated ? 'Go to Dashboard' : 'Create Free Account'}
+              </Link>
+            </div>
           </div>
         </div>
       </section>

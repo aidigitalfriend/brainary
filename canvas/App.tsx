@@ -194,6 +194,12 @@ const App: React.FC = () => {
     return editorBridge.activeFile || 'index.html';
   }, [editorBridge]);
 
+  // Auth context — centralised session from AuthProvider
+  const { user: authUser, isAuthenticated, isLoading: authLoading, openAuthModal, logout } = useAuth();
+
+  // Plan check — used for billing checkout actions
+  const { hasPlan, startCheckout } = usePlan();
+
   // 💾 AUTO-SAVE HOOK
   const autoSave = useAutoSave(
     getFilesForSave,
@@ -202,7 +208,7 @@ const App: React.FC = () => {
     {
       slug: projectSlug,
       debounceMs: 2000,
-      enabled: !!projectSlug,
+      enabled: !!projectSlug && isAuthenticated,
       onSave: (result) => {
         console.log('[Canvas] Auto-saved:', result.fileCount, 'files at', result.savedAt);
       },
@@ -211,12 +217,6 @@ const App: React.FC = () => {
       },
     }
   );
-
-  // Auth context — centralised session from AuthProvider
-  const { user: authUser, isAuthenticated, isLoading: authLoading, openAuthModal, logout } = useAuth();
-
-  // Plan check — gates right panel behind active subscription
-  const { hasPlan, startCheckout } = usePlan();
 
   // Sync auth user → collaboration name
   useEffect(() => {
@@ -298,6 +298,7 @@ const App: React.FC = () => {
 
   // 💾 CREATE NEW PROJECT (when user first generates code)
   const createProjectIfNeeded = async () => {
+    if (!isAuthenticated) return;
     if (!projectSlug && currentApp?.code) {
       const files = getFilesForSave();
       if (files.length > 0) {
@@ -682,6 +683,7 @@ const App: React.FC = () => {
 
   // Save/update project to DB (fire-and-forget)
   const saveProjectToDB = async (app: GeneratedApp, files: { path: string; content: string }[]) => {
+    if (!isAuthenticated) return;
     try {
       if (app.slug) {
         // Update existing project
@@ -1238,7 +1240,7 @@ const App: React.FC = () => {
       setStreamingText('');
       setLiveToolEvents([]);
     }
-  }, [genState.isGenerating, conversationHistory, currentApp, editorBridge, prompt, persistMessage]);
+  }, [genState.isGenerating, conversationHistory, currentApp, editorBridge, prompt, persistMessage, isAuthenticated, openAuthModal]);
 
   // Simple chat mode — non-streaming conversational AI via /api/canvas/chat
   const handleChatMessage = useCallback(async (userPrompt: string) => {
@@ -1281,7 +1283,7 @@ const App: React.FC = () => {
     } finally {
       setGenState({ isGenerating: false, error: null, progressMessage: '' });
     }
-  }, [genState.isGenerating, conversationHistory, isAuthenticated, persistMessage]);
+  }, [genState.isGenerating, conversationHistory, isAuthenticated, persistMessage, openAuthModal]);
 
   // 🛑 Stop Generation
   const handleStopGeneration = useCallback(() => {
@@ -1659,6 +1661,10 @@ const App: React.FC = () => {
 
   // 🚀 Deploy app to get shareable URL
   const deployApp = async () => {
+    if (!isAuthenticated) {
+      openAuthModal('login');
+      return;
+    }
     if (!currentApp?.code) {
       alert('No app to deploy. Generate something first!');
       return;
@@ -1714,7 +1720,7 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className={`flex flex-col h-screen ${isDarkMode ? 'bg-white dark:bg-[#0a0a0a] text-slate-700 dark:text-slate-300 matrix-bg' : 'bg-gray-100 text-gray-800'}`}>
+    <div className={`flex flex-col h-screen overflow-hidden ${isDarkMode ? 'bg-white dark:bg-[#0a0a0a] text-slate-700 dark:text-slate-300 matrix-bg' : 'bg-gray-100 text-gray-800'}`}>
       {/* Activation Overlay */}
       <Overlay active={isOverlayActive} onActivate={() => setIsOverlayActive(false)} />
 
@@ -2337,50 +2343,6 @@ const App: React.FC = () => {
               style={{ height: '100%', maxHeight: '100%' }}
             >
               <div className={`${isFullscreenPanel ? 'w-full' : 'w-80'} flex flex-col`} style={{ height: '100%', maxHeight: '100%', overflow: 'hidden', paddingBottom: '0' }}>
-                {/* Auth gate — sign in with Brainary account */}
-                {!hasPlan ? (
-                  <div className="h-full flex flex-col items-center justify-center px-6 py-8 text-center bg-white dark:bg-[#111]/98 backdrop-blur-xl">
-                    <div className="relative mb-6">
-                      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-purple-500/20 border border-indigo-500/30 flex items-center justify-center shadow-lg shadow-cyan-500/10">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-indigo-600 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                        </svg>
-                      </div>
-                    </div>
-                    <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
-                      {!isAuthenticated ? 'Sign In to Brainary' : 'Subscription Required'}
-                    </h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 mb-6 leading-relaxed max-w-[240px]">
-                      {!isAuthenticated
-                        ? 'Sign in or create a Brainary account to build apps and save your projects.'
-                        : 'Choose a Daily, Weekly, Monthly, or Yearly Brainary plan to unlock all Studio panels.'}
-                    </p>
-                    {!isAuthenticated ? (
-                      <div className="flex flex-col gap-2.5 w-full max-w-[220px]">
-                        <button
-                          onClick={() => openAuthModal('login')}
-                          className="w-full py-3 px-4 bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-900 dark:text-white font-semibold rounded-xl hover:from-cyan-400 hover:to-blue-400 transition-all shadow-lg shadow-cyan-500/25 text-sm"
-                        >
-                          Sign In to Continue
-                        </button>
-                        <button
-                          onClick={() => openAuthModal('register')}
-                          className="w-full py-2.5 px-4 border border-cyan-500/40 text-cyan-400 font-semibold rounded-xl hover:bg-cyan-500/10 transition-all text-xs"
-                        >
-                          Create Account
-                        </button>
-                      </div>
-                    ) : (
-                      <a
-                        href="/pricing"
-                        className="w-full max-w-[220px] py-3 px-4 bg-gradient-to-r from-cyan-500 to-emerald-500 text-black font-bold rounded-xl hover:from-cyan-400 hover:to-emerald-400 transition-all shadow-lg shadow-cyan-500/25 text-sm text-center inline-block"
-                      >
-                        View Plans &amp; Subscribe
-                      </a>
-                    )}
-                  </div>
-                ) : (
-                <>
                 {activePanel === 'workspace' && (
                   <div className={`h-full flex flex-col ${isDarkMode ? 'bg-white dark:bg-[#111]/95' : 'bg-white'}`}>
                     {/* Fixed Header */}
@@ -3571,8 +3533,6 @@ const App: React.FC = () => {
                 )}
                 {activePanel === 'marketing-seo' && (
                   <MarketingSeoPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
-                )}
-                </>
                 )}
               </div>
             </div>

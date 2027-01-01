@@ -1,5 +1,18 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import {
+  ArrowUpRight,
+  CreditCard,
+  FolderCode,
+  LogOut,
+  Plus,
+  RefreshCw,
+  ShieldCheck,
+  Trash2,
+  CheckCircle2,
+  AlertCircle,
+  ExternalLink,
+} from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { fetchWithCredentials } from '../fetchUtil';
 import SiteLayout from '../components/SiteLayout';
@@ -15,11 +28,11 @@ interface SavedProject {
 }
 
 const STATUS_STYLE: Record<string, string> = {
-  active: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-  trialing: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
-  past_due: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-  canceled: 'bg-red-500/15 text-red-300 border-red-500/30',
-  none: 'bg-slate-800 text-slate-400 border-slate-700',
+  active: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30',
+  trialing: 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30',
+  past_due: 'bg-amber-500/10 text-amber-300 border-amber-500/30',
+  canceled: 'bg-rose-500/10 text-rose-300 border-rose-500/30',
+  none: 'bg-white/[0.06] text-zinc-400 border-white/10',
 };
 
 export const DashboardPage: React.FC = () => {
@@ -53,7 +66,6 @@ export const DashboardPage: React.FC = () => {
     loadProjects();
   }, [loadProjects]);
 
-  // Refresh auth/subscription state when returning from Stripe Checkout
   useEffect(() => {
     if (billingStatusParam === 'success') {
       refreshAuth();
@@ -106,71 +118,86 @@ export const DashboardPage: React.FC = () => {
 
   return (
     <SiteLayout>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 w-full space-y-8">
+      <div className="max-w-6xl mx-auto px-6 py-12 w-full space-y-8">
         {billingStatusParam === 'success' && (
-          <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-5 py-4 text-xs sm:text-sm text-emerald-200 flex flex-wrap items-center justify-between gap-3">
-            <span>
-              🎉 Subscription checkout complete! Your Brainary plan is being activated and synced.
-            </span>
+          <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-6 py-4 text-sm text-emerald-200 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+              <span>
+                Subscription checkout complete. Your Brainary plan is being activated and synced.
+              </span>
+            </div>
             <button
               type="button"
               onClick={() => refreshAuth()}
-              className="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-100 text-xs font-bold hover:bg-emerald-500/30"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-emerald-100 text-xs font-semibold hover:bg-emerald-500/30 transition-colors"
             >
-              Refresh Status
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Refresh Status</span>
             </button>
           </div>
         )}
 
         {/* Top Profile & Quick Launch Header */}
-        <div className="rounded-2xl border border-slate-800 bg-gradient-to-br from-[#0e0e13] via-[#0e0e13] to-cyan-950/20 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center text-black font-black text-2xl shadow-lg shadow-cyan-500/20 shrink-0">
+        <div className="rounded-2xl border border-white/10 bg-zinc-900/70 p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-400 to-cyan-400 flex items-center justify-center text-zinc-950 font-bold text-xl shadow-lg shadow-emerald-500/15 shrink-0">
               {(user?.name || user?.email || 'B').charAt(0).toUpperCase()}
             </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-bold text-white">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-2xl font-bold tracking-tight text-white truncate">
                   {user?.name || 'Brainary User'}
                 </h1>
-                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${statusBadgeClass}`}>
-                  {sub?.isActive ? sub.planName || 'Active Plan' : subStatus === 'none' ? 'Free Account' : subStatus}
+                <span
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${statusBadgeClass}`}
+                >
+                  {sub?.isActive
+                    ? sub.planName || 'Active Plan'
+                    : subStatus === 'none'
+                      ? 'Free Account'
+                      : subStatus}
                 </span>
                 {user?.totpEnabled && (
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+                    <ShieldCheck className="w-3 h-3" />
                     2FA Active
                   </span>
                 )}
               </div>
-              <p className="text-xs text-slate-400 mt-1">{user?.email}</p>
+              <p className="text-sm text-zinc-400 mt-1 truncate">{user?.email}</p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link
               to="/app"
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-black font-bold text-xs hover:from-cyan-400 hover:to-emerald-400 transition-all shadow-lg shadow-cyan-500/20"
+              className="inline-flex items-center gap-2 h-10 px-5 rounded-xl bg-white text-zinc-950 font-semibold text-sm hover:bg-zinc-200 transition-colors shadow-sm"
             >
-              🚀 Launch Canvas Studio
+              <span>Open Studio</span>
+              <ArrowUpRight className="w-4 h-4" />
             </Link>
             <Link
               to="/pricing"
-              className="px-4 py-2.5 rounded-xl border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 font-semibold text-xs hover:bg-cyan-500/20 transition-all"
+              className="inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-white/10 bg-zinc-950/60 text-zinc-200 font-medium text-sm hover:border-white/20 hover:text-white transition-colors"
             >
-              💎 Plans &amp; Pricing
+              <CreditCard className="w-4 h-4 text-zinc-400" />
+              <span>Plans</span>
             </Link>
             <Link
               to="/2fa"
-              className="px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-900/70 text-slate-200 font-semibold text-xs hover:border-cyan-500/40 hover:text-white transition-all"
+              className="inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-white/10 bg-zinc-950/60 text-zinc-200 font-medium text-sm hover:border-white/20 hover:text-white transition-colors"
             >
-              🛡️ Security &amp; 2FA
+              <ShieldCheck className="w-4 h-4 text-zinc-400" />
+              <span>Security</span>
             </Link>
             <button
               type="button"
               onClick={handleSignOut}
-              className="px-4 py-2.5 rounded-xl border border-slate-800 text-slate-400 hover:text-red-300 hover:border-red-500/40 text-xs font-semibold transition-all"
+              className="inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-white/10 text-zinc-400 hover:text-rose-300 hover:border-rose-500/30 hover:bg-rose-500/10 text-sm font-medium transition-colors"
             >
-              Sign Out
+              <LogOut className="w-4 h-4" />
+              <span>Sign Out</span>
             </button>
           </div>
         </div>
@@ -178,38 +205,44 @@ export const DashboardPage: React.FC = () => {
         {/* Main Grid: Saved Projects + Billing & Security */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Saved Projects (2 cols) */}
-          <div className="lg:col-span-2 rounded-2xl border border-slate-800 bg-[#0e0e13] p-6">
-            <div className="flex items-center justify-between gap-4 mb-5">
+          <div className="lg:col-span-2 rounded-2xl border border-white/10 bg-zinc-900/60 p-8">
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
               <div>
-                <h2 className="text-base font-bold text-white">Your Saved Projects</h2>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <h2 className="text-lg font-semibold text-white tracking-tight">
+                  Saved Projects
+                </h2>
+                <p className="text-sm text-zinc-400 mt-1">
                   Projects persisted in Cloudflare D1 — click any project to open it in Canvas Studio.
                 </p>
               </div>
               <Link
                 to="/app"
-                className="px-3.5 py-2 rounded-lg border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 text-xs font-bold hover:bg-cyan-500/20 transition-colors shrink-0"
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-white/[0.08] border border-white/10 text-white text-sm font-medium hover:bg-white/[0.14] transition-colors shrink-0"
               >
-                + New Project
+                <Plus className="w-4 h-4" />
+                <span>New Project</span>
               </Link>
             </div>
 
             {loadingProjects ? (
-              <div className="py-12 flex items-center justify-center">
-                <div className="w-7 h-7 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin" />
+              <div className="py-16 flex items-center justify-center">
+                <div className="w-7 h-7 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin" />
               </div>
             ) : projects.length === 0 ? (
-              <div className="py-12 text-center rounded-xl border border-dashed border-slate-800 bg-black/30 px-4">
-                <div className="text-3xl mb-3">🎨</div>
-                <p className="text-sm font-semibold text-slate-200">No saved projects yet</p>
-                <p className="text-xs text-slate-500 mt-1 mb-5">
+              <div className="py-14 text-center rounded-2xl border border-dashed border-white/10 bg-zinc-950/50 px-6">
+                <div className="w-12 h-12 mx-auto rounded-xl border border-white/10 bg-zinc-900 flex items-center justify-center text-zinc-400 mb-4">
+                  <FolderCode className="w-6 h-6" />
+                </div>
+                <p className="text-base font-semibold text-white">No saved projects yet</p>
+                <p className="text-sm text-zinc-400 mt-1.5 mb-6 max-w-sm mx-auto">
                   Launch Canvas Studio and generate your first AI web application.
                 </p>
                 <Link
                   to="/app"
-                  className="inline-block px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-black font-bold text-xs"
+                  className="inline-flex items-center gap-2 h-10 px-5 rounded-xl bg-white text-zinc-950 font-semibold text-sm hover:bg-zinc-200 transition-colors"
                 >
-                  Open Canvas Studio
+                  <span>Open Canvas Studio</span>
+                  <ArrowUpRight className="w-4 h-4" />
                 </Link>
               </div>
             ) : (
@@ -217,26 +250,26 @@ export const DashboardPage: React.FC = () => {
                 {projects.map((p) => (
                   <div
                     key={p.id || p.slug}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-slate-800/90 bg-black/40 hover:border-cyan-500/40 transition-colors"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl border border-white/10 bg-zinc-950/60 hover:border-white/20 transition-colors"
                   >
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2.5">
                         <Link
                           to={`/app?project=${encodeURIComponent(p.slug)}`}
-                          className="text-sm font-bold text-white hover:text-cyan-300 truncate transition-colors"
+                          className="text-sm font-semibold text-white hover:text-emerald-300 truncate transition-colors"
                         >
                           {p.name || 'Untitled Project'}
                         </Link>
                         {p.language && (
-                          <span className="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-mono uppercase text-cyan-300">
+                          <code className="px-2 py-0.5 rounded-md bg-zinc-900 border border-white/10 text-[11px] font-mono uppercase text-zinc-300 shrink-0">
                             {p.language}
-                          </span>
+                          </code>
                         )}
                       </div>
                       {p.description && (
-                        <p className="text-xs text-slate-400 truncate mt-1">{p.description}</p>
+                        <p className="text-xs text-zinc-400 truncate mt-1">{p.description}</p>
                       )}
-                      <p className="text-[11px] text-slate-500 mt-1 font-mono">
+                      <p className="text-xs text-zinc-500 mt-1.5">
                         Updated {p.updatedAt ? new Date(p.updatedAt).toLocaleString() : 'recently'}
                       </p>
                     </div>
@@ -244,17 +277,19 @@ export const DashboardPage: React.FC = () => {
                     <div className="flex items-center gap-2 shrink-0">
                       <Link
                         to={`/app?project=${encodeURIComponent(p.slug)}`}
-                        className="px-3.5 py-2 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-semibold hover:bg-cyan-500/25 transition-colors"
+                        className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white/[0.08] border border-white/10 text-white text-xs font-semibold hover:bg-white/[0.15] transition-colors"
                       >
-                        Open →
+                        <span>Open</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
                       </Link>
                       <button
                         type="button"
                         disabled={deletingSlug === p.slug}
                         onClick={() => handleDeleteProject(p.slug, p.name)}
-                        className="px-3 py-2 rounded-lg border border-slate-800 text-slate-500 hover:text-red-400 hover:border-red-500/30 text-xs transition-colors disabled:opacity-50"
+                        title="Delete project"
+                        className="inline-flex items-center justify-center h-9 w-9 rounded-lg border border-white/10 text-zinc-400 hover:text-rose-400 hover:border-rose-500/30 hover:bg-rose-500/10 transition-colors disabled:opacity-50"
                       >
-                        {deletingSlug === p.slug ? '...' : 'Delete'}
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
@@ -266,39 +301,44 @@ export const DashboardPage: React.FC = () => {
           {/* Right Column: Billing + Security */}
           <div className="space-y-6">
             {/* Subscription & Billing Card */}
-            <div className="rounded-2xl border border-slate-800 bg-[#0e0e13] p-6">
-              <div className="flex items-center justify-between mb-2">
-                <h2 className="text-base font-bold text-white">Subscription &amp; Billing</h2>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${statusBadgeClass}`}>
+            <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-8">
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <h2 className="text-lg font-semibold text-white tracking-tight">
+                  Subscription
+                </h2>
+                <span
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase border ${statusBadgeClass}`}
+                >
                   {subStatus}
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mb-4">
-                Manage your Brainary plan, invoices, and payment method via Stripe.
+              <p className="text-sm text-zinc-400 mb-5">
+                Manage your plan, invoices, and payment method via Stripe.
               </p>
 
               {billingError && (
-                <div className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-[11px] text-red-300">
-                  {billingError}
+                <div className="mb-5 flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{billingError}</span>
                 </div>
               )}
 
-              <dl className="space-y-2.5 text-xs rounded-xl border border-slate-800 bg-black/40 p-4 mb-4">
+              <dl className="space-y-3 text-sm rounded-xl border border-white/10 bg-zinc-950/60 p-4 mb-6">
                 <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">Current Plan</dt>
-                  <dd className="text-white font-semibold text-right">
+                  <dt className="text-zinc-500">Plan</dt>
+                  <dd className="text-white font-medium text-right">
                     {sub?.planName || 'No Active Plan'}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">Interval</dt>
-                  <dd className="text-slate-300 capitalize">
+                  <dt className="text-zinc-500">Interval</dt>
+                  <dd className="text-zinc-300 capitalize">
                     {sub?.billingInterval ? `Every ${sub.billingInterval}` : '—'}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">Renews / Ends</dt>
-                  <dd className="text-slate-300 font-mono">
+                  <dt className="text-zinc-500">Renews / Ends</dt>
+                  <dd className="text-zinc-300">
                     {sub?.currentPeriodEnd
                       ? new Date(sub.currentPeriodEnd).toLocaleDateString()
                       : '—'}
@@ -312,14 +352,14 @@ export const DashboardPage: React.FC = () => {
                     type="button"
                     disabled={portalLoading}
                     onClick={handleManageBilling}
-                    className="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-black text-xs font-bold hover:from-cyan-400 hover:to-emerald-400 transition-all disabled:opacity-50"
+                    className="w-full h-10 rounded-xl bg-white text-zinc-950 text-sm font-semibold hover:bg-zinc-200 transition-colors disabled:opacity-50"
                   >
-                    {portalLoading ? 'Opening Billing Portal...' : 'Manage Billing'}
+                    {portalLoading ? 'Opening Portal...' : 'Manage Billing'}
                   </button>
                 ) : (
                   <Link
                     to="/pricing"
-                    className="block w-full text-center py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-black text-xs font-bold hover:from-cyan-400 hover:to-emerald-400 transition-all"
+                    className="w-full h-10 inline-flex items-center justify-center rounded-xl bg-white text-zinc-950 text-sm font-semibold hover:bg-zinc-200 transition-colors"
                   >
                     Subscribe to a Plan
                   </Link>
@@ -327,7 +367,7 @@ export const DashboardPage: React.FC = () => {
 
                 <Link
                   to="/pricing"
-                  className="block w-full text-center py-2.5 rounded-xl border border-slate-800 hover:border-cyan-500/40 text-slate-300 hover:text-white text-xs font-semibold transition-colors"
+                  className="w-full h-10 inline-flex items-center justify-center rounded-xl border border-white/10 hover:border-white/20 text-zinc-300 hover:text-white text-sm font-medium transition-colors"
                 >
                   View All Plans
                 </Link>
@@ -335,24 +375,26 @@ export const DashboardPage: React.FC = () => {
             </div>
 
             {/* Security & 2FA Card */}
-            <div className="rounded-2xl border border-slate-800 bg-[#0e0e13] p-6">
-              <h2 className="text-base font-bold text-white mb-1">Security &amp; 2FA</h2>
-              <p className="text-xs text-slate-400 mb-4">
+            <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-8">
+              <h2 className="text-lg font-semibold text-white tracking-tight mb-2">
+                Security &amp; 2FA
+              </h2>
+              <p className="text-sm text-zinc-400 mb-5">
                 Protect your account with TOTP two-factor authentication.
               </p>
 
-              <div className="rounded-xl border border-slate-800 bg-black/40 p-4 mb-4">
+              <div className="rounded-xl border border-white/10 bg-zinc-950/60 p-4 mb-6">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-300">Authenticator 2FA</span>
+                  <span className="text-sm font-medium text-zinc-200">Authenticator 2FA</span>
                   <span
-                    className={`text-[11px] font-bold ${
+                    className={`text-xs font-semibold ${
                       user?.totpEnabled ? 'text-emerald-400' : 'text-amber-400'
                     }`}
                   >
                     {user?.totpEnabled ? 'Enabled' : 'Disabled'}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500 mt-1.5">
+                <p className="text-xs text-zinc-500 mt-1.5 leading-relaxed">
                   {user?.totpEnabled
                     ? 'A 6-digit authenticator code is required each time you sign in.'
                     : 'Add an extra layer of protection with Google Authenticator or Authy.'}
@@ -362,13 +404,13 @@ export const DashboardPage: React.FC = () => {
               <div className="space-y-2.5">
                 <Link
                   to="/2fa"
-                  className="block w-full text-center py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition-colors"
+                  className="w-full h-10 inline-flex items-center justify-center rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-white text-sm font-semibold transition-colors"
                 >
                   {user?.totpEnabled ? 'Manage / Disable 2FA' : 'Enable 2FA Now'}
                 </Link>
                 <Link
                   to="/forgot-password"
-                  className="block w-full text-center py-2.5 rounded-xl border border-slate-800 hover:border-cyan-500/40 text-slate-300 hover:text-white text-xs font-semibold transition-colors"
+                  className="w-full h-10 inline-flex items-center justify-center rounded-xl border border-white/10 hover:border-white/20 text-zinc-300 hover:text-white text-sm font-medium transition-colors"
                 >
                   Reset Password
                 </Link>

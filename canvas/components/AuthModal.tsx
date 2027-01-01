@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { X, Sparkles, ArrowRight } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
 export const AuthModal: React.FC = () => {
@@ -59,50 +61,52 @@ export const AuthModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-[300] flex items-center justify-center bg-black/80 backdrop-blur-sm px-4"
+      className="fixed inset-0 z-[300] flex items-center justify-center bg-black/75 backdrop-blur-md p-6 font-sans"
       onClick={closeAuthModal}
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-cyan-500/30 bg-[#111114] p-6 shadow-2xl shadow-cyan-950/50 text-slate-200"
+        className="w-full max-w-md rounded-2xl border border-white/10 bg-zinc-900/95 p-8 shadow-2xl text-zinc-100"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-start justify-between gap-4 mb-6">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center text-black font-bold text-lg">
-              B
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-400 flex items-center justify-center text-zinc-950 font-bold text-base shadow-lg shadow-emerald-500/20 shrink-0">
+              <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-white tracking-tight">
-                {isRegister ? 'Create Brainary Account' : 'Sign In to Brainary'}
+              <h2 className="text-lg font-semibold text-white tracking-tight">
+                {isRegister ? 'Create your account' : 'Sign in to Brainary'}
               </h2>
-              <p className="text-[11px] text-slate-400">brainary.io</p>
+              <p className="text-xs text-zinc-400 mt-0.5">
+                {isRegister
+                  ? 'Save projects, generate apps, and deploy in seconds.'
+                  : 'Sign in to run AI prompts, save projects, and deploy.'}
+              </p>
             </div>
           </div>
           <button
             type="button"
             onClick={closeAuthModal}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
-            aria-label="Close"
+            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
+            aria-label="Close modal"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Mode Switcher */}
-        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-black/50 border border-slate-800 mb-5">
+        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-zinc-950/80 border border-white/10 mb-6">
           <button
             type="button"
             onClick={() => {
               setError(null);
               openAuthModal('login');
             }}
-            className={`py-2 text-xs font-bold rounded-lg transition-all ${
+            className={`py-2 text-sm font-medium rounded-lg transition-all ${
               !isRegister
-                ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
-                : 'text-slate-400 hover:text-white border border-transparent'
+                ? 'bg-zinc-800 text-white shadow-sm'
+                : 'text-zinc-400 hover:text-zinc-200'
             }`}
           >
             Sign In
@@ -113,10 +117,10 @@ export const AuthModal: React.FC = () => {
               setError(null);
               openAuthModal('register');
             }}
-            className={`py-2 text-xs font-bold rounded-lg transition-all ${
+            className={`py-2 text-sm font-medium rounded-lg transition-all ${
               isRegister
-                ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
-                : 'text-slate-400 hover:text-white border border-transparent'
+                ? 'bg-zinc-800 text-white shadow-sm'
+                : 'text-zinc-400 hover:text-zinc-200'
             }`}
           >
             Create Account
@@ -124,7 +128,7 @@ export const AuthModal: React.FC = () => {
         </div>
 
         {error && (
-          <div className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2.5 text-xs text-red-300">
+          <div className="mb-5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
             {error}
           </div>
         )}
@@ -132,39 +136,50 @@ export const AuthModal: React.FC = () => {
         <form onSubmit={handleSubmit} className="space-y-4">
           {isRegister && (
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
-                Name
+              <label className="block text-sm font-medium text-zinc-300 mb-1.5">
+                Full name
               </label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Your name"
+                placeholder="Alex Rivera"
                 autoComplete="name"
-                className="w-full rounded-xl border border-slate-800 bg-black/60 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-cyan-500/60"
+                className="w-full h-11 rounded-xl border border-white/10 bg-zinc-950/80 px-4 text-sm text-white placeholder-zinc-500 outline-none transition-colors focus:border-emerald-400/70 focus:ring-2 focus:ring-emerald-400/20"
               />
             </div>
           )}
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
-              Email
+            <label className="block text-sm font-medium text-zinc-300 mb-1.5">
+              Email address
             </label>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@brainary.io"
+              placeholder="you@company.com"
               autoComplete="email"
-              className="w-full rounded-xl border border-slate-800 bg-black/60 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-cyan-500/60"
+              className="w-full h-11 rounded-xl border border-white/10 bg-zinc-950/80 px-4 text-sm text-white placeholder-zinc-500 outline-none transition-colors focus:border-emerald-400/70 focus:ring-2 focus:ring-emerald-400/20"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
-              Password
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-sm font-medium text-zinc-300">
+                Password
+              </label>
+              {!isRegister && (
+                <Link
+                  to="/forgot-password"
+                  onClick={closeAuthModal}
+                  className="text-xs font-medium text-emerald-400 hover:text-emerald-300 transition-colors"
+                >
+                  Forgot password?
+                </Link>
+              )}
+            </div>
             <input
               type="password"
               required
@@ -173,22 +188,25 @@ export const AuthModal: React.FC = () => {
               onChange={(e) => setPassword(e.target.value)}
               placeholder={isRegister ? 'At least 8 characters' : 'Enter your password'}
               autoComplete={isRegister ? 'new-password' : 'current-password'}
-              className="w-full rounded-xl border border-slate-800 bg-black/60 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-cyan-500/60"
+              className="w-full h-11 rounded-xl border border-white/10 bg-zinc-950/80 px-4 text-sm text-white placeholder-zinc-500 outline-none transition-colors focus:border-emerald-400/70 focus:ring-2 focus:ring-emerald-400/20"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-black font-bold text-sm hover:from-cyan-400 hover:to-emerald-400 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-cyan-500/20"
+            className="w-full h-11 mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-white text-zinc-950 font-semibold text-sm hover:bg-zinc-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-white/5"
           >
-            {submitting
-              ? isRegister
-                ? 'Creating account...'
-                : 'Signing in...'
-              : isRegister
-                ? 'Create Account'
-                : 'Sign In'}
+            <span>
+              {submitting
+                ? isRegister
+                  ? 'Creating account...'
+                  : 'Signing in...'
+                : isRegister
+                  ? 'Create Account'
+                  : 'Sign In'}
+            </span>
+            {!submitting && <ArrowRight className="w-4 h-4" />}
           </button>
         </form>
       </div>
